@@ -38,6 +38,12 @@ export async function expireCheckoutSession(sessionId: string): Promise<void> {
   await callPaymongo("POST", `/v1/checkout_sessions/${encodeURIComponent(sessionId)}/expire`, undefined);
 }
 
+// The checkout session as PayMongo has it now, payments included.
+export async function retrieveCheckoutSession(sessionId: string): Promise<unknown> {
+  const body = await callPaymongo("GET", `/v1/checkout_sessions/${encodeURIComponent(sessionId)}`, undefined);
+  return (body as { data?: unknown } | null)?.data ?? null;
+}
+
 export interface ProviderRefund {
   id: string;
   status: string;

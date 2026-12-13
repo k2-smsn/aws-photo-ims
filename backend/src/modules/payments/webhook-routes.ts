@@ -1,13 +1,14 @@
 import express, { Router } from "express";
 import { getConfig } from "../../config/env.ts";
 import { AppError } from "../../lib/app-error.ts";
-import { isValidSignature } from "../../lib/paymongo.ts";
+import { isValidSignature, retrieveCheckoutSession, usesFakePaymongo } from "../../lib/paymongo.ts";
 import { recordPaidCheckout } from "./online-service.ts";
-import { readPaidEvent } from "./webhook-event.ts";
+import { confirmPaidEvent, describeShape, readPaidEvent } from "./webhook-event.ts";
 
 // `POST /api/webhooks/paymongo`
 // The signature is checked on the raw bytes, so this router reads the body itself before any JSON parser. Any
-// event that is not a paid checkout gets 200, so PayMongo does not retry it. Each delivery logs one line with the
+// event that is not a paid checkout gets 200, so PayMongo does not retry it; if PayMongo cannot be asked about the
+// session the answer is 502, and PayMongo sends the event again later. Each delivery logs one line with the
 // event id, its type and what was done, so a payment that stays unpaid can be traced.
 export const webhooksRouter = Router();
 
@@ -17,9 +18,11 @@ webhooksRouter.post("/paymongo", express.raw({ type: "*/*", limit: "1mb" }), asy
     throw new AppError(401, "INVALID_SIGNATURE", "The webhook signature is not valid");
   }
   const payload = parseJson(rawBody);
-  const event = readPaidEvent(payload);
+  const event = usesFakePaymongo()
+    ? readPaidEvent(payload)
+    : await confirmPaidEvent(payload, retrieveCheckoutSession);
   if (!event) {
-    logDelivery(payload, "ignored");
+    logDelivery(payload, `ignored, fields ${JSON.stringify(describeShape(payload))}`);
     res.json({ received: true, handled: false });
     return;
   }
