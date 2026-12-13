@@ -1,3 +1,5 @@
+import { toCentavos } from "../src/lib/money.ts";
+import { buildSignedPaidEvent } from "../src/modules/payments/webhook-event.ts";
 import request from "supertest";
 import type TestAgent from "supertest/lib/agent.js";
 import { createApp } from "../src/app.ts";
@@ -239,4 +241,29 @@ export async function setSetting(key: string, value: string): Promise<void> {
     value,
     key,
   ]);
+}
+
+// Posts a PayMongo paid event for an online payment, signed with the test webhook secret.
+export async function sendPaidWebhook(
+  paymentId: number,
+  overrides: { amountCentavos?: number; signature?: string } = {},
+) {
+  const payment = await queryOne<{ ProviderCheckoutID: string | null; PaymentAmount: string }>(
+    getPool(),
+    "SELECT ProviderCheckoutID, PaymentAmount FROM PAYMENTS WHERE PaymentID = ?",
+    [paymentId],
+  );
+  const event = buildSignedPaidEvent(
+    {
+      checkoutSessionId: payment!.ProviderCheckoutID ?? "",
+      paymentId,
+      amountCentavos: overrides.amountCentavos ?? toCentavos(payment!.PaymentAmount),
+    },
+    "whsk_test_secret",
+  );
+  return api()
+    .post("/api/webhooks/paymongo")
+    .set("Content-Type", "application/json")
+    .set("Paymongo-Signature", overrides.signature ?? event.signature)
+    .send(event.body);
 }

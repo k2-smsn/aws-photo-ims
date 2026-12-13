@@ -35,12 +35,26 @@ const configSchema = z.object({
   EMAIL_DRIVER: z.enum(["console", "ses"]).default("console"),
   EMAIL_FROM: z.string().min(3).default("Photography Studio <no-reply@example.com>"),
   AWS_REGION: z.string().default("ap-southeast-1"),
+  PAYMONGO_SECRET_KEY: z.string().default(""),
+  PAYMONGO_WEBHOOK_SECRET: z.string().default(""),
+  PAYMONGO_API_BASE: z.url().default("https://api.paymongo.com"),
+  PAYMONGO_PAYMENT_METHODS: z.string().default("card,gcash,paymaya,grab_pay,qrph"),
 });
 
 let cachedConfig: Config | undefined;
 
 function parseConfig(env: NodeJS.ProcessEnv): Config {
-  return configSchema.parse(env);
+  const config = configSchema.parse(env);
+  requireProductionSecrets(config);
+  return config;
+}
+
+// Locally PayMongo may run on its fake driver, but production must talk to the real service.
+function requireProductionSecrets(config: Config): void {
+  if (config.NODE_ENV !== "production") return;
+  if (!config.PAYMONGO_SECRET_KEY || !config.PAYMONGO_WEBHOOK_SECRET) {
+    throw new Error("PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET are required in production");
+  }
 }
 
 // Variables already set in the real environment win over the file, so a test run or a shell can override them.

@@ -82,6 +82,19 @@ npm run dev -w backend     # API on http://localhost:3000
 npm run dev -w frontend    # site on http://localhost:5173, forwards /api to the backend
 ```
 
+## Payments locally
+
+With `PAYMONGO_SECRET_KEY` empty in `backend/.env`, "Pay" opens a local test checkout page instead of PayMongo, and
+its "Pay" button goes through the same webhook handler. To use PayMongo test mode, set `PAYMONGO_SECRET_KEY` (an
+`sk_test_` key) and `PAYMONGO_WEBHOOK_SECRET` from the PayMongo dashboard. PayMongo cannot reach `localhost`, so after
+paying, send the signed event yourself:
+
+```sh
+npm run simulate:webhook -w backend -- --payment <PaymentID>
+```
+
+Expiry checks (unpaid deposits, unused checkouts, quotations, schedule proposals) run every minute inside the API.
+
 ## Checks
 
 ```sh

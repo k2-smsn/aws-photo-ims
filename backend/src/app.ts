@@ -9,12 +9,16 @@ import { bookingsRouter } from "./modules/bookings/routes.ts";
 import { manageCatalogRouter, publicCatalogRouter } from "./modules/catalog/routes.ts";
 import { employeeRequestsRouter } from "./modules/employee-requests/routes.ts";
 import { healthRouter } from "./modules/health/routes.ts";
+import { invoicePaymentsRouter, paymentsRouter, paymentTicketsRouter } from "./modules/payments/routes.ts";
+import { webhooksRouter } from "./modules/payments/webhook-routes.ts";
 import { invoicesRouter, transactionsRouter } from "./modules/transactions/routes.ts";
 
 // Builds the Express application without starting a server, so tests can call it through supertest.
 export function createApp(): Express {
   const app = express();
   addBaseMiddleware(app);
+  addRawBodyRoutes(app);
+  app.use(express.json({ limit: "1mb" }));
   addRoutes(app);
   addErrorHandling(app);
   return app;
@@ -25,7 +29,11 @@ function addBaseMiddleware(app: Express): void {
   app.set("trust proxy", 1);
   app.use(helmet());
   if (getConfig().NODE_ENV !== "test") app.use(requestLogger);
-  app.use(express.json({ limit: "1mb" }));
+}
+
+// Webhooks verify signatures on the exact bytes received, so they are mounted before the JSON parser.
+function addRawBodyRoutes(app: Express): void {
+  app.use("/api/webhooks", webhooksRouter);
 }
 
 function addRoutes(app: Express): void {
@@ -38,6 +46,9 @@ function addRoutes(app: Express): void {
   app.use("/api/bookings", bookingsRouter);
   app.use("/api/transactions", transactionsRouter);
   app.use("/api/invoices", invoicesRouter);
+  app.use("/api/invoices", invoicePaymentsRouter);
+  app.use("/api/payments", paymentsRouter);
+  app.use("/api/payment-tickets", paymentTicketsRouter);
 }
 
 function addErrorHandling(app: Express): void {

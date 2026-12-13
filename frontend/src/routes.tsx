@@ -10,6 +10,9 @@ import { SettingsPage } from "./pages/admin/SettingsPage.tsx";
 import { BookingDetailPage } from "./pages/customer/BookingDetailPage.tsx";
 import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
 import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
+import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
+import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
+import { PaymentTicketsPage } from "./pages/staff/PaymentTicketsPage.tsx";
 import { MyBookingsPage } from "./pages/customer/MyBookingsPage.tsx";
 import { CatalogPage } from "./pages/public/CatalogPage.tsx";
 import { ForgotPasswordPage } from "./pages/public/ForgotPasswordPage.tsx";
@@ -53,6 +56,9 @@ export const router = createBrowserRouter([
       { path: "/bookings/new", element: guard(["booking.create.own"], <BookingFormPage />) },
       { path: "/bookings/:id", element: guard(["booking.view.own"], <BookingDetailPage />) },
       { path: "/invoices/:id", element: guard(["booking.view.own"], <InvoicePage />) },
+      { path: "/payments/result", element: guard(["payment.create.own"], <PaymentResultPage />) },
+      { path: "/payments/fake-checkout", element: guard(["payment.create.own"], <FakeCheckoutPage />) },
+      { path: "/staff/payment-tickets", element: guard(["payticket.handle"], <PaymentTicketsPage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
       { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },
       { path: "/staff/bookings/:id", element: guard(STAFF_BOOKINGS, <StaffBookingDetailPage />) },

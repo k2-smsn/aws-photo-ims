@@ -57,11 +57,35 @@ export interface Payment {
   PaidAt: string | null;
 }
 
+export interface PaymentTicket {
+  PaymentTicketID: number;
+  InvoiceID: number;
+  InvoiceNumber: string;
+  CustomerName: string;
+  AcceptedByName: string | null;
+  Amount: string;
+  TicketStatus: string;
+  CustomerNote: string | null;
+  CreatedAt: string;
+  AcceptedAt: string | null;
+  ResolvedAt: string | null;
+  BalanceDue: string;
+}
+
 export interface InvoiceDetail {
   invoice: Invoice;
   transaction: Transaction;
   items: InvoiceItem[];
   payments: Payment[];
+  tickets: PaymentTicket[];
+}
+
+export interface PaymentStatus {
+  PaymentID: number;
+  InvoiceID: number;
+  PaymentStatus: string;
+  PaymentAmount: string;
+  PaymentMethod: string;
 }
 
 export interface ServiceHistory {

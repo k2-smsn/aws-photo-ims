@@ -15,6 +15,7 @@ export const NAV_LINKS: NavLink[] = [
     label: "Bookings",
     anyOf: ["booking.review", "quotation.manage", "transaction.manage"],
   },
+  { to: "/staff/payment-tickets", label: "Cash tickets", anyOf: ["payticket.handle"] },
   { to: "/staff/transactions", label: "Transactions", anyOf: ["transaction.manage", "invoice.manage"] },
   { to: "/staff/catalog", label: "Catalog", anyOf: ["service.manage"] },
   { to: "/staff/employee-requests", label: "Request employee", anyOf: ["employee.request"] },

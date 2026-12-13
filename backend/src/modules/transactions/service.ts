@@ -7,6 +7,7 @@ import { changeBookingStatus } from "../../lib/booking-status.ts";
 import { notifyUser } from "../../lib/notify.ts";
 import { changeTransactionStatus } from "../../lib/transaction-status.ts";
 import type { AuthContext } from "../../middleware/auth.ts";
+import { listTickets, type TicketRow } from "../payments/cash-service.ts";
 import { loadVisibleInvoiceTransaction, loadVisibleTransaction } from "./access.ts";
 import {
   findInvoice,
@@ -33,6 +34,7 @@ export interface InvoiceDetail {
   transaction: TransactionRow;
   items: InvoiceItemRow[];
   payments: PaymentRow[];
+  tickets: TicketRow[];
 }
 
 export async function getTransactionDetail(
@@ -49,7 +51,8 @@ export async function getInvoiceDetail(db: Db, auth: AuthContext, invoiceId: num
   const invoice = (await findInvoice(db, invoiceId))!;
   const items = await listInvoiceItems(db, invoiceId);
   const payments = await listPayments(db, invoiceId);
-  return { invoice, transaction, items, payments };
+  const tickets = await listTickets({ invoiceId });
+  return { invoice, transaction, items, payments, tickets };
 }
 
 // Voiding ends an unpaid deal: the invoice becomes VOID, and the transaction and booking become CANCELLED.
