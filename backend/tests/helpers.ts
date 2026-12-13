@@ -1,0 +1,122 @@
+import request from "supertest";
+import type TestAgent from "supertest/lib/agent.js";
+import { createApp } from "../src/app.ts";
+import { getPool } from "../src/db/pool.ts";
+import { execute, queryOne, queryRows } from "../src/db/query.ts";
+import { testOutbox } from "../src/lib/email/console-driver.ts";
+import { hashPassword } from "../src/lib/passwords.ts";
+import { insertCustomer, insertEmployee, insertUser } from "../src/modules/accounts/repo.ts";
+
+// TEST HELPERS
+// Fixtures are written straight to the test database, so each test sets up only what it needs.
+
+export type Agent = InstanceType<typeof TestAgent>;
+export const TEST_PASSWORD = "Password123";
+
+const app = createApp();
+
+export function newAgent(): Agent {
+  return request.agent(app);
+}
+
+export function api() {
+  return request(app);
+}
+
+let emailCounter = 0;
+
+export function uniqueEmail(prefix: string): string {
+  emailCounter += 1;
+  return `${prefix}-${Date.now()}-${emailCounter}@example.com`;
+}
+
+export interface CreatedUser {
+  userId: number;
+  email: string;
+  customerId: number | null;
+  employeeId: number | null;
+}
+
+export interface UserOptions {
+  email?: string;
+  verified?: boolean;
+  active?: boolean;
+  withEmployeeProfile?: boolean;
+}
+
+export async function createUser(role: string, options: UserOptions = {}): Promise<CreatedUser> {
+  const email = options.email ?? uniqueEmail(role.toLowerCase());
+  const userId = await insertUser(getPool(), role, email, await hashPassword(TEST_PASSWORD), null);
+  await execute(
+    getPool(),
+    "UPDATE USER_ACCOUNTS SET EmailVerifiedAt = IF(?, NOW(), NULL), IsActive = ? WHERE UserID = ?",
+    [options.verified ?? true, options.active ?? true, userId],
+  );
+  const customerId =
+    role === "CUSTOMER" ? await insertCustomer(getPool(), userId, "Test Customer", null, null) : null;
+  const wantsEmployee = role === "EMPLOYEE" || options.withEmployeeProfile === true;
+  const employeeId = wantsEmployee
+    ? await insertEmployee(getPool(), {
+        userId,
+        fullName: `Test ${role}`,
+        phoneNumber: null,
+        jobTitle: null,
+        hiredAt: null,
+      })
+    : null;
+  return { userId, email, customerId, employeeId };
+}
+
+export async function loginAs(user: { email: string }, password = TEST_PASSWORD): Promise<Agent> {
+  const agent = newAgent();
+  const response = await agent.post("/api/auth/login").send({ email: user.email, password });
+  if (response.status !== 200)
+    throw new Error(`Login failed: ${response.status} ${JSON.stringify(response.body)}`);
+  return agent;
+}
+
+export async function createAndLogin(
+  role: string,
+  options: UserOptions = {},
+): Promise<CreatedUser & { agent: Agent }> {
+  const user = await createUser(role, options);
+  return { ...user, agent: await loginAs(user) };
+}
+
+export function lastTokenSentTo(email: string): string {
+  const message = [...testOutbox].reverse().find((item) => item.to === email);
+  const token = message?.text.match(/token=([A-Za-z0-9_\-%]+)/)?.[1];
+  if (!token) throw new Error(`No emailed token for ${email}`);
+  return decodeURIComponent(token);
+}
+
+export function emailsSentTo(email: string): number {
+  return testOutbox.filter((item) => item.to === email).length;
+}
+
+export interface AuditRow {
+  LogID: number;
+  UserID: number | null;
+  EntityName: string;
+  RecordID: number | null;
+  ActionType: string;
+  Reason: string | null;
+  NewValues: unknown;
+}
+
+export async function auditRows(
+  entityName: string,
+  actionType: string,
+  recordId?: number,
+): Promise<AuditRow[]> {
+  return queryRows<AuditRow>(
+    getPool(),
+    `SELECT * FROM AUDIT_LOGS WHERE EntityName = ? AND ActionType = ? AND (? IS NULL OR RecordID = ?) ORDER BY LogID`,
+    [entityName, actionType, recordId ?? null, recordId ?? null],
+  );
+}
+
+export async function countRows(sql: string, params: (string | number | null)[] = []): Promise<number> {
+  const row = await queryOne<{ total: number }>(getPool(), sql, params);
+  return Number(row?.total ?? 0);
+}

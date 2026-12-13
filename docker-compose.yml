@@ -10,7 +10,12 @@ services:
       MYSQL_USER: photo_ims
       MYSQL_PASSWORD: photo_ims_dev
       TZ: UTC
-    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    command:
+      [
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_0900_ai_ci",
+        "--default-time-zone=+00:00",
+      ]
     volumes:
       - mysql-data:/var/lib/mysql
       - ./database/docker/grant-test-database.sql:/docker-entrypoint-initdb.d/01-grant-test-database.sql:ro

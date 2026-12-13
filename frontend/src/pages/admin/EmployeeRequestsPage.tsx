@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { api } from "../../api/client.ts";
+import { Button, ErrorAlert, PageTitle, Select, StatusBadge, Table, Td } from "../../components/ui.tsx";
+import { formatDateTime } from "../../lib/format.ts";
+import { useAsync } from "../../lib/useAsync.ts";
+import { useSubmit } from "../../lib/useSubmit.ts";
+
+export interface EmployeeRequestRow {
+  EmployeeAccountRequestID: number;
+  RequestedByEmail: string;
+  FullName: string;
+  Email: string;
+  PhoneNumber: string | null;
+  RequestStatus: string;
+  RequestNote: string | null;
+  AdminNote: string | null;
+  RequestedAt: string;
+  ProcessedAt: string | null;
+}
+
+export function EmployeeRequestsPage() {
+  const [status, setStatus] = useState("PENDING");
+  const requests = useAsync(
+    () => api.get<EmployeeRequestRow[]>(`/employee-requests${status ? `?status=${status}` : ""}`),
+    [status],
+  );
+  const action = useSubmit();
+
+  async function approve(row: EmployeeRequestRow) {
+    const jobTitle = window.prompt(`Job title for ${row.FullName} (optional)?`);
+    if (jobTitle === null) return;
+    await action.run(() =>
+      api.post(`/employee-requests/${row.EmployeeAccountRequestID}/approve`, { jobTitle }),
+    );
+    await requests.reload();
+  }
+
+  async function reject(row: EmployeeRequestRow) {
+    const adminNote = window.prompt("Reason for rejecting?");
+    if (!adminNote) return;
+    await action.run(() =>
+      api.post(`/employee-requests/${row.EmployeeAccountRequestID}/reject`, { adminNote }),
+    );
+    await requests.reload();
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageTitle
+        action={
+          <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All</option>
+            {["PENDING", "APPROVED", "REJECTED", "CANCELLED"].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </Select>
+        }
+      >
+        Employee account requests
+      </PageTitle>
+      <ErrorAlert error={action.error ?? requests.error} />
+      <Table headers={["Requested", "Name and email", "Requested by", "Note", "Status", "Actions"]}>
+        {requests.data?.map((row) => (
+          <tr key={row.EmployeeAccountRequestID}>
+            <Td>{formatDateTime(row.RequestedAt)}</Td>
+            <Td>
+              {row.FullName}
+              <span className="block text-xs text-gray-500">{row.Email}</span>
+            </Td>
+            <Td>{row.RequestedByEmail}</Td>
+            <Td>
+              {row.RequestNote}
+              {row.AdminNote && <span className="block text-xs text-gray-500">Admin: {row.AdminNote}</span>}
+            </Td>
+            <Td>
+              <StatusBadge status={row.RequestStatus} />
+            </Td>
+            <Td className="space-x-2 whitespace-nowrap">
+              {row.RequestStatus === "PENDING" && (
+                <>
+                  <Button onClick={() => approve(row)}>Approve</Button>
+                  <Button variant="danger" onClick={() => reject(row)}>
+                    Reject
+                  </Button>
+                </>
+              )}
+            </Td>
+          </tr>
+        ))}
+      </Table>
+      {requests.data?.length === 0 && <p className="text-sm text-gray-500">No requests.</p>}
+    </div>
+  );
+}

@@ -1,0 +1,18 @@
+// MENU
+// Each link appears only to accounts holding one of its permissions, the same codes the API checks.
+
+export interface NavLink {
+  to: string;
+  label: string;
+  anyOf: string[];
+}
+
+export const NAV_LINKS: NavLink[] = [
+  { to: "/account", label: "My account", anyOf: ["booking.view.own"] },
+  { to: "/staff", label: "Staff", anyOf: ["booking.review", "job.view.pool"] },
+  { to: "/staff/employee-requests", label: "Request employee", anyOf: ["employee.request"] },
+  { to: "/admin/accounts", label: "Accounts", anyOf: ["account.manage"] },
+  { to: "/admin/employee-requests", label: "Employee requests", anyOf: ["employee.request.process"] },
+  { to: "/admin/roles", label: "Roles", anyOf: ["role.manage"] },
+  { to: "/admin/settings", label: "Settings", anyOf: ["config.manage"] },
+];

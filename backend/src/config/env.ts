@@ -31,6 +31,10 @@ const configSchema = z.object({
   DB_TEST_NAME: z.string().min(1).default("photo_ims_test"),
   DB_SSL: z.enum(["off", "local", "verify"]).default("off"),
   DB_SSL_CA: z.string().optional(),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  EMAIL_DRIVER: z.enum(["console", "ses"]).default("console"),
+  EMAIL_FROM: z.string().min(3).default("Photography Studio <no-reply@example.com>"),
+  AWS_REGION: z.string().default("ap-southeast-1"),
 });
 
 let cachedConfig: Config | undefined;
