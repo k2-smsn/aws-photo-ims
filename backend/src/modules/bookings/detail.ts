@@ -9,6 +9,7 @@ import {
 } from "./quotation-repo.ts";
 import { listStatusHistory, type BookingRow, type StatusHistoryRow } from "./repo.ts";
 import { listProposals, type ProposalRow } from "./schedule-repo.ts";
+import { findTransactionByBooking, type TransactionRow } from "../transactions/repo.ts";
 
 // BOOKING DETAIL
 // One answer with the booking, its status history, its schedule proposals and its quotations with items.
@@ -19,6 +20,7 @@ export interface BookingDetail {
   statusHistory: StatusHistoryRow[];
   proposals: ProposalRow[];
   quotations: (QuotationRow & { items: QuotationItemRow[] })[];
+  transaction: TransactionRow | null;
 }
 
 export async function getBookingDetail(db: Db, auth: AuthContext, bookingId: number): Promise<BookingDetail> {
@@ -26,7 +28,8 @@ export async function getBookingDetail(db: Db, auth: AuthContext, bookingId: num
   const statusHistory = await listStatusHistory(db, bookingId);
   const proposals = await listProposals(db, bookingId);
   const quotations = await quotationsWithItems(db, bookingId, isBookingStaff(auth));
-  return { booking, statusHistory, proposals, quotations };
+  const transaction = (await findTransactionByBooking(db, bookingId)) ?? null;
+  return { booking, statusHistory, proposals, quotations, transaction };
 }
 
 async function quotationsWithItems(db: Db, bookingId: number, includeDrafts: boolean) {

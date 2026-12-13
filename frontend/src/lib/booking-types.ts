@@ -1,3 +1,5 @@
+import type { Transaction } from "./transaction-types.ts";
+
 export interface Booking {
   BookingID: number;
   CustomerID: number;
@@ -64,6 +66,7 @@ export interface Quotation {
 }
 
 export interface BookingDetail {
+  transaction: Transaction | null;
   booking: Booking;
   statusHistory: StatusHistory[];
   proposals: Proposal[];

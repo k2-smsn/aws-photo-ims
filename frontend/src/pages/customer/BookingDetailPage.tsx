@@ -6,7 +6,7 @@ import { QuotationView } from "../../components/booking/QuotationView.tsx";
 import { StatusTimeline } from "../../components/booking/StatusTimeline.tsx";
 import { Alert, Button, Card, ErrorAlert, PageTitle } from "../../components/ui.tsx";
 import { timeRange, type BookingDetail } from "../../lib/booking-types.ts";
-import { formatDate } from "../../lib/format.ts";
+import { formatDate, formatDateTime, formatMoney } from "../../lib/format.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
@@ -28,7 +28,7 @@ export function BookingDetailPage() {
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
   if (!detail.data) return <p className="text-gray-500">Loading...</p>;
-  const { booking, statusHistory, proposals, quotations } = detail.data;
+  const { booking, statusHistory, proposals, quotations, transaction } = detail.data;
   const pendingProposal = proposals.find((proposal) => proposal.ProposalStatus === "PENDING");
   const openQuotation = quotations.find((quotation) => quotation.QuotationStatus === "SENT");
 
@@ -111,6 +111,26 @@ export function BookingDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <BookingSummary booking={booking} />
+          {transaction && (
+            <Card className="flex flex-wrap items-center justify-between gap-4">
+              <div className="text-sm">
+                <p className="font-semibold">Invoice {transaction.InvoiceNumber}</p>
+                <p>
+                  Paid {formatMoney(transaction.AmountPaid)} of {formatMoney(transaction.TotalAmount)},
+                  balance <strong>{formatMoney(transaction.BalanceDue)}</strong>
+                </p>
+                {booking.BookingStatus === "AWAITING_DEPOSIT" && booking.PaymentDeadline && (
+                  <p className="text-amber-700">
+                    Pay the deposit of {formatMoney(transaction.DepositRequired)} by{" "}
+                    {formatDateTime(booking.PaymentDeadline)} to confirm the booking.
+                  </p>
+                )}
+              </div>
+              <Link to={`/invoices/${transaction.InvoiceID}`} className="text-blue-700 underline">
+                View invoice
+              </Link>
+            </Card>
+          )}
           {quotations.filter((quotation) => quotation !== openQuotation).length > 0 && (
             <Card className="space-y-3">
               <h2 className="text-lg font-semibold">Quotation history</h2>

@@ -3,12 +3,14 @@ import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { ErrorAlert, PageTitle, StatusBadge, Table, Td } from "../../components/ui.tsx";
 import { bookingTitle, timeRange, type Booking } from "../../lib/booking-types.ts";
-import { formatDate } from "../../lib/format.ts";
+import { formatDate, formatMoney } from "../../lib/format.ts";
+import type { Transaction } from "../../lib/transaction-types.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 
 export function MyBookingsPage() {
   const { me } = useAuth();
   const bookings = useAsync(() => api.get<Booking[]>("/bookings/mine"));
+  const transactions = useAsync(() => api.get<Transaction[]>("/transactions/mine"));
 
   return (
     <div className="space-y-6">
@@ -59,6 +61,26 @@ export function MyBookingsPage() {
           </Link>
         </p>
       )}
+      <h2 className="text-lg font-semibold">My invoices</h2>
+      <ErrorAlert error={transactions.error} />
+      <Table headers={["Invoice", "Booking", "Status", "Total", "Balance", ""]}>
+        {transactions.data?.map((row) => (
+          <tr key={row.InvoiceID}>
+            <Td>{row.InvoiceNumber}</Td>
+            <Td>#{row.BookingID}</Td>
+            <Td>
+              <StatusBadge status={row.InvoiceStatus} />
+            </Td>
+            <Td>{formatMoney(row.TotalAmount)}</Td>
+            <Td>{formatMoney(row.BalanceDue)}</Td>
+            <Td>
+              <Link to={`/invoices/${row.InvoiceID}`} className="text-blue-700 underline">
+                View
+              </Link>
+            </Td>
+          </tr>
+        ))}
+      </Table>
     </div>
   );
 }

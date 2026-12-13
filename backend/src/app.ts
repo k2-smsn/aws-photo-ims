@@ -9,6 +9,7 @@ import { bookingsRouter } from "./modules/bookings/routes.ts";
 import { manageCatalogRouter, publicCatalogRouter } from "./modules/catalog/routes.ts";
 import { employeeRequestsRouter } from "./modules/employee-requests/routes.ts";
 import { healthRouter } from "./modules/health/routes.ts";
+import { invoicesRouter, transactionsRouter } from "./modules/transactions/routes.ts";
 
 // Builds the Express application without starting a server, so tests can call it through supertest.
 export function createApp(): Express {
@@ -35,6 +36,8 @@ function addRoutes(app: Express): void {
   app.use("/api/catalog", publicCatalogRouter);
   app.use("/api/services", manageCatalogRouter);
   app.use("/api/bookings", bookingsRouter);
+  app.use("/api/transactions", transactionsRouter);
+  app.use("/api/invoices", invoicesRouter);
 }
 
 function addErrorHandling(app: Express): void {

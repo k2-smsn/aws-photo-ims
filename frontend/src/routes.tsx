@@ -9,6 +9,7 @@ import { RolesPage } from "./pages/admin/RolesPage.tsx";
 import { SettingsPage } from "./pages/admin/SettingsPage.tsx";
 import { BookingDetailPage } from "./pages/customer/BookingDetailPage.tsx";
 import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
+import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
 import { MyBookingsPage } from "./pages/customer/MyBookingsPage.tsx";
 import { CatalogPage } from "./pages/public/CatalogPage.tsx";
 import { ForgotPasswordPage } from "./pages/public/ForgotPasswordPage.tsx";
@@ -22,9 +23,12 @@ import { VerifyEmailPage } from "./pages/public/VerifyEmailPage.tsx";
 import { BookingQueuePage } from "./pages/staff/BookingQueuePage.tsx";
 import { CatalogManagePage } from "./pages/staff/CatalogManagePage.tsx";
 import { StaffBookingDetailPage } from "./pages/staff/StaffBookingDetailPage.tsx";
+import { TransactionDetailPage } from "./pages/staff/TransactionDetailPage.tsx";
+import { TransactionsPage } from "./pages/staff/TransactionsPage.tsx";
 import { RequestEmployeePage } from "./pages/staff/RequestEmployeePage.tsx";
 import { StaffHomePage } from "./pages/staff/StaffHomePage.tsx";
 
+const STAFF_TRANSACTIONS = ["transaction.manage", "invoice.manage"];
 const STAFF_BOOKINGS = ["booking.review", "quotation.manage", "transaction.manage"];
 
 // Every page renders inside the shared layout. Guarded pages name the permissions that open them.
@@ -48,9 +52,12 @@ export const router = createBrowserRouter([
       { path: "/account", element: guard(["booking.view.own"], <MyBookingsPage />) },
       { path: "/bookings/new", element: guard(["booking.create.own"], <BookingFormPage />) },
       { path: "/bookings/:id", element: guard(["booking.view.own"], <BookingDetailPage />) },
+      { path: "/invoices/:id", element: guard(["booking.view.own"], <InvoicePage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
       { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },
       { path: "/staff/bookings/:id", element: guard(STAFF_BOOKINGS, <StaffBookingDetailPage />) },
+      { path: "/staff/transactions", element: guard(STAFF_TRANSACTIONS, <TransactionsPage />) },
+      { path: "/staff/transactions/:id", element: guard(STAFF_TRANSACTIONS, <TransactionDetailPage />) },
       { path: "/staff/catalog", element: guard(["service.manage"], <CatalogManagePage />) },
       { path: "/staff/employee-requests", element: guard(["employee.request"], <RequestEmployeePage />) },
       { path: "/admin/accounts", element: guard(["account.manage"], <AccountsPage />) },

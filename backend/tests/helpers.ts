@@ -205,3 +205,38 @@ export async function expectCompleteBookingHistory(bookingId: number): Promise<H
   }
   return rows;
 }
+
+export interface ApprovedBooking {
+  customer: CreatedUser & { agent: Agent };
+  manager: CreatedUser & { agent: Agent };
+  bookingId: number;
+  transactionId: number;
+  invoiceId: number;
+}
+
+// A FIXED catalog booking that a manager approved, so it has a transaction and an invoice awaiting the deposit.
+export async function createApprovedBooking(price = "10000.00", eventInDays = 30): Promise<ApprovedBooking> {
+  const customer = await createAndLogin("CUSTOMER");
+  const manager = await createAndLogin("MANAGER");
+  const { serviceId } = await createService({ price, pricingType: "FIXED" });
+  const created = await customer.agent
+    .post("/api/bookings")
+    .send(bookingBody(serviceId, { eventDate: futureDate(eventInDays) }));
+  const bookingId = created.body.bookingId as number;
+  const approved = await manager.agent.post(`/api/bookings/${bookingId}/approve`);
+  if (approved.status !== 200) throw new Error(JSON.stringify(approved.body));
+  const row = await queryOne<{ TransactionID: number; InvoiceID: number }>(
+    getPool(),
+    `SELECT t.TransactionID, i.InvoiceID FROM SERVICE_TRANSACTIONS t JOIN INVOICES i ON i.TransactionID = t.TransactionID
+     WHERE t.BookingID = ?`,
+    [bookingId],
+  );
+  return { customer, manager, bookingId, transactionId: row!.TransactionID, invoiceId: row!.InvoiceID };
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  await execute(getPool(), "UPDATE SYSTEM_CONFIGURATIONS SET ConfigValue = ? WHERE ConfigKey = ?", [
+    value,
+    key,
+  ]);
+}
