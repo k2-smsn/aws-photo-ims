@@ -2,7 +2,7 @@ import { formatMoney } from "../lib/format.ts";
 import { toCentavos } from "../lib/money.ts";
 import type { RevenueMonth } from "../lib/report-types.ts";
 
-// Net revenue per month as horizontal bars: one series in the dusk violet, bars at most 24px thick with a rounded end,
+// Net revenue per month as horizontal bars: one series in the glacier blue, bars at most 24px thick with a rounded end,
 // the amount at the tip in text color, and the full breakdown on hover. A month with a net loss shows no bar,
 // only its amount.
 export function RevenueBars({ months }: { months: RevenueMonth[] }) {
@@ -18,7 +18,7 @@ export function RevenueBars({ months }: { months: RevenueMonth[] }) {
             <span className="w-16 shrink-0 text-snow-600">{month.month}</span>
             <span className="flex flex-1 items-center gap-2">
               <span
-                className="h-5 max-h-6 rounded-r bg-dusk-500 group-hover:bg-dusk-600"
+                className="h-5 max-h-6 rounded-r bg-glacier-500 group-hover:bg-glacier-600"
                 style={{ width: `${Math.max(width, 0.5)}%` }}
                 aria-hidden="true"
               />

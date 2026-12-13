@@ -59,7 +59,7 @@ export function SupportTicketPage() {
           {messages.map((entry) => (
             <Card
               key={entry.MessageID}
-              className={entry.SenderUserID === me?.user.userId ? "bg-alpen-50" : ""}
+              className={entry.SenderUserID === me?.user.userId ? "bg-glacier-50" : ""}
             >
               <p className="text-xs text-snow-500">
                 {entry.SenderRole === "CUSTOMER" ? "Customer" : `Studio (${entry.SenderEmail})`},{" "}

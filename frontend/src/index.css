@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* THEME
-   A light snowy mountain at sunset. Snow is the cool neutral for surfaces and text, alpen is the warm alpenglow
-   accent for actions and links, dusk is the violet of the evening sky, glow is the low sun for warnings and pine
-   is the evergreen for success. The muted text step `snow-500` keeps a 4.5:1 contrast on every page surface. */
+   A light snowy mountain in the cool blue hour after sunset. Snow is the cool neutral for surfaces and text,
+   glacier is the ice blue for actions and links, dusk is the violet of the evening sky, glow is the last of the
+   sun for warnings and pine is the evergreen for success. The muted text step `snow-500` keeps a 4.5:1 contrast on every page surface. */
 @theme {
   --font-sans:
     "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -21,16 +21,16 @@
   --color-snow-800: #2c3443;
   --color-snow-900: #1c2230;
 
-  --color-alpen-50: #fdf4f1;
-  --color-alpen-100: #fbe6df;
-  --color-alpen-200: #f6cbbd;
-  --color-alpen-300: #eea691;
-  --color-alpen-400: #e27f67;
-  --color-alpen-500: #c2553f;
-  --color-alpen-600: #a84a5c;
-  --color-alpen-700: #973a31;
-  --color-alpen-800: #78302b;
-  --color-alpen-900: #5c2725;
+  --color-glacier-50: #f2f7fc;
+  --color-glacier-100: #e1edf9;
+  --color-glacier-200: #c3dbf3;
+  --color-glacier-300: #98c0ea;
+  --color-glacier-400: #649ddc;
+  --color-glacier-500: #3a74c4;
+  --color-glacier-600: #3d5fb3;
+  --color-glacier-700: #285089;
+  --color-glacier-800: #22416f;
+  --color-glacier-900: #1d3557;
 
   --color-dusk-50: #f5f4fb;
   --color-dusk-100: #ebe8f7;
@@ -57,12 +57,12 @@
   --color-pine-800: #22503f;
 
   --shadow-soft: 0 1px 2px rgb(28 34 48 / 0.04), 0 8px 24px -12px rgb(28 34 48 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(28 34 48 / 0.05), 0 18px 40px -18px rgb(76 63 126 / 0.28);
-  --shadow-ember: 0 8px 20px -8px rgb(194 85 63 / 0.55);
+  --shadow-lift: 0 2px 4px rgb(28 34 48 / 0.05), 0 18px 40px -18px rgb(40 80 137 / 0.3);
+  --shadow-ice: 0 8px 20px -8px rgb(58 116 196 / 0.55);
 }
 
 /* PAGE
-   The sky glows warm at the top of every page and fades into snow, so long pages end on a calm surface. */
+   The sky glows ice blue and violet at the top of every page and fades into snow, so long pages end on a calm surface. */
 @layer base {
   html {
     background-color: var(--color-snow-50);
@@ -71,7 +71,7 @@
   body {
     min-height: 100vh;
     background-image:
-      radial-gradient(1200px 420px at 85% -120px, rgb(246 203 189 / 0.55), transparent 70%),
+      radial-gradient(1200px 420px at 85% -120px, rgb(195 219 243 / 0.7), transparent 70%),
       radial-gradient(900px 380px at 0% -80px, rgb(214 208 239 / 0.6), transparent 70%);
     background-repeat: no-repeat;
     color: var(--color-snow-900);
@@ -85,21 +85,21 @@
   }
 
   ::selection {
-    background-color: var(--color-alpen-200);
+    background-color: var(--color-glacier-200);
   }
 }
 
-/* A text link: alpenglow ink with a soft underline that deepens on hover. */
+/* A text link: glacier blue ink with a soft underline that deepens on hover. */
 @utility link {
-  color: var(--color-alpen-700);
+  color: var(--color-glacier-700);
   font-weight: 500;
   text-decoration-line: underline;
-  text-decoration-color: var(--color-alpen-300);
+  text-decoration-color: var(--color-glacier-300);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   transition: text-decoration-color 150ms;
 
   &:hover {
-    text-decoration-color: var(--color-alpen-700);
+    text-decoration-color: var(--color-glacier-700);
   }
 }

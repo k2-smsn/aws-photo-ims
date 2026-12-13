@@ -34,11 +34,11 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 type ButtonVariant = "primary" | "secondary" | "danger";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-alpen-500 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-500 disabled:cursor-not-allowed disabled:opacity-50";
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    "bg-linear-to-r from-alpen-500 to-alpen-600 text-white shadow-ember hover:brightness-110 active:brightness-95",
+    "bg-linear-to-r from-glacier-500 to-glacier-600 text-white shadow-ice hover:brightness-110 active:brightness-95",
   secondary: "border border-snow-300 bg-white text-snow-800 shadow-sm hover:border-snow-400 hover:bg-snow-50",
   danger: "border border-red-200 bg-white text-red-700 shadow-sm hover:border-red-300 hover:bg-red-50",
 };
@@ -67,7 +67,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 const CONTROL =
-  "w-full rounded-xl border border-snow-300 bg-white/95 px-3.5 py-2.5 text-sm text-snow-900 shadow-xs transition placeholder:text-snow-400 focus:border-alpen-400 focus:outline-none focus:ring-4 focus:ring-alpen-100";
+  "w-full rounded-xl border border-snow-300 bg-white/95 px-3.5 py-2.5 text-sm text-snow-900 shadow-xs transition placeholder:text-snow-400 focus:border-glacier-400 focus:outline-none focus:ring-4 focus:ring-glacier-100";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={CONTROL} {...props} />;

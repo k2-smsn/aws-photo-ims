@@ -50,12 +50,12 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={toggle}
-        className="relative inline-flex items-center font-medium text-snow-700 hover:text-alpen-700"
+        className="relative inline-flex items-center font-medium text-snow-700 hover:text-glacier-700"
         aria-label={`Notifications, ${unread} unread`}
       >
         Notifications
         {unread > 0 && (
-          <span className="ml-1.5 rounded-full bg-alpen-500 px-1.5 text-xs font-semibold text-white">
+          <span className="ml-1.5 rounded-full bg-glacier-500 px-1.5 text-xs font-semibold text-white">
             {unread}
           </span>
         )}
@@ -76,7 +76,7 @@ export function NotificationBell() {
               <li
                 key={item.NotificationID}
                 onClick={() => markRead(item)}
-                className={`cursor-pointer border-b border-snow-100 px-3 py-2 ${item.IsRead ? "text-snow-500" : "bg-alpen-50"}`}
+                className={`cursor-pointer border-b border-snow-100 px-3 py-2 ${item.IsRead ? "text-snow-500" : "bg-glacier-50"}`}
               >
                 <p className="font-medium">{item.Title}</p>
                 <p className="text-xs">{item.Message}</p>

@@ -74,7 +74,7 @@ function AccountMenu() {
   return (
     <div className="flex items-center gap-4 text-sm">
       <NotificationBell />
-      <Link to="/profile" className="font-medium text-snow-700 hover:text-alpen-700">
+      <Link to="/profile" className="font-medium text-snow-700 hover:text-glacier-700">
         {me.user.fullName ?? me.user.email}
       </Link>
       <button
@@ -93,7 +93,7 @@ function AccountMenu() {
 function linkClass({ isActive }: { isActive: boolean }): string {
   const base = "rounded-full px-3.5 py-1.5 font-medium transition";
   return isActive
-    ? `${base} bg-snow-900 text-white shadow-sm`
+    ? `${base} bg-glacier-800 text-white shadow-sm`
     : `${base} text-snow-600 hover:bg-white hover:text-snow-900`;
 }
 

@@ -52,7 +52,7 @@ function ServiceCard({ service }: { service: Service }) {
       className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-6 shadow-soft ring-1 ring-snow-200/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift"
     >
       <span
-        className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-dusk-300 via-alpen-300 to-glow-300"
+        className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-glacier-400 via-glacier-300 to-dusk-300"
         aria-hidden="true"
       />
       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-dusk-700">
@@ -64,7 +64,7 @@ function ServiceCard({ service }: { service: Service }) {
         <span className="text-snow-900">
           <PriceTag price={service.BasePrice} pricingType={service.PricingType} />
         </span>
-        <span className="text-sm font-medium text-alpen-700 group-hover:underline">View details</span>
+        <span className="text-sm font-medium text-glacier-700 group-hover:underline">View details</span>
       </div>
     </Link>
   );
@@ -74,7 +74,7 @@ function CustomRequest() {
   const canBook = useCanBook();
   if (!canBook) return null;
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4 bg-linear-to-r from-dusk-50 via-white to-alpen-50">
+    <Card className="flex flex-wrap items-center justify-between gap-4 bg-linear-to-r from-dusk-50 via-white to-glacier-50">
       <div>
         <h2 className="font-display text-xl font-semibold text-snow-900">Need something else?</h2>
         <p className="text-sm text-snow-600">Describe what you need and we will prepare a quotation.</p>

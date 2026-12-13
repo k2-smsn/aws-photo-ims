@@ -101,7 +101,7 @@ function Steps() {
           key={step.title}
           className="rounded-2xl border border-white/80 bg-white/80 p-6 shadow-soft ring-1 ring-snow-200/70"
         >
-          <span className="font-display text-3xl text-alpen-500">{`0${index + 1}`}</span>
+          <span className="font-display text-3xl text-glacier-500">{`0${index + 1}`}</span>
           <h2 className="mt-2 font-display text-xl font-semibold text-snow-900">{step.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-snow-600">{step.text}</p>
         </div>

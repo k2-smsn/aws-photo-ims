@@ -92,7 +92,7 @@ export function AuditLogPage() {
               {row.Reason && <p>Reason: {row.Reason}</p>}
               {(row.OldValues !== null || row.NewValues !== null) && (
                 <details>
-                  <summary className="cursor-pointer text-alpen-700">Values</summary>
+                  <summary className="cursor-pointer text-glacier-700">Values</summary>
                   <pre className="whitespace-pre-wrap break-all">
                     {JSON.stringify({ before: row.OldValues, after: row.NewValues }, null, 2)}
                   </pre>
