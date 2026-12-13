@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { CancellationCard } from "../../components/CancellationCard.tsx";
+import { FeedbackCard } from "../../components/FeedbackCard.tsx";
 import { CustomerDeliveries } from "../../components/CustomerDeliveries.tsx";
 import { BookingSummary } from "../../components/booking/BookingSummary.tsx";
 import { QuotationView } from "../../components/booking/QuotationView.tsx";
@@ -30,7 +31,7 @@ export function BookingDetailPage() {
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
   if (!detail.data) return <p className="text-gray-500">Loading...</p>;
-  const { booking, statusHistory, proposals, quotations, transaction } = detail.data;
+  const { booking, statusHistory, proposals, quotations, transaction, feedback } = detail.data;
   const pendingProposal = proposals.find((proposal) => proposal.ProposalStatus === "PENDING");
   const openQuotation = quotations.find((quotation) => quotation.QuotationStatus === "SENT");
 
@@ -114,6 +115,13 @@ export function BookingDetailPage() {
         <div className="space-y-6 lg:col-span-2">
           <BookingSummary booking={booking} />
           {booking.BookingStatus === "COMPLETED" && <CustomerDeliveries bookingId={booking.BookingID} />}
+          {transaction?.TransactionStatus === "COMPLETED" && (
+            <FeedbackCard
+              transactionId={transaction.TransactionID}
+              feedback={feedback}
+              onSent={detail.reload}
+            />
+          )}
           {transaction && (
             <CancellationCard
               transactionId={transaction.TransactionID}

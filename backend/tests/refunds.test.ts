@@ -142,14 +142,12 @@ describe("refunds", () => {
   it("refunds a payment through an approved ticket without touching the payment or invoice", async () => {
     const deal = await cancelledPaidDeal();
 
-    const ticket = await deal.customer.agent
-      .post("/api/refund-tickets")
-      .send({
-        transactionId: deal.transactionId,
-        paymentId: deal.paymentId,
-        amount: "3000.00",
-        reason: "Booking cancelled",
-      });
+    const ticket = await deal.customer.agent.post("/api/refund-tickets").send({
+      transactionId: deal.transactionId,
+      paymentId: deal.paymentId,
+      amount: "3000.00",
+      reason: "Booking cancelled",
+    });
     const early = await deal.manager.agent
       .post(`/api/refund-tickets/${ticket.body.ticketId}/process`)
       .send({});
@@ -235,14 +233,12 @@ describe("refunds", () => {
     const otherDeal = await createApprovedBooking();
     const stranger = await createAndLogin("CUSTOMER");
 
-    const mismatch = await deal.customer.agent
-      .post("/api/refund-tickets")
-      .send({
-        transactionId: otherDeal.transactionId,
-        paymentId: deal.paymentId,
-        amount: "100.00",
-        reason: "x",
-      });
+    const mismatch = await deal.customer.agent.post("/api/refund-tickets").send({
+      transactionId: otherDeal.transactionId,
+      paymentId: deal.paymentId,
+      amount: "100.00",
+      reason: "x",
+    });
     const foreign = await stranger.agent
       .post("/api/refund-tickets")
       .send({ transactionId: deal.transactionId, paymentId: deal.paymentId, amount: "100.00", reason: "x" });

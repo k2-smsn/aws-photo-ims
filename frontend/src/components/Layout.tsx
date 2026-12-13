@@ -1,6 +1,7 @@
 import { Link, NavLink as RouterNavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth.ts";
 import { NAV_LINKS } from "./nav-links.ts";
+import { NotificationBell } from "./NotificationBell.tsx";
 
 // The shared page frame: a header with the business name, the menu for the logged-in account, then the page.
 export function Layout() {
@@ -60,6 +61,7 @@ function AccountMenu() {
   }
   return (
     <div className="flex items-center gap-3 text-sm">
+      <NotificationBell />
       <Link to="/profile" className="text-gray-700 underline">
         {me.user.fullName ?? me.user.email}
       </Link>

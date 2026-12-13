@@ -10,6 +10,9 @@ import { SettingsPage } from "./pages/admin/SettingsPage.tsx";
 import { BookingDetailPage } from "./pages/customer/BookingDetailPage.tsx";
 import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
 import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
+import { MySupportPage } from "./pages/support/MySupportPage.tsx";
+import { StaffSupportPage } from "./pages/support/StaffSupportPage.tsx";
+import { SupportTicketPage } from "./pages/support/SupportTicketPage.tsx";
 import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
 import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
 import { CancellationsPage } from "./pages/staff/CancellationsPage.tsx";
@@ -37,6 +40,7 @@ import { TransactionsPage } from "./pages/staff/TransactionsPage.tsx";
 import { RequestEmployeePage } from "./pages/staff/RequestEmployeePage.tsx";
 import { StaffHomePage } from "./pages/staff/StaffHomePage.tsx";
 
+const SUPPORT_USERS = ["support.create.own", "support.handle.assigned", "support.manage"];
 const JOB_VIEWERS = ["job.view.pool", "job.update.own", "job.intervene", "transaction.manage"];
 const STAFF_TRANSACTIONS = ["transaction.manage", "invoice.manage"];
 const STAFF_BOOKINGS = ["booking.review", "quotation.manage", "transaction.manage"];
@@ -68,6 +72,12 @@ export const router = createBrowserRouter([
       { path: "/staff/jobs", element: guard(["job.view.pool"], <JobPoolPage />) },
       { path: "/staff/jobs/mine", element: guard(["job.claim", "job.update.own"], <MyJobsPage />) },
       { path: "/staff/jobs/:id", element: guard(JOB_VIEWERS, <JobDetailPage />) },
+      { path: "/support", element: guard(["support.create.own"], <MySupportPage />) },
+      { path: "/support/:id", element: guard(SUPPORT_USERS, <SupportTicketPage />) },
+      {
+        path: "/staff/support",
+        element: guard(["support.manage", "support.handle.assigned"], <StaffSupportPage />),
+      },
       { path: "/staff/cancellations", element: guard(["cancellation.review"], <CancellationsPage />) },
       { path: "/staff/refunds", element: guard(["refund.review"], <RefundsPage />) },
       { path: "/staff/deliveries", element: guard(["delivery.review"], <DeliveryQueuePage />) },

@@ -67,6 +67,7 @@ export interface Quotation {
 
 export interface BookingDetail {
   transaction: Transaction | null;
+  feedback: { Rating: number; Comment: string | null; SubmittedAt: string } | null;
   booking: Booking;
   statusHistory: StatusHistory[];
   proposals: Proposal[];
