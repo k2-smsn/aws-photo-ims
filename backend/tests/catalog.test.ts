@@ -108,14 +108,12 @@ describe("catalog management", () => {
     );
 
     const off = await manager.agent.patch(`/api/services/${serviceId}/status`).send({ isActive: false });
-    await manager.agent
-      .put(`/api/services/${serviceId}`)
-      .send({
-        categoryId: (await createService()).categoryId,
-        serviceName: "Changed",
-        basePrice: "9999",
-        pricingType: "FIXED",
-      });
+    await manager.agent.put(`/api/services/${serviceId}`).send({
+      categoryId: (await createService()).categoryId,
+      serviceName: "Changed",
+      basePrice: "9999",
+      pricingType: "FIXED",
+    });
     const kept = await queryOne<{
       ServiceID: number;
       ServiceNameSnapshot: string;

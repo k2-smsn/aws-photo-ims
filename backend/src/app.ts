@@ -5,6 +5,7 @@ import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import { requestLogger } from "./middleware/request-logger.ts";
 import { adminRouter } from "./modules/admin/routes.ts";
 import { authRouter } from "./modules/auth/routes.ts";
+import { bookingsRouter } from "./modules/bookings/routes.ts";
 import { manageCatalogRouter, publicCatalogRouter } from "./modules/catalog/routes.ts";
 import { employeeRequestsRouter } from "./modules/employee-requests/routes.ts";
 import { healthRouter } from "./modules/health/routes.ts";
@@ -33,6 +34,7 @@ function addRoutes(app: Express): void {
   app.use("/api/admin", adminRouter);
   app.use("/api/catalog", publicCatalogRouter);
   app.use("/api/services", manageCatalogRouter);
+  app.use("/api/bookings", bookingsRouter);
 }
 
 function addErrorHandling(app: Express): void {

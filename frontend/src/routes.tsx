@@ -7,7 +7,9 @@ import { AccountsPage } from "./pages/admin/AccountsPage.tsx";
 import { EmployeeRequestsPage } from "./pages/admin/EmployeeRequestsPage.tsx";
 import { RolesPage } from "./pages/admin/RolesPage.tsx";
 import { SettingsPage } from "./pages/admin/SettingsPage.tsx";
-import { CustomerHomePage } from "./pages/customer/CustomerHomePage.tsx";
+import { BookingDetailPage } from "./pages/customer/BookingDetailPage.tsx";
+import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
+import { MyBookingsPage } from "./pages/customer/MyBookingsPage.tsx";
 import { CatalogPage } from "./pages/public/CatalogPage.tsx";
 import { ForgotPasswordPage } from "./pages/public/ForgotPasswordPage.tsx";
 import { HomePage } from "./pages/public/HomePage.tsx";
@@ -17,9 +19,13 @@ import { RegisterPage } from "./pages/public/RegisterPage.tsx";
 import { ResetPasswordPage } from "./pages/public/ResetPasswordPage.tsx";
 import { ServiceDetailPage } from "./pages/public/ServiceDetailPage.tsx";
 import { VerifyEmailPage } from "./pages/public/VerifyEmailPage.tsx";
+import { BookingQueuePage } from "./pages/staff/BookingQueuePage.tsx";
 import { CatalogManagePage } from "./pages/staff/CatalogManagePage.tsx";
+import { StaffBookingDetailPage } from "./pages/staff/StaffBookingDetailPage.tsx";
 import { RequestEmployeePage } from "./pages/staff/RequestEmployeePage.tsx";
 import { StaffHomePage } from "./pages/staff/StaffHomePage.tsx";
+
+const STAFF_BOOKINGS = ["booking.review", "quotation.manage", "transaction.manage"];
 
 // Every page renders inside the shared layout. Guarded pages name the permissions that open them.
 function guard(anyOf: string[] | undefined, page: ReactNode) {
@@ -39,8 +45,12 @@ export const router = createBrowserRouter([
       { path: "/services", element: <CatalogPage /> },
       { path: "/services/:id", element: <ServiceDetailPage /> },
       { path: "/profile", element: guard(undefined, <ProfilePage />) },
-      { path: "/account", element: guard(["booking.view.own"], <CustomerHomePage />) },
+      { path: "/account", element: guard(["booking.view.own"], <MyBookingsPage />) },
+      { path: "/bookings/new", element: guard(["booking.create.own"], <BookingFormPage />) },
+      { path: "/bookings/:id", element: guard(["booking.view.own"], <BookingDetailPage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
+      { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },
+      { path: "/staff/bookings/:id", element: guard(STAFF_BOOKINGS, <StaffBookingDetailPage />) },
       { path: "/staff/catalog", element: guard(["service.manage"], <CatalogManagePage />) },
       { path: "/staff/employee-requests", element: guard(["employee.request"], <RequestEmployeePage />) },
       { path: "/admin/accounts", element: guard(["account.manage"], <AccountsPage />) },

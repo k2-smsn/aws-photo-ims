@@ -156,3 +156,52 @@ export async function createService(
   );
   return { categoryId: category.insertId, serviceId: service.insertId };
 }
+
+// A calendar date some days after today in Asia/Manila, as event dates are compared there.
+export function futureDate(days: number): string {
+  const date = new Date(Date.now() + days * 86400000);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" }).format(date);
+}
+
+export function bookingBody(serviceId: number | null, overrides: Record<string, unknown> = {}) {
+  return {
+    bookingType: serviceId === null ? "CUSTOM" : "CATALOG",
+    serviceId,
+    customRequestDescription: serviceId === null ? "Drone shots of a beach wedding" : null,
+    eventType: "Wedding",
+    eventDate: futureDate(30),
+    preferredStartTime: "09:00",
+    preferredEndTime: "13:00",
+    eventLocation: "Tagaytay",
+    participantCount: 80,
+    ...overrides,
+  };
+}
+
+export interface HistoryRow {
+  PreviousStatus: string | null;
+  NewStatus: string;
+  ChangedByUserID: number | null;
+}
+
+// Checks that the history forms one unbroken chain that ends at the booking's current status.
+export async function expectCompleteBookingHistory(bookingId: number): Promise<HistoryRow[]> {
+  const rows = await queryRows<HistoryRow>(
+    getPool(),
+    "SELECT PreviousStatus, NewStatus, ChangedByUserID FROM BOOKING_STATUS_HISTORY WHERE BookingID = ? ORDER BY BookingStatusHistoryID",
+    [bookingId],
+  );
+  const booking = await queryOne<{ BookingStatus: string }>(
+    getPool(),
+    "SELECT BookingStatus FROM BOOKINGS WHERE BookingID = ?",
+    [bookingId],
+  );
+  const brokenAt = rows.findIndex(
+    (row, index) => row.PreviousStatus !== (index === 0 ? null : rows[index - 1]?.NewStatus),
+  );
+  if (brokenAt !== -1) throw new Error(`Booking history breaks at row ${brokenAt}: ${JSON.stringify(rows)}`);
+  if (rows.at(-1)?.NewStatus !== booking?.BookingStatus) {
+    throw new Error(`History ends at ${rows.at(-1)?.NewStatus} but the booking is ${booking?.BookingStatus}`);
+  }
+  return rows;
+}
