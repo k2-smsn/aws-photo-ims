@@ -16,6 +16,9 @@ import { SupportTicketPage } from "./pages/support/SupportTicketPage.tsx";
 import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
 import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
 import { CancellationsPage } from "./pages/staff/CancellationsPage.tsx";
+import { AuditLogPage } from "./pages/staff/AuditLogPage.tsx";
+import { DashboardPage } from "./pages/staff/DashboardPage.tsx";
+import { FeedbackPage } from "./pages/staff/FeedbackPage.tsx";
 import { DeliveryQueuePage } from "./pages/staff/DeliveryQueuePage.tsx";
 import { JobDetailPage } from "./pages/staff/JobDetailPage.tsx";
 import { JobPoolPage } from "./pages/staff/JobPoolPage.tsx";
@@ -78,6 +81,9 @@ export const router = createBrowserRouter([
         path: "/staff/support",
         element: guard(["support.manage", "support.handle.assigned"], <StaffSupportPage />),
       },
+      { path: "/staff/dashboard", element: guard(["report.view"], <DashboardPage />) },
+      { path: "/staff/feedback", element: guard(["report.view", "support.manage"], <FeedbackPage />) },
+      { path: "/staff/audit", element: guard(["audit.view.business", "audit.view.all"], <AuditLogPage />) },
       { path: "/staff/cancellations", element: guard(["cancellation.review"], <CancellationsPage />) },
       { path: "/staff/refunds", element: guard(["refund.review"], <RefundsPage />) },
       { path: "/staff/deliveries", element: guard(["delivery.review"], <DeliveryQueuePage />) },

@@ -19,11 +19,9 @@ transactionFeedbackRouter.post(
   requirePermission("feedback.create.own"),
   async (req, res) => {
     const { rating, comment } = parseBody(req, feedbackSchema);
-    res
-      .status(201)
-      .json({
-        feedbackId: await submitFeedback(getAuth(req), parseParams(req, idParamSchema).id, rating, comment),
-      });
+    res.status(201).json({
+      feedbackId: await submitFeedback(getAuth(req), parseParams(req, idParamSchema).id, rating, comment),
+    });
   },
 );
 

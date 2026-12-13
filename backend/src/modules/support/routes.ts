@@ -30,11 +30,9 @@ const filterSchema = z.object({ status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED
 
 supportRouter.post("/", requirePermission("support.create.own"), async (req, res) => {
   const body = parseBody(req, newTicketSchema);
-  res
-    .status(201)
-    .json({
-      ticketId: await openTicket(getAuth(req), { ...body, transactionId: body.transactionId ?? null }),
-    });
+  res.status(201).json({
+    ticketId: await openTicket(getAuth(req), { ...body, transactionId: body.transactionId ?? null }),
+  });
 });
 
 supportRouter.get("/mine", requirePermission("support.create.own"), async (req, res) => {
