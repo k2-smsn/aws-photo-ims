@@ -9,7 +9,9 @@ import { bookingsRouter } from "./modules/bookings/routes.ts";
 import { manageCatalogRouter, publicCatalogRouter } from "./modules/catalog/routes.ts";
 import { employeeRequestsRouter } from "./modules/employee-requests/routes.ts";
 import { healthRouter } from "./modules/health/routes.ts";
+import { deliveriesRouter, jobDeliveriesRouter } from "./modules/deliveries/routes.ts";
 import { jobsRouter } from "./modules/jobs/routes.ts";
+import { localStorageRouter } from "./modules/storage/routes.ts";
 import { invoicePaymentsRouter, paymentsRouter, paymentTicketsRouter } from "./modules/payments/routes.ts";
 import { webhooksRouter } from "./modules/payments/webhook-routes.ts";
 import { invoicesRouter, transactionsRouter } from "./modules/transactions/routes.ts";
@@ -32,9 +34,11 @@ function addBaseMiddleware(app: Express): void {
   if (getConfig().NODE_ENV !== "test") app.use(requestLogger);
 }
 
-// Webhooks verify signatures on the exact bytes received, so they are mounted before the JSON parser.
+// Webhooks verify signatures on the exact bytes received and local uploads arrive as raw bytes, so both are
+// mounted before the JSON parser.
 function addRawBodyRoutes(app: Express): void {
   app.use("/api/webhooks", webhooksRouter);
+  if (getConfig().STORAGE_DRIVER === "local") app.use("/api/storage", localStorageRouter);
 }
 
 function addRoutes(app: Express): void {
@@ -51,6 +55,8 @@ function addRoutes(app: Express): void {
   app.use("/api/payments", paymentsRouter);
   app.use("/api/payment-tickets", paymentTicketsRouter);
   app.use("/api/jobs", jobsRouter);
+  app.use("/api/jobs", jobDeliveriesRouter);
+  app.use("/api/deliveries", deliveriesRouter);
 }
 
 function addErrorHandling(app: Express): void {

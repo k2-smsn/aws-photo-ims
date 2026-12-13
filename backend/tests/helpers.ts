@@ -267,3 +267,33 @@ export async function sendPaidWebhook(
     .set("Paymongo-Signature", overrides.signature ?? event.signature)
     .send(event.body);
 }
+
+export interface WorkingJob extends ApprovedBooking {
+  employee: CreatedUser & { agent: Agent };
+  jobId: number;
+}
+
+// A booking whose deposit was paid online, claimed by a new employee and moved on to POST_PROCESSING.
+export async function createJobInPostProcessing(price = "10000.00"): Promise<WorkingJob> {
+  const booking = await createApprovedBooking(price);
+  await payOnline(booking.customer.agent, booking.invoiceId, "deposit");
+  const employee = await createAndLogin("EMPLOYEE");
+  const jobId = booking.transactionId;
+  await employee.agent.post(`/api/jobs/${jobId}/claim`);
+  await employee.agent.post(`/api/jobs/${jobId}/status`).send({ status: "IN_PROGRESS" });
+  const done = await employee.agent.post(`/api/jobs/${jobId}/status`).send({ status: "POST_PROCESSING" });
+  if (done.status !== 200) throw new Error(JSON.stringify(done.body));
+  return { ...booking, employee, jobId };
+}
+
+// Starts an online checkout for the customer and confirms it through a signed webhook.
+export async function payOnline(
+  agent: Agent,
+  invoiceId: number,
+  type: "deposit" | "balance",
+): Promise<number> {
+  const started = await agent.post(`/api/invoices/${invoiceId}/checkout`).send({ type });
+  if (started.status !== 201) throw new Error(JSON.stringify(started.body));
+  await sendPaidWebhook(started.body.paymentId);
+  return started.body.paymentId as number;
+}

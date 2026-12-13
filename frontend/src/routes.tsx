@@ -12,6 +12,7 @@ import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
 import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
 import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
 import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
+import { DeliveryQueuePage } from "./pages/staff/DeliveryQueuePage.tsx";
 import { JobDetailPage } from "./pages/staff/JobDetailPage.tsx";
 import { JobPoolPage } from "./pages/staff/JobPoolPage.tsx";
 import { MyJobsPage } from "./pages/staff/MyJobsPage.tsx";
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
       { path: "/staff/jobs", element: guard(["job.view.pool"], <JobPoolPage />) },
       { path: "/staff/jobs/mine", element: guard(["job.claim", "job.update.own"], <MyJobsPage />) },
       { path: "/staff/jobs/:id", element: guard(JOB_VIEWERS, <JobDetailPage />) },
+      { path: "/staff/deliveries", element: guard(["delivery.review"], <DeliveryQueuePage />) },
       { path: "/staff/payment-tickets", element: guard(["payticket.handle"], <PaymentTicketsPage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
       { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },

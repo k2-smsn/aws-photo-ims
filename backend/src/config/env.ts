@@ -39,6 +39,9 @@ const configSchema = z.object({
   PAYMONGO_WEBHOOK_SECRET: z.string().default(""),
   PAYMONGO_API_BASE: z.url().default("https://api.paymongo.com"),
   PAYMONGO_PAYMENT_METHODS: z.string().default("card,gcash,paymaya,grab_pay,qrph"),
+  STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_LOCAL_DIR: z.string().default("storage"),
+  S3_BUCKET: z.string().default(""),
 });
 
 let cachedConfig: Config | undefined;
@@ -49,8 +52,12 @@ function parseConfig(env: NodeJS.ProcessEnv): Config {
   return config;
 }
 
-// Locally PayMongo may run on its fake driver, but production must talk to the real service.
+// The S3 driver needs its bucket. Locally PayMongo may run on its fake driver, but production must talk to the
+// real service.
 function requireProductionSecrets(config: Config): void {
+  if (config.STORAGE_DRIVER === "s3" && !config.S3_BUCKET) {
+    throw new Error("S3_BUCKET is required when STORAGE_DRIVER is s3");
+  }
   if (config.NODE_ENV !== "production") return;
   if (!config.PAYMONGO_SECRET_KEY || !config.PAYMONGO_WEBHOOK_SECRET) {
     throw new Error("PAYMONGO_SECRET_KEY and PAYMONGO_WEBHOOK_SECRET are required in production");

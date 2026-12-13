@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
+import { DeliveryPanel } from "../../components/DeliveryPanel.tsx";
 import {
   Alert,
   Button,
@@ -38,6 +39,9 @@ export function JobDetailPage() {
   const { job, contact, claimHistory, statusHistory } = detail.data;
   const mine = Boolean(me?.employee?.IsActive) && job.EmployeeID === me?.employee?.EmployeeID;
   const next = mine ? NEXT_STEP[job.TransactionStatus] : undefined;
+  const showDeliveries =
+    DELIVERY_STATUSES.includes(job.TransactionStatus) &&
+    (mine || can("delivery.review") || can("job.intervene"));
 
   function release() {
     const reason = window.prompt("Why are you releasing this job?");
@@ -113,6 +117,13 @@ export function JobDetailPage() {
               </p>
             )}
           </Card>
+          {showDeliveries && (
+            <DeliveryPanel
+              jobId={job.TransactionID}
+              canSubmit={mine && ["POST_PROCESSING", "READY_FOR_DELIVERY"].includes(job.TransactionStatus)}
+              onChange={detail.reload}
+            />
+          )}
           {can("job.intervene") && (
             <ManagerPanel jobId={job.TransactionID} status={job.TransactionStatus} onDone={run} />
           )}
@@ -156,6 +167,7 @@ export function JobDetailPage() {
   );
 }
 
+const DELIVERY_STATUSES = ["POST_PROCESSING", "READY_FOR_DELIVERY", "COMPLETED"];
 const ASSIGNABLE = ["AVAILABLE", "CLAIMED", "IN_PROGRESS", "POST_PROCESSING", "READY_FOR_DELIVERY"];
 const REMOVABLE = ["CLAIMED", "IN_PROGRESS", "POST_PROCESSING"];
 

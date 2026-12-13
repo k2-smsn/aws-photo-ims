@@ -1,4 +1,5 @@
-import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { loadEnvFile } from "../src/config/env.ts";
 
 // Points the whole process at the test database before any application module reads its settings.
@@ -10,4 +11,6 @@ export function useTestEnvironment(): void {
   process.env.EMAIL_DRIVER = "console";
   process.env.PAYMONGO_SECRET_KEY = "";
   process.env.PAYMONGO_WEBHOOK_SECRET = "whsk_test_secret";
+  process.env.STORAGE_DRIVER = "local";
+  process.env.STORAGE_LOCAL_DIR = join(tmpdir(), "photo-ims-test-storage");
 }

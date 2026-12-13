@@ -17,6 +17,7 @@ export const NAV_LINKS: NavLink[] = [
   },
   { to: "/staff/jobs", label: "Job pool", anyOf: ["job.view.pool"] },
   { to: "/staff/jobs/mine", label: "My jobs", anyOf: ["job.claim", "job.update.own"] },
+  { to: "/staff/deliveries", label: "Deliveries", anyOf: ["delivery.review"] },
   { to: "/staff/payment-tickets", label: "Cash tickets", anyOf: ["payticket.handle"] },
   { to: "/staff/transactions", label: "Transactions", anyOf: ["transaction.manage", "invoice.manage"] },
   { to: "/staff/catalog", label: "Catalog", anyOf: ["service.manage"] },
