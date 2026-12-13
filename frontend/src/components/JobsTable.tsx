@@ -7,16 +7,16 @@ import { StatusBadge, Table, Td } from "./ui.tsx";
 
 // Jobs with when and where, used by the pool and by "My jobs". `action` adds a button per row.
 export function JobsTable({ jobs, action }: { jobs: Job[] | undefined; action?: (job: Job) => ReactNode }) {
-  if (jobs?.length === 0) return <p className="text-gray-500">No jobs here.</p>;
+  if (jobs?.length === 0) return <p className="text-snow-500">No jobs here.</p>;
   return (
     <Table headers={["Job", "Date", "Time", "Location", "Status", ""]}>
       {jobs?.map((job) => (
         <tr key={job.TransactionID}>
           <Td>
-            <Link to={`/staff/jobs/${job.TransactionID}`} className="text-blue-700 underline">
+            <Link to={`/staff/jobs/${job.TransactionID}`} className="link">
               {jobTitle(job)}
             </Link>
-            <span className="block text-xs text-gray-500">
+            <span className="block text-xs text-snow-500">
               #{job.TransactionID}, {job.EventType}
             </span>
           </Td>
@@ -25,7 +25,7 @@ export function JobsTable({ jobs, action }: { jobs: Job[] | undefined; action?: 
           <Td>{job.EventLocation}</Td>
           <Td>
             <StatusBadge status={job.TransactionStatus} />
-            {job.EmployeeName && <span className="block text-xs text-gray-500">{job.EmployeeName}</span>}
+            {job.EmployeeName && <span className="block text-xs text-snow-500">{job.EmployeeName}</span>}
           </Td>
           <Td>{action?.(job)}</Td>
         </tr>

@@ -105,10 +105,10 @@ export function AccountsPage() {
             <Td>
               {row.IsActive ? "Active" : "Inactive"}
               {!row.EmailVerifiedAt && (
-                <span className="block text-xs text-gray-500">Email not verified</span>
+                <span className="block text-xs text-snow-500">Email not verified</span>
               )}
               {row.EmployeeID && (
-                <span className="block text-xs text-gray-500">
+                <span className="block text-xs text-snow-500">
                   Employee profile {row.EmployeeActive ? "active" : "inactive"}
                 </span>
               )}

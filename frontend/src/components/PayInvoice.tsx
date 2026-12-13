@@ -53,7 +53,7 @@ function OnlinePayment({
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-snow-600">
         Pay online by card, GCash, Maya, GrabPay or QR Ph through PayMongo.
       </p>
       <ErrorAlert error={action.error} />
@@ -100,8 +100,8 @@ function CashTicketForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 border-t border-gray-200 pt-4">
-      <p className="text-sm text-gray-600">
+    <form onSubmit={submit} className="space-y-3 border-t border-snow-200 pt-4">
+      <p className="text-sm text-snow-600">
         Paying in cash at the studio? Open a cash payment ticket; staff will accept it and give you a receipt.
       </p>
       {done && <Alert kind="success">Cash payment ticket opened.</Alert>}
@@ -149,9 +149,9 @@ function TicketList({
           <li key={ticket.PaymentTicketID} className="flex flex-wrap items-center justify-between gap-2">
             <span>
               {formatMoney(ticket.Amount)}{" "}
-              <span className="text-gray-500">opened {formatDateTime(ticket.CreatedAt)}</span>
+              <span className="text-snow-500">opened {formatDateTime(ticket.CreatedAt)}</span>
               {ticket.AcceptedByName && (
-                <span className="block text-xs text-gray-500">Accepted by {ticket.AcceptedByName}</span>
+                <span className="block text-xs text-snow-500">Accepted by {ticket.AcceptedByName}</span>
               )}
             </span>
             <span className="flex items-center gap-2">

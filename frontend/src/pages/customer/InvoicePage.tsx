@@ -13,12 +13,12 @@ export function InvoicePage() {
   const detail = useAsync(() => api.get<InvoiceDetail>(`/invoices/${id}`), [id]);
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { invoice, transaction } = detail.data;
 
   return (
     <div className="space-y-6">
-      <Link to={`/bookings/${transaction.BookingID}`} className="text-sm text-blue-700 underline">
+      <Link to={`/bookings/${transaction.BookingID}`} className="text-sm link">
         Back to booking #{transaction.BookingID}
       </Link>
       <PageTitle>Invoice {invoice.InvoiceNumber}</PageTitle>

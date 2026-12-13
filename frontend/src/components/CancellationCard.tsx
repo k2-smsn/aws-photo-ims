@@ -51,7 +51,7 @@ export function CancellationCard({
             <div className="flex items-center justify-between gap-2">
               <span>
                 {request.RequestReason}
-                <span className="block text-xs text-gray-500">{formatDateTime(request.RequestedAt)}</span>
+                <span className="block text-xs text-snow-500">{formatDateTime(request.RequestedAt)}</span>
               </span>
               <span className="flex items-center gap-2">
                 <StatusBadge status={request.RequestStatus} />
@@ -62,9 +62,9 @@ export function CancellationCard({
                 )}
               </span>
             </div>
-            {request.ReviewReason && <p className="text-gray-600">Studio: {request.ReviewReason}</p>}
+            {request.ReviewReason && <p className="text-snow-600">Studio: {request.ReviewReason}</p>}
             {request.RequestStatus === "APPROVED" && (
-              <button type="button" className="text-blue-700 underline" onClick={() => void onChange()}>
+              <button type="button" className="link" onClick={() => void onChange()}>
                 Refresh booking
               </button>
             )}

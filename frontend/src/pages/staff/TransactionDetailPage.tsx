@@ -32,14 +32,14 @@ export function TransactionDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { transaction, statusHistory } = detail.data;
   const canVoid =
     can("invoice.manage") && transaction.InvoiceStatus === "UNPAID" && transaction.AmountPaid === "0.00";
 
   return (
     <div className="space-y-6">
-      <Link to="/staff/transactions" className="text-sm text-blue-700 underline">
+      <Link to="/staff/transactions" className="text-sm link">
         All transactions
       </Link>
       <PageTitle>Job #{transaction.TransactionID}</PageTitle>
@@ -53,16 +53,10 @@ export function TransactionDetailPage() {
                 <h2 className="text-lg font-semibold">
                   {transaction.ServiceNameSnapshot ?? "Custom request"}
                 </h2>
-                <Link
-                  to={`/staff/bookings/${transaction.BookingID}`}
-                  className="text-sm text-blue-700 underline"
-                >
+                <Link to={`/staff/bookings/${transaction.BookingID}`} className="text-sm link">
                   Booking #{transaction.BookingID}
                 </Link>
-                <Link
-                  to={`/staff/jobs/${transaction.TransactionID}`}
-                  className="ml-3 text-sm text-blue-700 underline"
-                >
+                <Link to={`/staff/jobs/${transaction.TransactionID}`} className="ml-3 text-sm link">
                   Job page
                 </Link>
               </div>
@@ -94,11 +88,11 @@ export function TransactionDetailPage() {
         </div>
         <Card>
           <h2 className="mb-3 text-lg font-semibold">Job history</h2>
-          <ol className="space-y-3 border-l border-gray-200 pl-4 text-sm">
+          <ol className="space-y-3 border-l border-snow-200 pl-4 text-sm">
             {statusHistory.map((row) => (
               <li key={row.StatusHistoryID}>
                 <p className="font-medium">{row.NewStatus.replaceAll("_", " ")}</p>
-                <p className="text-gray-500">
+                <p className="text-snow-500">
                   {formatDateTime(row.UpdatedAt)}{" "}
                   {row.UpdatedByEmail ? `by ${row.UpdatedByEmail}` : "by the system"}
                 </p>
@@ -115,7 +109,7 @@ export function TransactionDetailPage() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-snow-500">{label}</dt>
       <dd>{value}</dd>
     </div>
   );

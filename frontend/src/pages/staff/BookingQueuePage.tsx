@@ -70,14 +70,14 @@ export function BookingQueuePage() {
           <tr key={booking.BookingID}>
             <Td>
               {bookingTitle(booking)}
-              <span className="block text-xs text-gray-500">
+              <span className="block text-xs text-snow-500">
                 #{booking.BookingID}, {booking.EventType}
               </span>
             </Td>
             <Td>{booking.CustomerName}</Td>
             <Td>
               {formatDate(booking.EventDate)}
-              <span className="block text-xs text-gray-500">
+              <span className="block text-xs text-snow-500">
                 {timeRange(booking.PreferredStartTime, booking.PreferredEndTime)}
               </span>
             </Td>
@@ -86,14 +86,14 @@ export function BookingQueuePage() {
               <StatusBadge status={booking.BookingStatus} />
             </Td>
             <Td>
-              <Link to={`/staff/bookings/${booking.BookingID}`} className="text-blue-700 underline">
+              <Link to={`/staff/bookings/${booking.BookingID}`} className="link">
                 Open
               </Link>
             </Td>
           </tr>
         ))}
       </Table>
-      {bookings.data?.length === 0 && <p className="text-sm text-gray-500">No bookings match.</p>}
+      {bookings.data?.length === 0 && <p className="text-sm text-snow-500">No bookings match.</p>}
     </div>
   );
 }

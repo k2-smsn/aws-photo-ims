@@ -31,7 +31,7 @@ export function DeliveryPanel({
       <h2 className="text-lg font-semibold">Delivery</h2>
       <ErrorAlert error={deliveries.error} />
       {canSubmit && <SubmitForm jobId={jobId} onSubmitted={refresh} />}
-      {deliveries.data?.length === 0 && <p className="text-sm text-gray-500">Nothing submitted yet.</p>}
+      {deliveries.data?.length === 0 && <p className="text-sm text-snow-500">Nothing submitted yet.</p>}
       <ul className="space-y-3">
         {deliveries.data?.map((delivery) => (
           <DeliveryItem key={delivery.DeliveryID} delivery={delivery} onChange={refresh} />
@@ -65,8 +65,8 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-md bg-gray-50 p-4">
-      <p className="text-sm text-gray-600">
+    <form onSubmit={submit} className="space-y-3 rounded-md bg-snow-50 p-4">
+      <p className="text-sm text-snow-600">
         Submit one .zip file, or one link such as a shared Google Drive folder.
       </p>
       {done && <Alert kind="success">Delivery submitted for review.</Alert>}
@@ -135,18 +135,18 @@ function DeliveryItem({ delivery, onChange }: { delivery: Delivery; onChange: ()
   }
 
   return (
-    <li className="space-y-2 border-t border-gray-200 pt-3 text-sm">
+    <li className="space-y-2 border-t border-snow-200 pt-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="break-all">
           {deliveryLabel(delivery)}
-          <span className="block text-xs text-gray-500">
+          <span className="block text-xs text-snow-500">
             {formatDateTime(delivery.SubmittedAt)} by {delivery.SubmittedByEmail}
           </span>
         </span>
         <StatusBadge status={delivery.DeliveryStatus} />
       </div>
       {delivery.IsPaymentOverride ? (
-        <p className="text-amber-700">Released before full payment: {delivery.OverrideReason}</p>
+        <p className="text-glow-700">Released before full payment: {delivery.OverrideReason}</p>
       ) : null}
       <ErrorAlert error={action.error} />
       <div className="flex flex-wrap gap-2">

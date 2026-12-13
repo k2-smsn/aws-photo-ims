@@ -29,13 +29,13 @@ export function StaffBookingDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { booking, statusHistory, proposals, quotations } = detail.data;
   const status = booking.BookingStatus;
 
   return (
     <div className="space-y-6">
-      <Link to="/staff/bookings" className="text-sm text-blue-700 underline">
+      <Link to="/staff/bookings" className="text-sm link">
         All bookings
       </Link>
       <PageTitle>Booking #{booking.BookingID}</PageTitle>
@@ -102,7 +102,7 @@ function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Prom
   }
 
   return (
-    <form className="flex flex-wrap items-end gap-3 border-t border-gray-100 pt-3" onSubmit={onSubmit}>
+    <form className="flex flex-wrap items-end gap-3 border-t border-snow-100 pt-3" onSubmit={onSubmit}>
       <Field label="Propose date">
         <Input
           type="date"
@@ -179,7 +179,7 @@ function QuotationPanel({
         </QuotationView>
       ))}
       {canQuote && (
-        <form className="space-y-3 border-t border-gray-100 pt-3" onSubmit={onSubmit}>
+        <form className="space-y-3 border-t border-snow-100 pt-3" onSubmit={onSubmit}>
           <p className="text-sm font-medium">New version</p>
           {items.map((item, index) => (
             <div key={index} className="grid grid-cols-12 gap-2">
@@ -218,7 +218,7 @@ function QuotationPanel({
               </button>
             </div>
           ))}
-          <p className="text-sm text-gray-600">Total: {formatMoney(draftTotal(items))}</p>
+          <p className="text-sm text-snow-600">Total: {formatMoney(draftTotal(items))}</p>
           <div className="flex gap-2">
             <Button type="button" variant="secondary" onClick={() => setItems([...items, EMPTY_ITEM])}>
               Add item

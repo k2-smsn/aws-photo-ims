@@ -30,7 +30,7 @@ export function SupportTicketPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { ticket, messages } = detail.data;
   const isCustomer = me?.customer !== null && me?.customer !== undefined;
   const closed = ticket.TicketStatus === "CLOSED";
@@ -43,7 +43,7 @@ export function SupportTicketPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={isCustomer ? "/support" : "/staff/support"} className="text-sm text-blue-700 underline">
+      <Link to={isCustomer ? "/support" : "/staff/support"} className="text-sm link">
         All tickets
       </Link>
       <PageTitle>{ticket.Subject}</PageTitle>
@@ -51,7 +51,7 @@ export function SupportTicketPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-snow-500">
               {ticket.CustomerName}, {formatDateTime(ticket.CreatedAt)}
             </p>
             <p className="whitespace-pre-wrap">{ticket.Description}</p>
@@ -59,9 +59,9 @@ export function SupportTicketPage() {
           {messages.map((entry) => (
             <Card
               key={entry.MessageID}
-              className={entry.SenderUserID === me?.user.userId ? "bg-blue-50" : ""}
+              className={entry.SenderUserID === me?.user.userId ? "bg-alpen-50" : ""}
             >
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-snow-500">
                 {entry.SenderRole === "CUSTOMER" ? "Customer" : `Studio (${entry.SenderEmail})`},{" "}
                 {formatDateTime(entry.SentAt)}
               </p>
@@ -122,7 +122,7 @@ function AssignBox({
   );
   const [userId, setUserId] = useState("");
   return (
-    <div className="space-y-2 border-t border-gray-200 pt-3">
+    <div className="space-y-2 border-t border-snow-200 pt-3">
       <Field label="Assign to">
         <Select value={userId} onChange={(e) => setUserId(e.target.value)}>
           <option value="">Choose a person</option>

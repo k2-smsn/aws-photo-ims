@@ -23,7 +23,7 @@ export function JobPoolPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Job pool</PageTitle>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-snow-600">
         Confirmed bookings waiting for a photographer. A job that overlaps one you already hold cannot be
         claimed.
       </p>

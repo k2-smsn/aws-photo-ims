@@ -14,7 +14,7 @@ export function BookingSummary({
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">{bookingTitle(booking)}</h2>
-          <p className="text-sm text-gray-500">Booking #{booking.BookingID}</p>
+          <p className="text-sm text-snow-500">Booking #{booking.BookingID}</p>
         </div>
         <StatusBadge status={booking.BookingStatus} />
       </div>
@@ -43,7 +43,7 @@ export function BookingSummary({
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-snow-500">{label}</dt>
       <dd>{value}</dd>
     </div>
   );
@@ -52,7 +52,7 @@ function Item({ label, value }: { label: string; value: string }) {
 function Paragraph({ label, text }: { label: string; text: string }) {
   return (
     <div className="mt-4 text-sm">
-      <p className="text-gray-500">{label}</p>
+      <p className="text-snow-500">{label}</p>
       <p className="whitespace-pre-line">{text}</p>
     </div>
   );

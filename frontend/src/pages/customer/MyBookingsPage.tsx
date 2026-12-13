@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
-import { ErrorAlert, PageTitle, StatusBadge, Table, Td } from "../../components/ui.tsx";
+import { buttonClass, ErrorAlert, PageTitle, StatusBadge, Table, Td } from "../../components/ui.tsx";
 import { bookingTitle, timeRange, type Booking } from "../../lib/booking-types.ts";
 import { formatDate, formatMoney } from "../../lib/format.ts";
 import type { Transaction } from "../../lib/transaction-types.ts";
@@ -16,10 +16,7 @@ export function MyBookingsPage() {
     <div className="space-y-6">
       <PageTitle
         action={
-          <Link
-            to="/bookings/new"
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
-          >
+          <Link to="/bookings/new" className={buttonClass()}>
             New booking
           </Link>
         }
@@ -33,12 +30,12 @@ export function MyBookingsPage() {
           <tr key={booking.BookingID}>
             <Td>
               {bookingTitle(booking)}
-              <span className="block text-xs text-gray-500">#{booking.BookingID}</span>
+              <span className="block text-xs text-snow-500">#{booking.BookingID}</span>
             </Td>
             <Td>{booking.EventType}</Td>
             <Td>
               {formatDate(booking.EventDate)}
-              <span className="block text-xs text-gray-500">
+              <span className="block text-xs text-snow-500">
                 {timeRange(booking.PreferredStartTime, booking.PreferredEndTime)}
               </span>
             </Td>
@@ -46,7 +43,7 @@ export function MyBookingsPage() {
               <StatusBadge status={booking.BookingStatus} />
             </Td>
             <Td>
-              <Link to={`/bookings/${booking.BookingID}`} className="text-blue-700 underline">
+              <Link to={`/bookings/${booking.BookingID}`} className="link">
                 Open
               </Link>
             </Td>
@@ -54,9 +51,9 @@ export function MyBookingsPage() {
         ))}
       </Table>
       {bookings.data?.length === 0 && (
-        <p className="text-gray-500">
+        <p className="text-snow-500">
           No bookings yet.{" "}
-          <Link to="/services" className="text-blue-700 underline">
+          <Link to="/services" className="link">
             Browse services
           </Link>
         </p>
@@ -74,7 +71,7 @@ export function MyBookingsPage() {
             <Td>{formatMoney(row.TotalAmount)}</Td>
             <Td>{formatMoney(row.BalanceDue)}</Td>
             <Td>
-              <Link to={`/invoices/${row.InvoiceID}`} className="text-blue-700 underline">
+              <Link to={`/invoices/${row.InvoiceID}`} className="link">
                 View
               </Link>
             </Td>

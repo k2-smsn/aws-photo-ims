@@ -34,7 +34,7 @@ export function PaymentResultPage() {
           </Alert>
         )}
         {payment && (
-          <Link to={`/invoices/${payment.InvoiceID}`} className="text-blue-700 underline">
+          <Link to={`/invoices/${payment.InvoiceID}`} className="link">
             Back to the invoice
           </Link>
         )}

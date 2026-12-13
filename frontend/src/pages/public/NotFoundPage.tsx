@@ -4,7 +4,7 @@ export function NotFoundPage() {
   return (
     <section className="space-y-2">
       <h1 className="text-2xl font-bold">Page not found</h1>
-      <Link to="/" className="text-blue-700 underline">
+      <Link to="/" className="link">
         Back to the home page
       </Link>
     </section>

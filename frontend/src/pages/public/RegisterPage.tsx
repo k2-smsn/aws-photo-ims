@@ -26,10 +26,7 @@ export function RegisterPage() {
         <Alert kind="success">
           We sent a verification link to {form.email}. Open it to activate your account, then log in.
         </Alert>
-        <Link
-          to={`/verify-email?email=${encodeURIComponent(form.email)}`}
-          className="text-sm text-blue-700 underline"
-        >
+        <Link to={`/verify-email?email=${encodeURIComponent(form.email)}`} className="text-sm link">
           Did not get it? Send it again
         </Link>
       </div>
@@ -75,7 +72,7 @@ export function RegisterPage() {
           </Button>
           <p className="text-sm">
             Already registered?{" "}
-            <Link to="/login" className="text-blue-700 underline">
+            <Link to="/login" className="link">
               Log in
             </Link>
           </p>

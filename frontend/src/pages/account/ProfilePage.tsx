@@ -13,13 +13,13 @@ export function ProfilePage() {
       <PageTitle>My profile</PageTitle>
       <Card>
         <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-          <dt className="text-gray-500">Email</dt>
+          <dt className="text-snow-500">Email</dt>
           <dd>{me.user.email}</dd>
-          <dt className="text-gray-500">Role</dt>
+          <dt className="text-snow-500">Role</dt>
           <dd>{me.user.role}</dd>
           {me.employee && (
             <>
-              <dt className="text-gray-500">Employee profile</dt>
+              <dt className="text-snow-500">Employee profile</dt>
               <dd>
                 {me.employee.FullName}
                 {me.employee.JobTitle ? `, ${me.employee.JobTitle}` : ""}{" "}

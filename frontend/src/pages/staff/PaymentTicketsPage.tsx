@@ -57,18 +57,18 @@ export function PaymentTicketsPage() {
           <tr key={ticket.PaymentTicketID}>
             <Td>
               #{ticket.PaymentTicketID}
-              <span className="block text-xs text-gray-500">{formatDateTime(ticket.CreatedAt)}</span>
+              <span className="block text-xs text-snow-500">{formatDateTime(ticket.CreatedAt)}</span>
             </Td>
             <Td>{ticket.CustomerName}</Td>
             <Td>
               {ticket.InvoiceNumber}
-              <span className="block text-xs text-gray-500">Balance {formatMoney(ticket.BalanceDue)}</span>
+              <span className="block text-xs text-snow-500">Balance {formatMoney(ticket.BalanceDue)}</span>
             </Td>
             <Td>{formatMoney(ticket.Amount)}</Td>
             <Td>
               <StatusBadge status={ticket.TicketStatus} />
               {ticket.AcceptedByName && (
-                <span className="block text-xs text-gray-500">by {ticket.AcceptedByName}</span>
+                <span className="block text-xs text-snow-500">by {ticket.AcceptedByName}</span>
               )}
             </Td>
             <Td>{ticket.CustomerNote}</Td>

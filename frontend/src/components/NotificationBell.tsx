@@ -50,37 +50,37 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={toggle}
-        className="relative text-gray-700"
+        className="relative inline-flex items-center font-medium text-snow-700 hover:text-alpen-700"
         aria-label={`Notifications, ${unread} unread`}
       >
         Notifications
         {unread > 0 && (
-          <span className="ml-1 rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white">
+          <span className="ml-1.5 rounded-full bg-alpen-500 px-1.5 text-xs font-semibold text-white">
             {unread}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-10 mt-2 w-80 rounded-md border border-gray-200 bg-white shadow-lg">
-          <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
+        <div className="absolute right-0 z-30 mt-3 w-80 overflow-hidden rounded-2xl border border-white/80 bg-white shadow-lift ring-1 ring-snow-200/70">
+          <div className="flex items-center justify-between border-b border-snow-100 px-3 py-2">
             <span className="font-semibold">Notifications</span>
             {unread > 0 && (
-              <button type="button" className="text-xs text-blue-700 underline" onClick={markAll}>
+              <button type="button" className="text-xs link" onClick={markAll}>
                 Mark all read
               </button>
             )}
           </div>
           <ul className="max-h-96 overflow-y-auto">
-            {items.length === 0 && <li className="px-3 py-4 text-gray-500">Nothing yet.</li>}
+            {items.length === 0 && <li className="px-3 py-4 text-snow-500">Nothing yet.</li>}
             {items.map((item) => (
               <li
                 key={item.NotificationID}
                 onClick={() => markRead(item)}
-                className={`cursor-pointer border-b border-gray-100 px-3 py-2 ${item.IsRead ? "text-gray-500" : "bg-blue-50"}`}
+                className={`cursor-pointer border-b border-snow-100 px-3 py-2 ${item.IsRead ? "text-snow-500" : "bg-alpen-50"}`}
               >
                 <p className="font-medium">{item.Title}</p>
                 <p className="text-xs">{item.Message}</p>
-                <p className="text-xs text-gray-400">{formatDateTime(item.CreatedAt)}</p>
+                <p className="text-xs text-snow-400">{formatDateTime(item.CreatedAt)}</p>
               </li>
             ))}
           </ul>

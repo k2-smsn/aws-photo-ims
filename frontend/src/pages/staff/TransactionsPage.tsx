@@ -68,7 +68,7 @@ export function TransactionsPage() {
           <tr key={row.TransactionID}>
             <Td>
               {row.ServiceNameSnapshot ?? "Custom request"}
-              <span className="block text-xs text-gray-500">#{row.TransactionID}</span>
+              <span className="block text-xs text-snow-500">#{row.TransactionID}</span>
             </Td>
             <Td>{row.CustomerName}</Td>
             <Td>{formatDate(row.EventDate)}</Td>
@@ -78,11 +78,11 @@ export function TransactionsPage() {
             </Td>
             <Td>
               {row.InvoiceNumber}
-              <span className="block text-xs text-gray-500">{row.InvoiceStatus.replaceAll("_", " ")}</span>
+              <span className="block text-xs text-snow-500">{row.InvoiceStatus.replaceAll("_", " ")}</span>
             </Td>
             <Td>{formatMoney(row.BalanceDue)}</Td>
             <Td>
-              <Link to={`/staff/transactions/${row.TransactionID}`} className="text-blue-700 underline">
+              <Link to={`/staff/transactions/${row.TransactionID}`} className="link">
                 Open
               </Link>
             </Td>

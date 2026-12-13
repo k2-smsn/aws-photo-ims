@@ -42,7 +42,7 @@ export function CancellationsPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Cancellation requests</PageTitle>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-snow-600">
         Approving cancels the job and booking. The invoice is voided only if nothing was paid; otherwise the
         customer asks for refunds.
       </p>
@@ -58,23 +58,23 @@ export function CancellationsPage() {
         {requests.data?.map((request) => (
           <tr key={request.CancellationRequestID}>
             <Td>
-              <Link to={`/staff/transactions/${request.TransactionID}`} className="text-blue-700 underline">
+              <Link to={`/staff/transactions/${request.TransactionID}`} className="link">
                 {request.ServiceNameSnapshot ?? "Custom request"}
               </Link>
-              <span className="block text-xs text-gray-500">
+              <span className="block text-xs text-snow-500">
                 {request.EventType}, {formatDate(request.EventDate)}
               </span>
             </Td>
             <Td>{request.CustomerName}</Td>
             <Td className="max-w-xs">
               {request.RequestReason}
-              <span className="block text-xs text-gray-500">{formatDateTime(request.RequestedAt)}</span>
+              <span className="block text-xs text-snow-500">{formatDateTime(request.RequestedAt)}</span>
             </Td>
             <Td>{formatMoney(request.AmountPaid)}</Td>
             <Td>
               <StatusBadge status={request.RequestStatus} />
               {request.ReviewReason && (
-                <span className="block text-xs text-gray-500">{request.ReviewReason}</span>
+                <span className="block text-xs text-snow-500">{request.ReviewReason}</span>
               )}
             </Td>
             <Td className="space-x-2 whitespace-nowrap">

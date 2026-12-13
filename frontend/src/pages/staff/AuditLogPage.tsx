@@ -77,7 +77,7 @@ export function AuditLogPage() {
         </datalist>
       </form>
       <ErrorAlert error={audit.error} />
-      {audit.data && <p className="text-sm text-gray-500">{audit.data.total} records</p>}
+      {audit.data && <p className="text-sm text-snow-500">{audit.data.total} records</p>}
       <Table headers={["When", "Who", "Record", "Action", "Details"]}>
         {audit.data?.rows.map((row) => (
           <tr key={row.LogID}>
@@ -92,7 +92,7 @@ export function AuditLogPage() {
               {row.Reason && <p>Reason: {row.Reason}</p>}
               {(row.OldValues !== null || row.NewValues !== null) && (
                 <details>
-                  <summary className="cursor-pointer text-blue-700">Values</summary>
+                  <summary className="cursor-pointer text-alpen-700">Values</summary>
                   <pre className="whitespace-pre-wrap break-all">
                     {JSON.stringify({ before: row.OldValues, after: row.NewValues }, null, 2)}
                   </pre>

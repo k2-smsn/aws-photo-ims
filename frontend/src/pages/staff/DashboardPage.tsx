@@ -44,17 +44,17 @@ export function DashboardPage() {
         <Button type="submit" variant="secondary">
           Apply
         </Button>
-        <a className="text-sm text-blue-700 underline" href={`/api/reports/revenue.csv?${query}`}>
+        <a className="text-sm link" href={`/api/reports/revenue.csv?${query}`}>
           Revenue CSV
         </a>
-        <a className="text-sm text-blue-700 underline" href={`/api/reports/bookings.csv?${query}`}>
+        <a className="text-sm link" href={`/api/reports/bookings.csv?${query}`}>
           Bookings CSV
         </a>
       </form>
       <ErrorAlert error={dashboard.error} />
       {data && (
         <>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-snow-500">
             Showing {formatDate(data.range.from)} to {formatDate(data.range.to)}. Pool, balances, shoots and
             workload are as of now.
           </p>
@@ -119,15 +119,15 @@ export function DashboardPage() {
                   <tr key={row.TransactionID}>
                     <Td>
                       {formatDate(row.EventDate)}
-                      <span className="block text-xs text-gray-500">
+                      <span className="block text-xs text-snow-500">
                         {row.PreferredStartTime.slice(0, 5)}
                       </span>
                     </Td>
                     <Td>
-                      <Link to={`/staff/jobs/${row.TransactionID}`} className="text-blue-700 underline">
+                      <Link to={`/staff/jobs/${row.TransactionID}`} className="link">
                         {row.ServiceName}
                       </Link>
-                      <span className="block text-xs text-gray-500">{row.EventLocation}</span>
+                      <span className="block text-xs text-snow-500">{row.EventLocation}</span>
                     </Td>
                     <Td>{row.EmployeeName ?? "Unassigned"}</Td>
                     <Td>
@@ -173,9 +173,9 @@ export function DashboardPage() {
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <Card>
-      <p className="text-sm text-gray-500">{label}</p>
-      <p className="text-2xl font-semibold text-gray-900">{value}</p>
-      {note && <p className="text-xs text-gray-500">{note}</p>}
+      <p className="text-sm text-snow-500">{label}</p>
+      <p className="text-2xl font-semibold text-snow-900">{value}</p>
+      {note && <p className="text-xs text-snow-500">{note}</p>}
     </Card>
   );
 }

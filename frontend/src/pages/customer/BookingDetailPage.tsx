@@ -30,21 +30,21 @@ export function BookingDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { booking, statusHistory, proposals, quotations, transaction, feedback } = detail.data;
   const pendingProposal = proposals.find((proposal) => proposal.ProposalStatus === "PENDING");
   const openQuotation = quotations.find((quotation) => quotation.QuotationStatus === "SENT");
 
   return (
     <div className="space-y-6">
-      <Link to="/account" className="text-sm text-blue-700 underline">
+      <Link to="/account" className="text-sm link">
         My bookings
       </Link>
       <PageTitle>Booking #{booking.BookingID}</PageTitle>
       {message && <Alert kind="success">{message}</Alert>}
       <ErrorAlert error={action.error} />
       {booking.BookingStatus === "SCHEDULE_PROPOSED" && pendingProposal && (
-        <Card className="space-y-3 border-amber-300">
+        <Card className="space-y-3 border-glow-300">
           <h2 className="text-lg font-semibold">New schedule proposed</h2>
           <p className="text-sm">
             From {formatDate(pendingProposal.PreviousEventDate)},{" "}
@@ -80,7 +80,7 @@ export function BookingDetailPage() {
         </Card>
       )}
       {booking.BookingStatus === "QUOTATION_SENT" && openQuotation && (
-        <Card className="space-y-3 border-amber-300">
+        <Card className="space-y-3 border-glow-300">
           <h2 className="text-lg font-semibold">Your quotation</h2>
           <QuotationView quotation={openQuotation}>
             <Button
@@ -138,13 +138,13 @@ export function BookingDetailPage() {
                   balance <strong>{formatMoney(transaction.BalanceDue)}</strong>
                 </p>
                 {booking.BookingStatus === "AWAITING_DEPOSIT" && booking.PaymentDeadline && (
-                  <p className="text-amber-700">
+                  <p className="text-glow-700">
                     Pay the deposit of {formatMoney(transaction.DepositRequired)} by{" "}
                     {formatDateTime(booking.PaymentDeadline)} to confirm the booking.
                   </p>
                 )}
               </div>
-              <Link to={`/invoices/${transaction.InvoiceID}`} className="text-blue-700 underline">
+              <Link to={`/invoices/${transaction.InvoiceID}`} className="link">
                 View invoice
               </Link>
             </Card>

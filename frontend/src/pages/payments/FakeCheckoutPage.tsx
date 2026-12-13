@@ -30,7 +30,7 @@ export function FakeCheckoutPage() {
       {payment.data && (
         <Card className="space-y-4">
           <p className="text-2xl font-semibold">{formatMoney(payment.data.PaymentAmount)}</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-snow-500">
             Payment #{payment.data.PaymentID}, status {payment.data.PaymentStatus}
           </p>
           <div className="flex gap-2">

@@ -35,7 +35,7 @@ export function JobDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-gray-500">Loading...</p>;
+  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
   const { job, contact, claimHistory, statusHistory } = detail.data;
   const mine = Boolean(me?.employee?.IsActive) && job.EmployeeID === me?.employee?.EmployeeID;
   const next = mine ? NEXT_STEP[job.TransactionStatus] : undefined;
@@ -51,7 +51,7 @@ export function JobDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={mine ? "/staff/jobs/mine" : "/staff/jobs"} className="text-sm text-blue-700 underline">
+      <Link to={mine ? "/staff/jobs/mine" : "/staff/jobs"} className="text-sm link">
         {mine ? "My jobs" : "Job pool"}
       </Link>
       <PageTitle>Job #{job.TransactionID}</PageTitle>
@@ -112,7 +112,7 @@ export function JobDetailPage() {
               )}
             </div>
             {mine && job.TransactionStatus === "POST_PROCESSING" && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-snow-600">
                 When the photos are ready, submit the delivery to finish this job.
               </p>
             )}
@@ -138,7 +138,7 @@ export function JobDetailPage() {
                     <p className="font-medium">
                       {row.ActionType.replaceAll("_", " ").toLowerCase()}: {row.EmployeeName}
                     </p>
-                    <p className="text-gray-500">
+                    <p className="text-snow-500">
                       {formatDateTime(row.ActionAt)} by {row.ActionByEmail}
                     </p>
                     {row.Reason && <p>{row.Reason}</p>}
@@ -154,7 +154,7 @@ export function JobDetailPage() {
                 {statusHistory.map((row) => (
                   <li key={row.StatusHistoryID}>
                     <p className="font-medium">{row.NewStatus.replaceAll("_", " ")}</p>
-                    <p className="text-gray-500">{formatDateTime(row.UpdatedAt)}</p>
+                    <p className="text-snow-500">{formatDateTime(row.UpdatedAt)}</p>
                     {row.Reason && <p>{row.Reason}</p>}
                   </li>
                 ))}
@@ -238,7 +238,7 @@ function ManagerPanel({
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-snow-500">{label}</dt>
       <dd>{value}</dd>
     </div>
   );

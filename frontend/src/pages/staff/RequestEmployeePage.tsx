@@ -94,7 +94,7 @@ export function RequestEmployeePage() {
             <Td>{formatDateTime(row.RequestedAt)}</Td>
             <Td>
               {row.FullName}
-              <span className="block text-xs text-gray-500">{row.Email}</span>
+              <span className="block text-xs text-snow-500">{row.Email}</span>
             </Td>
             <Td>
               <StatusBadge status={row.RequestStatus} />

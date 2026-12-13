@@ -39,7 +39,7 @@ export function SettingsPage() {
           <tr key={row.ConfigKey}>
             <Td>
               <code>{row.ConfigKey}</code>
-              <span className="block text-xs text-gray-500">{row.Description}</span>
+              <span className="block text-xs text-snow-500">{row.Description}</span>
             </Td>
             <Td>
               <Input

@@ -65,12 +65,12 @@ export function EmployeeRequestsPage() {
             <Td>{formatDateTime(row.RequestedAt)}</Td>
             <Td>
               {row.FullName}
-              <span className="block text-xs text-gray-500">{row.Email}</span>
+              <span className="block text-xs text-snow-500">{row.Email}</span>
             </Td>
             <Td>{row.RequestedByEmail}</Td>
             <Td>
               {row.RequestNote}
-              {row.AdminNote && <span className="block text-xs text-gray-500">Admin: {row.AdminNote}</span>}
+              {row.AdminNote && <span className="block text-xs text-snow-500">Admin: {row.AdminNote}</span>}
             </Td>
             <Td>
               <StatusBadge status={row.RequestStatus} />
@@ -88,7 +88,7 @@ export function EmployeeRequestsPage() {
           </tr>
         ))}
       </Table>
-      {requests.data?.length === 0 && <p className="text-sm text-gray-500">No requests.</p>}
+      {requests.data?.length === 0 && <p className="text-sm text-snow-500">No requests.</p>}
     </div>
   );
 }

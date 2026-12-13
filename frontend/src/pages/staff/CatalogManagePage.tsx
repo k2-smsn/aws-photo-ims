@@ -68,7 +68,7 @@ export function CatalogManagePage() {
       )}
       <Table headers={["Service", "Category", "Price", "Status", ""]}>
         {services.data?.map((service) => (
-          <tr key={service.ServiceID} className={service.IsActive ? "" : "text-gray-400"}>
+          <tr key={service.ServiceID} className={service.IsActive ? "" : "text-snow-400"}>
             <Td>{service.ServiceName}</Td>
             <Td>{service.CategoryName}</Td>
             <Td>
@@ -251,7 +251,7 @@ function CategoryManager({
       </form>
       <Table headers={["Category", "Description", "Status", ""]}>
         {categories.map((category) => (
-          <tr key={category.CategoryID} className={category.IsActive ? "" : "text-gray-400"}>
+          <tr key={category.CategoryID} className={category.IsActive ? "" : "text-snow-400"}>
             <Td>{category.CategoryName}</Td>
             <Td>{category.Description}</Td>
             <Td>{category.IsActive ? "Active" : "Inactive"}</Td>

@@ -33,21 +33,21 @@ export function DeliveryQueuePage() {
           <tr key={delivery.DeliveryID}>
             <Td>
               {delivery.ServiceNameSnapshot ?? "Custom request"}
-              <span className="block text-xs text-gray-500">#{delivery.TransactionID}</span>
+              <span className="block text-xs text-snow-500">#{delivery.TransactionID}</span>
             </Td>
             <Td>
               {delivery.EventType}, {formatDate(delivery.EventDate)}
             </Td>
             <Td className="max-w-xs break-all">
               {deliveryLabel(delivery)}
-              <span className="block text-xs text-gray-500">{formatDateTime(delivery.SubmittedAt)}</span>
+              <span className="block text-xs text-snow-500">{formatDateTime(delivery.SubmittedAt)}</span>
             </Td>
             <Td>{delivery.InvoiceStatus.replaceAll("_", " ")}</Td>
             <Td>
               <StatusBadge status={delivery.DeliveryStatus} />
             </Td>
             <Td>
-              <Link to={`/staff/jobs/${delivery.TransactionID}`} className="text-blue-700 underline">
+              <Link to={`/staff/jobs/${delivery.TransactionID}`} className="link">
                 Review
               </Link>
             </Td>

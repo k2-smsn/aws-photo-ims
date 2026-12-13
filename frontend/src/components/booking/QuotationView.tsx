@@ -5,16 +5,16 @@ import { StatusBadge } from "../ui.tsx";
 
 export function QuotationView({ quotation, children }: { quotation: Quotation; children?: ReactNode }) {
   return (
-    <div className="rounded-md border border-gray-200 p-4">
+    <div className="rounded-md border border-snow-200 p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="font-medium">
           {quotation.QuotationNumber}{" "}
-          <span className="text-sm text-gray-500">version {quotation.VersionNumber}</span>
+          <span className="text-sm text-snow-500">version {quotation.VersionNumber}</span>
         </p>
         <StatusBadge status={quotation.QuotationStatus} />
       </div>
       <table className="w-full text-sm">
-        <thead className="text-left text-gray-500">
+        <thead className="text-left text-snow-500">
           <tr>
             <th className="py-1">Item</th>
             <th className="py-1 text-right">Qty</th>
@@ -42,7 +42,7 @@ export function QuotationView({ quotation, children }: { quotation: Quotation; c
         </tfoot>
       </table>
       {quotation.ValidUntil && (
-        <p className="mt-2 text-xs text-gray-500">Valid until {formatDateTime(quotation.ValidUntil)}</p>
+        <p className="mt-2 text-xs text-snow-500">Valid until {formatDateTime(quotation.ValidUntil)}</p>
       )}
       {children && <div className="mt-3 flex gap-2">{children}</div>}
     </div>

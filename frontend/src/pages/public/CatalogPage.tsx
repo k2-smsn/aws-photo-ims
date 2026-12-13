@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
+import { useCanBook } from "../../auth/useCanBook.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
 import { Card, ErrorAlert, PageTitle, Select } from "../../components/ui.tsx";
 import type { Category, Service } from "../../lib/catalog-types.ts";
@@ -15,45 +16,72 @@ export function CatalogPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageTitle
         action={
-          <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            <option value="">All categories</option>
-            {categories.data?.map((category) => (
-              <option key={category.CategoryID} value={category.CategoryID}>
-                {category.CategoryName}
-              </option>
-            ))}
-          </Select>
+          <div className="w-56">
+            <Select aria-label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              <option value="">All categories</option>
+              {categories.data?.map((category) => (
+                <option key={category.CategoryID} value={category.CategoryID}>
+                  {category.CategoryName}
+                </option>
+              ))}
+            </Select>
+          </div>
         }
       >
         Services
       </PageTitle>
       <ErrorAlert error={services.error ?? categories.error} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {services.data?.map((service) => (
-          <Card key={service.ServiceID} className="flex flex-col gap-2">
-            <span className="text-xs uppercase tracking-wide text-gray-500">{service.CategoryName}</span>
-            <h2 className="text-lg font-semibold">{service.ServiceName}</h2>
-            <p className="line-clamp-3 flex-1 text-sm text-gray-600">{service.Description}</p>
-            <PriceTag price={service.BasePrice} pricingType={service.PricingType} />
-            <Link to={`/services/${service.ServiceID}`} className="text-sm text-blue-700 underline">
-              View details
-            </Link>
-          </Card>
+          <ServiceCard key={service.ServiceID} service={service} />
         ))}
       </div>
-      {services.data?.length === 0 && <p className="text-gray-500">No services in this category yet.</p>}
-      <Card>
-        <h2 className="font-semibold">Need something else?</h2>
-        <p className="text-sm text-gray-600">
-          Describe what you need and we will prepare a quotation.{" "}
-          <Link to="/bookings/new?type=custom" className="text-blue-700 underline">
-            Send a custom request
-          </Link>
-        </p>
-      </Card>
+      {services.data?.length === 0 && <p className="text-snow-500">No services in this category yet.</p>}
+      <CustomRequest />
     </div>
+  );
+}
+
+function ServiceCard({ service }: { service: Service }) {
+  return (
+    <Link
+      to={`/services/${service.ServiceID}`}
+      className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-white/80 bg-white/90 p-6 shadow-soft ring-1 ring-snow-200/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+    >
+      <span
+        className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-dusk-300 via-alpen-300 to-glow-300"
+        aria-hidden="true"
+      />
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-dusk-700">
+        {service.CategoryName}
+      </span>
+      <h2 className="font-display text-xl font-semibold text-snow-900">{service.ServiceName}</h2>
+      <p className="line-clamp-3 flex-1 text-sm leading-relaxed text-snow-600">{service.Description}</p>
+      <div className="flex items-center justify-between border-t border-snow-100 pt-3">
+        <span className="text-snow-900">
+          <PriceTag price={service.BasePrice} pricingType={service.PricingType} />
+        </span>
+        <span className="text-sm font-medium text-alpen-700 group-hover:underline">View details</span>
+      </div>
+    </Link>
+  );
+}
+
+function CustomRequest() {
+  const canBook = useCanBook();
+  if (!canBook) return null;
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-4 bg-linear-to-r from-dusk-50 via-white to-alpen-50">
+      <div>
+        <h2 className="font-display text-xl font-semibold text-snow-900">Need something else?</h2>
+        <p className="text-sm text-snow-600">Describe what you need and we will prepare a quotation.</p>
+      </div>
+      <Link to="/bookings/new?type=custom" className="link text-sm">
+        Send a custom request
+      </Link>
+    </Card>
   );
 }

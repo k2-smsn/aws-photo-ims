@@ -35,11 +35,11 @@ function VerifyToken({ token }: { token: string }) {
       )}
       <ErrorAlert error={error} />
       {Boolean(error) && (
-        <Link to="/verify-email" className="text-sm text-blue-700 underline">
+        <Link to="/verify-email" className="text-sm link">
           Send a new link
         </Link>
       )}
-      {!verified && !error && <p className="text-gray-500">Verifying...</p>}
+      {!verified && !error && <p className="text-snow-500">Verifying...</p>}
     </div>
   );
 }

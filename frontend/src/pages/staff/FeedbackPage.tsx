@@ -32,7 +32,7 @@ export function FeedbackPage() {
             <Td>{row.CustomerName}</Td>
             <Td>
               {row.ServiceNameSnapshot ?? "Custom request"}
-              <span className="block text-xs text-gray-500">{formatDate(row.EventDate)}</span>
+              <span className="block text-xs text-snow-500">{formatDate(row.EventDate)}</span>
             </Td>
             <Td>{row.EmployeeName ?? ""}</Td>
             <Td>{formatDateTime(row.SubmittedAt)}</Td>

@@ -1,1 +1,105 @@
 @import "tailwindcss";
+
+/* THEME
+   A light snowy mountain at sunset. Snow is the cool neutral for surfaces and text, alpen is the warm alpenglow
+   accent for actions and links, dusk is the violet of the evening sky, glow is the low sun for warnings and pine
+   is the evergreen for success. The muted text step `snow-500` keeps a 4.5:1 contrast on every page surface. */
+@theme {
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+
+  --color-snow-50: #f7f9fb;
+  --color-snow-100: #eef2f6;
+  --color-snow-200: #e2e8ef;
+  --color-snow-300: #cdd5df;
+  --color-snow-400: #a3aebd;
+  --color-snow-500: #636f82;
+  --color-snow-600: #556072;
+  --color-snow-700: #404a5b;
+  --color-snow-800: #2c3443;
+  --color-snow-900: #1c2230;
+
+  --color-alpen-50: #fdf4f1;
+  --color-alpen-100: #fbe6df;
+  --color-alpen-200: #f6cbbd;
+  --color-alpen-300: #eea691;
+  --color-alpen-400: #e27f67;
+  --color-alpen-500: #c2553f;
+  --color-alpen-600: #a84a5c;
+  --color-alpen-700: #973a31;
+  --color-alpen-800: #78302b;
+  --color-alpen-900: #5c2725;
+
+  --color-dusk-50: #f5f4fb;
+  --color-dusk-100: #ebe8f7;
+  --color-dusk-200: #d6d0ef;
+  --color-dusk-300: #b8aee2;
+  --color-dusk-400: #9586cf;
+  --color-dusk-500: #7766b8;
+  --color-dusk-600: #5f4f9c;
+  --color-dusk-700: #4c3f7e;
+  --color-dusk-800: #3b3263;
+  --color-dusk-900: #2b264a;
+
+  --color-glow-50: #fff8ef;
+  --color-glow-100: #feeedb;
+  --color-glow-200: #fcd9b0;
+  --color-glow-300: #f9bf7d;
+  --color-glow-700: #a1531c;
+  --color-glow-800: #7f421c;
+
+  --color-pine-50: #f0f7f4;
+  --color-pine-100: #dcede5;
+  --color-pine-200: #b8dacb;
+  --color-pine-700: #2a6450;
+  --color-pine-800: #22503f;
+
+  --shadow-soft: 0 1px 2px rgb(28 34 48 / 0.04), 0 8px 24px -12px rgb(28 34 48 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(28 34 48 / 0.05), 0 18px 40px -18px rgb(76 63 126 / 0.28);
+  --shadow-ember: 0 8px 20px -8px rgb(194 85 63 / 0.55);
+}
+
+/* PAGE
+   The sky glows warm at the top of every page and fades into snow, so long pages end on a calm surface. */
+@layer base {
+  html {
+    background-color: var(--color-snow-50);
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(1200px 420px at 85% -120px, rgb(246 203 189 / 0.55), transparent 70%),
+      radial-gradient(900px 380px at 0% -80px, rgb(214 208 239 / 0.6), transparent 70%);
+    background-repeat: no-repeat;
+    color: var(--color-snow-900);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--color-alpen-200);
+  }
+}
+
+/* A text link: alpenglow ink with a soft underline that deepens on hover. */
+@utility link {
+  color: var(--color-alpen-700);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-alpen-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms;
+
+  &:hover {
+    text-decoration-color: var(--color-alpen-700);
+  }
+}

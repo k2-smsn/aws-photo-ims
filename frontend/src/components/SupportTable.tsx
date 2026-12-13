@@ -10,17 +10,17 @@ export function SupportTable({
   tickets: SupportTicket[] | undefined;
   showCustomer: boolean;
 }) {
-  if (tickets?.length === 0) return <p className="text-gray-500">No tickets.</p>;
+  if (tickets?.length === 0) return <p className="text-snow-500">No tickets.</p>;
   const headers = ["Ticket", ...(showCustomer ? ["Customer"] : []), "Assigned to", "Status", "Opened"];
   return (
     <Table headers={headers}>
       {tickets?.map((ticket) => (
         <tr key={ticket.SupportTicketID}>
           <Td>
-            <Link to={`/support/${ticket.SupportTicketID}`} className="text-blue-700 underline">
+            <Link to={`/support/${ticket.SupportTicketID}`} className="link">
               {ticket.Subject}
             </Link>
-            <span className="block text-xs text-gray-500">
+            <span className="block text-xs text-snow-500">
               #{ticket.SupportTicketID}
               {ticket.BookingID && `, booking #${ticket.BookingID}`}
             </span>

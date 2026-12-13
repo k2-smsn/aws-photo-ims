@@ -79,29 +79,26 @@ export function RefundsPage() {
           <tr key={ticket.RefundTicketID}>
             <Td>
               #{ticket.RefundTicketID}
-              <Link
-                to={`/staff/transactions/${ticket.TransactionID}`}
-                className="block text-xs text-blue-700 underline"
-              >
+              <Link to={`/staff/transactions/${ticket.TransactionID}`} className="block text-xs link">
                 {ticket.InvoiceNumber}
               </Link>
             </Td>
             <Td>{ticket.CustomerName}</Td>
             <Td>
               {ticket.PaymentMethod === "CASH" ? "Cash" : "Online"} {formatMoney(ticket.PaymentAmount)}
-              <span className="block text-xs text-gray-500">{ticket.PaymentReference}</span>
+              <span className="block text-xs text-snow-500">{ticket.PaymentReference}</span>
             </Td>
             <Td>{formatMoney(ticket.RequestedAmount)}</Td>
             <Td className="max-w-xs">
               {ticket.RequestReason}
-              <span className="block text-xs text-gray-500">{formatDateTime(ticket.RequestedAt)}</span>
+              <span className="block text-xs text-snow-500">{formatDateTime(ticket.RequestedAt)}</span>
             </Td>
             <Td>
               <StatusBadge
                 status={ticket.RefundStatus ? `REFUND_${ticket.RefundStatus}` : ticket.TicketStatus}
               />
               {ticket.RefundReference && (
-                <span className="block text-xs text-gray-500">
+                <span className="block text-xs text-snow-500">
                   {ticket.RefundReference} {isTestRefund(ticket) && "(test mode)"}
                 </span>
               )}

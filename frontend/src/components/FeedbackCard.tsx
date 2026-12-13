@@ -22,7 +22,7 @@ export function FeedbackCard({
       <Card>
         <h2 className="mb-2 text-lg font-semibold">Your feedback</h2>
         <p>{"★".repeat(feedback.Rating) + "☆".repeat(5 - feedback.Rating)}</p>
-        {feedback.Comment && <p className="text-sm text-gray-700">{feedback.Comment}</p>}
+        {feedback.Comment && <p className="text-sm text-snow-700">{feedback.Comment}</p>}
       </Card>
     );
   }

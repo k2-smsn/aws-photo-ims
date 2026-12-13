@@ -44,13 +44,13 @@ export function RolesPage() {
           return (
             <Card key={role.RoleID}>
               <h2 className="text-lg font-semibold">{role.RoleName}</h2>
-              <p className="mb-3 text-sm text-gray-500">{role.Description}</p>
+              <p className="mb-3 text-sm text-snow-500">{role.Description}</p>
               <ul className="mb-4 space-y-1 text-sm">
                 {role.permissions.map((permission) => (
                   <li key={permission.code} className="flex items-center justify-between gap-2">
                     <span>
                       <code>{permission.code}</code>
-                      <span className="block text-xs text-gray-500">{permission.description}</span>
+                      <span className="block text-xs text-snow-500">{permission.description}</span>
                     </span>
                     <button
                       className="text-xs text-red-700 underline"

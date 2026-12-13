@@ -62,13 +62,13 @@ export function RefundTickets({
   onWithdraw?: (ticketId: number) => void;
 }) {
   return (
-    <ul className="space-y-3 border-t border-gray-200 pt-3 text-sm">
+    <ul className="space-y-3 border-t border-snow-200 pt-3 text-sm">
       {tickets.map((ticket) => (
         <li key={ticket.RefundTicketID} className="space-y-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>
               {formatMoney(ticket.RequestedAmount)} from payment #{ticket.PaymentID}
-              <span className="block text-xs text-gray-500">
+              <span className="block text-xs text-snow-500">
                 Requested {formatDateTime(ticket.RequestedAt)}
               </span>
             </span>
@@ -83,12 +83,12 @@ export function RefundTickets({
               )}
             </span>
           </div>
-          {ticket.ReviewReason && <p className="text-gray-600">Studio: {ticket.ReviewReason}</p>}
+          {ticket.ReviewReason && <p className="text-snow-600">Studio: {ticket.ReviewReason}</p>}
           {ticket.RefundReference && (
-            <p className="text-gray-600">
+            <p className="text-snow-600">
               Reference {ticket.RefundReference}
               {isTestRefund(ticket) && (
-                <span className="ml-2 rounded bg-amber-100 px-1 text-amber-800">test mode</span>
+                <span className="ml-2 rounded bg-glow-100 px-1 text-glow-800">test mode</span>
               )}
             </p>
           )}

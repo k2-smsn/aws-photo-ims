@@ -29,10 +29,7 @@ export function LoginPage() {
         <form className="space-y-4" onSubmit={onSubmit}>
           <ErrorAlert error={error} />
           {unverified && (
-            <Link
-              to={`/verify-email?email=${encodeURIComponent(email)}`}
-              className="text-sm text-blue-700 underline"
-            >
+            <Link to={`/verify-email?email=${encodeURIComponent(email)}`} className="text-sm link">
               Send me a new verification link
             </Link>
           )}
@@ -58,10 +55,10 @@ export function LoginPage() {
             {pending ? "Logging in..." : "Log in"}
           </Button>
           <div className="flex justify-between text-sm">
-            <Link to="/forgot-password" className="text-blue-700 underline">
+            <Link to="/forgot-password" className="link">
               Forgot password?
             </Link>
-            <Link to="/register" className="text-blue-700 underline">
+            <Link to="/register" className="link">
               Create an account
             </Link>
           </div>

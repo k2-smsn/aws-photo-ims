@@ -25,7 +25,7 @@ export function CustomerDeliveries({ bookingId }: { bookingId: number }) {
         <div key={delivery.DeliveryID} className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <span className="break-all">
             {deliveryLabel(delivery)}
-            <span className="block text-xs text-gray-500">
+            <span className="block text-xs text-snow-500">
               Released {formatDateTime(delivery.ReleasedAt)}
             </span>
           </span>

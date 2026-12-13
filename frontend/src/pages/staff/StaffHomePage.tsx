@@ -6,7 +6,7 @@ export function StaffHomePage() {
   return (
     <div>
       <PageTitle>Staff area</PageTitle>
-      <p className="text-gray-600">
+      <p className="text-snow-600">
         Logged in as {me?.user.email} ({me?.user.role}). Work queues appear here.
       </p>
     </div>

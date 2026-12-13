@@ -84,7 +84,7 @@ export function BookingFormPage() {
                 </Select>
               </Field>
               {selected && (
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-snow-600">
                   <PriceTag price={selected.BasePrice} pricingType={selected.PricingType} />
                   {selected.PricingType === "STARTING_AT" && " (the final price comes with a quotation)"}
                 </p>
@@ -164,7 +164,7 @@ export function BookingFormPage() {
             <Button type="submit" disabled={pending}>
               {pending ? "Sending..." : "Send booking request"}
             </Button>
-            <Link to="/services" className="text-sm text-blue-700 underline">
+            <Link to="/services" className="text-sm link">
               Back to services
             </Link>
           </div>

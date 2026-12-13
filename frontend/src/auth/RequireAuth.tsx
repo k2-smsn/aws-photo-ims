@@ -9,7 +9,7 @@ export function RequireAuth({ anyOf, children }: { anyOf?: string[]; children: R
   const { me, can } = useAuth();
   const location = useLocation();
 
-  if (me === undefined) return <p className="text-gray-500">Loading...</p>;
+  if (me === undefined) return <p className="text-snow-500">Loading...</p>;
   if (me === null) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (anyOf && !anyOf.some(can)) return <p className="text-red-700">You do not have access to this page.</p>;
   return <>{children}</>;

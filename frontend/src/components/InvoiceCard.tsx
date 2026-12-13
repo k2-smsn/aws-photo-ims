@@ -13,7 +13,7 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">Invoice {invoice.InvoiceNumber}</h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-snow-500">
             Issued {formatDateTime(invoice.IssuedAt)}
             {invoice.DueAt && `, due ${formatDate(invoice.DueAt)}`}
           </p>
@@ -21,7 +21,7 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
         <StatusBadge status={invoice.InvoiceStatus} />
       </div>
       <table className="w-full text-sm">
-        <thead className="text-left text-gray-500">
+        <thead className="text-left text-snow-500">
           <tr>
             <th className="py-1">Item</th>
             <th className="py-1 text-right">Qty</th>
@@ -41,17 +41,17 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
         </tbody>
       </table>
       <dl className="ml-auto grid max-w-xs grid-cols-2 gap-1 text-sm">
-        <dt className="text-gray-500">Total</dt>
+        <dt className="text-snow-500">Total</dt>
         <dd className="text-right">{formatMoney(invoice.TotalAmount)}</dd>
-        <dt className="text-gray-500">Deposit required</dt>
+        <dt className="text-snow-500">Deposit required</dt>
         <dd className="text-right">{formatMoney(invoice.RequiredDepositAmount)}</dd>
-        <dt className="text-gray-500">Paid</dt>
+        <dt className="text-snow-500">Paid</dt>
         <dd className="text-right">{formatMoney(invoice.AmountPaid)}</dd>
         <dt className="font-semibold">Balance due</dt>
         <dd className="text-right font-semibold">{formatMoney(invoice.BalanceDue)}</dd>
         {refunded !== "0.00" && (
           <>
-            <dt className="text-gray-500">Refunded</dt>
+            <dt className="text-snow-500">Refunded</dt>
             <dd className="text-right">{formatMoney(refunded)}</dd>
           </>
         )}
@@ -60,7 +60,7 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
       <div>
         <h3 className="mb-2 font-semibold">Payments</h3>
         {payments.length === 0 ? (
-          <p className="text-sm text-gray-500">No payments yet.</p>
+          <p className="text-sm text-snow-500">No payments yet.</p>
         ) : (
           <ul className="space-y-1 text-sm">
             {payments.map((payment) => (
@@ -68,13 +68,13 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
                 <span>
                   {payment.PaymentMethod === "CASH" ? "Cash" : "Online"}{" "}
                   {payment.PaymentReference ? `(${payment.PaymentReference})` : ""}
-                  <span className="block text-xs text-gray-500">
+                  <span className="block text-xs text-snow-500">
                     {formatDateTime(payment.PaidAt ?? payment.CreatedAt)}
                   </span>
                 </span>
                 <span className="text-right">
                   {formatMoney(payment.PaymentAmount)}
-                  <span className="block text-xs text-gray-500">{payment.PaymentStatus}</span>
+                  <span className="block text-xs text-snow-500">{payment.PaymentStatus}</span>
                 </span>
               </li>
             ))}
