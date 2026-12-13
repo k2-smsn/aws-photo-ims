@@ -2,8 +2,8 @@ import { createConnection } from "mysql2/promise";
 import { TARGETS, databaseSettings, type Target } from "./env.ts";
 
 // DIRECT DATABASE ACCESS
-// Only for steps the checklist itself does in SQL, such as moving a deposit deadline into the past. Values go in
-// as parameters, never into the query text.
+// Only for setup that no page or API offers, such as moving a deposit deadline into the past. Values go in as
+// parameters, never into the query text.
 
 export async function execute(
   sql: string,

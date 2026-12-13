@@ -3,9 +3,9 @@ import { TARGETS, apiUrl, webUrl, type Target, type TargetName } from "./support
 import type { TestOptions } from "./support/fixtures.ts";
 
 // BROWSER TESTS
-// One spec per part of `docs/MANUAL_CHECKLIST.md`, in Firefox. Playwright starts two API and Vite pairs with
-// their own databases: `checklist` runs the parts against an empty studio, `demo` runs the role tour against the
-// demo data. Specs share a database and the minute scheduler, so they run one at a time.
+// One spec per feature, in Firefox. Playwright starts two API and Vite pairs with their own databases: `features`
+// runs the feature specs against an empty studio, `demo` runs the role tour against the demo data. Specs share a
+// database and the minute scheduler, so they run one at a time.
 // `playwright.aws.config.ts` holds the read-only check of the deployed site. `E2E_REUSE=1` keeps using test
 // servers that are already running, which saves the start-up while writing tests.
 
@@ -25,8 +25,8 @@ export default defineConfig<TestOptions>({
     screenshot: "only-on-failure",
   },
   projects: [
-    project("checklist", "main", /part(0\d|1[01])-.*\.spec\.ts/),
-    project("demo", "demo", /part12-.*\.spec\.ts/),
+    project("features", "main", /^(?!.*demo-tour).*\.spec\.ts$/),
+    project("demo", "demo", /demo-tour\.spec\.ts$/),
   ],
   webServer: [...servers(TARGETS.main), ...servers(TARGETS.demo)],
 });

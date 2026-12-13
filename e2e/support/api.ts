@@ -4,7 +4,7 @@ import { request, type APIRequestContext } from "@playwright/test";
 import { TARGETS, apiUrl, runDir, type Account, type Target } from "./env.ts";
 
 // API CLIENT
-// Tests set up what a checklist step needs through the same API the pages call, then check the step itself in the
+// Tests set up what a step needs through the same API the pages call, then check the step itself in the
 // browser. A login lasts eight hours and the API allows ten login attempts per address in fifteen minutes, so each
 // account logs in once per run and its session cookie is kept in `e2e/.run/<target>/sessions.json`, where the
 // browser contexts pick it up too.

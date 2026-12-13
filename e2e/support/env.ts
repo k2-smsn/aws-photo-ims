@@ -5,7 +5,7 @@ import { parseEnv } from "node:util";
 
 // TEST TARGETS
 // The browser tests run against their own API and Vite pair, each with its own database, so they never touch the
-// development data. `main` starts from an empty catalog for the checklist parts; `demo` starts from `seed:demo`
+// development data. `main` starts from an empty catalog for the feature specs; `demo` starts from `seed:demo`
 // for the full run by role. The ports stay clear of the usual development ports 3000 and 5173.
 
 export type TargetName = "main" | "demo";
