@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { formatDate, formatDateTime, formatMoney } from "../lib/format.ts";
+import { refundedTotal } from "../lib/refunds.ts";
 import type { InvoiceDetail } from "../lib/transaction-types.ts";
 import { Card, StatusBadge } from "./ui.tsx";
 
 // The invoice with its items, totals and payment history, as both customers and staff see it.
 export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; children?: ReactNode }) {
   const { invoice, items, payments } = detail;
+  const refunded = refundedTotal(detail.refundTickets);
   return (
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-4">
@@ -47,6 +49,12 @@ export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; child
         <dd className="text-right">{formatMoney(invoice.AmountPaid)}</dd>
         <dt className="font-semibold">Balance due</dt>
         <dd className="text-right font-semibold">{formatMoney(invoice.BalanceDue)}</dd>
+        {refunded !== "0.00" && (
+          <>
+            <dt className="text-gray-500">Refunded</dt>
+            <dd className="text-right">{formatMoney(refunded)}</dd>
+          </>
+        )}
       </dl>
       {children}
       <div>

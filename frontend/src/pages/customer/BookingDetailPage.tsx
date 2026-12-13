@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
+import { CancellationCard } from "../../components/CancellationCard.tsx";
 import { CustomerDeliveries } from "../../components/CustomerDeliveries.tsx";
 import { BookingSummary } from "../../components/booking/BookingSummary.tsx";
 import { QuotationView } from "../../components/booking/QuotationView.tsx";
@@ -113,6 +114,13 @@ export function BookingDetailPage() {
         <div className="space-y-6 lg:col-span-2">
           <BookingSummary booking={booking} />
           {booking.BookingStatus === "COMPLETED" && <CustomerDeliveries bookingId={booking.BookingID} />}
+          {transaction && (
+            <CancellationCard
+              transactionId={transaction.TransactionID}
+              transactionStatus={transaction.TransactionStatus}
+              onChange={detail.reload}
+            />
+          )}
           {transaction && (
             <Card className="flex flex-wrap items-center justify-between gap-4">
               <div className="text-sm">

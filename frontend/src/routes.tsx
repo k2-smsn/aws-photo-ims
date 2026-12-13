@@ -12,6 +12,7 @@ import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
 import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
 import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
 import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
+import { CancellationsPage } from "./pages/staff/CancellationsPage.tsx";
 import { DeliveryQueuePage } from "./pages/staff/DeliveryQueuePage.tsx";
 import { JobDetailPage } from "./pages/staff/JobDetailPage.tsx";
 import { JobPoolPage } from "./pages/staff/JobPoolPage.tsx";
@@ -29,6 +30,7 @@ import { ServiceDetailPage } from "./pages/public/ServiceDetailPage.tsx";
 import { VerifyEmailPage } from "./pages/public/VerifyEmailPage.tsx";
 import { BookingQueuePage } from "./pages/staff/BookingQueuePage.tsx";
 import { CatalogManagePage } from "./pages/staff/CatalogManagePage.tsx";
+import { RefundsPage } from "./pages/staff/RefundsPage.tsx";
 import { StaffBookingDetailPage } from "./pages/staff/StaffBookingDetailPage.tsx";
 import { TransactionDetailPage } from "./pages/staff/TransactionDetailPage.tsx";
 import { TransactionsPage } from "./pages/staff/TransactionsPage.tsx";
@@ -66,6 +68,8 @@ export const router = createBrowserRouter([
       { path: "/staff/jobs", element: guard(["job.view.pool"], <JobPoolPage />) },
       { path: "/staff/jobs/mine", element: guard(["job.claim", "job.update.own"], <MyJobsPage />) },
       { path: "/staff/jobs/:id", element: guard(JOB_VIEWERS, <JobDetailPage />) },
+      { path: "/staff/cancellations", element: guard(["cancellation.review"], <CancellationsPage />) },
+      { path: "/staff/refunds", element: guard(["refund.review"], <RefundsPage />) },
       { path: "/staff/deliveries", element: guard(["delivery.review"], <DeliveryQueuePage />) },
       { path: "/staff/payment-tickets", element: guard(["payticket.handle"], <PaymentTicketsPage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },

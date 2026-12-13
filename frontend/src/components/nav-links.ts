@@ -20,6 +20,8 @@ export const NAV_LINKS: NavLink[] = [
   { to: "/staff/deliveries", label: "Deliveries", anyOf: ["delivery.review"] },
   { to: "/staff/payment-tickets", label: "Cash tickets", anyOf: ["payticket.handle"] },
   { to: "/staff/transactions", label: "Transactions", anyOf: ["transaction.manage", "invoice.manage"] },
+  { to: "/staff/cancellations", label: "Cancellations", anyOf: ["cancellation.review"] },
+  { to: "/staff/refunds", label: "Refunds", anyOf: ["refund.review"] },
   { to: "/staff/catalog", label: "Catalog", anyOf: ["service.manage"] },
   { to: "/staff/employee-requests", label: "Request employee", anyOf: ["employee.request"] },
   { to: "/admin/accounts", label: "Accounts", anyOf: ["account.manage"] },

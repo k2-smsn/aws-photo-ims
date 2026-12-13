@@ -38,6 +38,33 @@ export async function expireCheckoutSession(sessionId: string): Promise<void> {
   await callPaymongo("POST", `/v1/checkout_sessions/${encodeURIComponent(sessionId)}/expire`, undefined);
 }
 
+export interface ProviderRefund {
+  id: string;
+  status: string;
+}
+
+// The refund goes back to the original payment; PayMongo answers with a `ref_` ID and a status such as `pending`.
+export async function createRefund(
+  paymentReference: string,
+  amountCentavos: number,
+  notes: string,
+): Promise<ProviderRefund> {
+  const body = await callPaymongo("POST", "/v1/refunds", {
+    data: {
+      attributes: {
+        amount: amountCentavos,
+        payment_id: paymentReference,
+        reason: "others",
+        notes: notes.slice(0, 255),
+      },
+    },
+  });
+  const data = (body as { data?: { id?: string; attributes?: { status?: string } } } | null)?.data;
+  if (!data?.id)
+    throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "The payment provider sent an unexpected answer");
+  return { id: data.id, status: data.attributes?.status ?? "pending" };
+}
+
 // Accepts the plain HMAC-SHA256 of the raw body, and the older `t=,te=,li=` form signed over `t.body`.
 export function isValidSignature(rawBody: Buffer, header: string | undefined, secret: string): boolean {
   if (!header || !secret) return false;

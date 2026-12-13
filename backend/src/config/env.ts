@@ -39,6 +39,7 @@ const configSchema = z.object({
   PAYMONGO_WEBHOOK_SECRET: z.string().default(""),
   PAYMONGO_API_BASE: z.url().default("https://api.paymongo.com"),
   PAYMONGO_PAYMENT_METHODS: z.string().default("card,gcash,paymaya,grab_pay,qrph"),
+  PAYMONGO_REFUNDS_ENABLED: z.stringbool().default(false),
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("storage"),
   S3_BUCKET: z.string().default(""),

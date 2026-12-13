@@ -78,6 +78,7 @@ export interface InvoiceDetail {
   items: InvoiceItem[];
   payments: Payment[];
   tickets: PaymentTicket[];
+  refundTickets: RefundTicket[];
 }
 
 export interface PaymentStatus {
@@ -100,4 +101,43 @@ export interface ServiceHistory {
 export interface TransactionDetail {
   transaction: Transaction;
   statusHistory: ServiceHistory[];
+}
+
+export interface CancellationRequest {
+  CancellationRequestID: number;
+  TransactionID: number;
+  CustomerName: string;
+  RequestReason: string;
+  ReviewReason: string | null;
+  RequestStatus: string;
+  RequestedAt: string;
+  ReviewedAt: string | null;
+  BookingID: number;
+  TransactionStatus: string;
+  EventType: string;
+  EventDate: string;
+  ServiceNameSnapshot: string | null;
+  AmountPaid: string;
+}
+
+export interface RefundTicket {
+  RefundTicketID: number;
+  TransactionID: number;
+  PaymentID: number;
+  CustomerName: string;
+  RequestReason: string;
+  ReviewReason: string | null;
+  RequestedAmount: string;
+  TicketStatus: string;
+  RequestedAt: string;
+  PaymentMethod: string;
+  PaymentAmount: string;
+  PaymentReference: string | null;
+  InvoiceID: number;
+  InvoiceNumber: string;
+  BookingID: number;
+  RefundID: number | null;
+  RefundReference: string | null;
+  RefundStatus: string | null;
+  ProcessedAt: string | null;
 }
