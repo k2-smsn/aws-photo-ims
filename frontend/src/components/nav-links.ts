@@ -10,6 +10,7 @@ export interface NavLink {
 export const NAV_LINKS: NavLink[] = [
   { to: "/account", label: "My account", anyOf: ["booking.view.own"] },
   { to: "/staff", label: "Staff", anyOf: ["booking.review", "job.view.pool"] },
+  { to: "/staff/catalog", label: "Catalog", anyOf: ["service.manage"] },
   { to: "/staff/employee-requests", label: "Request employee", anyOf: ["employee.request"] },
   { to: "/admin/accounts", label: "Accounts", anyOf: ["account.manage"] },
   { to: "/admin/employee-requests", label: "Employee requests", anyOf: ["employee.request.process"] },

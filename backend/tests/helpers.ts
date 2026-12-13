@@ -120,3 +120,39 @@ export async function countRows(sql: string, params: (string | number | null)[] 
   const row = await queryOne<{ total: number }>(getPool(), sql, params);
   return Number(row?.total ?? 0);
 }
+
+export interface CreatedService {
+  categoryId: number;
+  serviceId: number;
+}
+
+let catalogCounter = 0;
+
+export async function createService(
+  options: {
+    price?: string;
+    pricingType?: "FIXED" | "STARTING_AT";
+    active?: boolean;
+    categoryActive?: boolean;
+  } = {},
+): Promise<CreatedService> {
+  catalogCounter += 1;
+  const category = await execute(
+    getPool(),
+    "INSERT INTO SERVICE_CATEGORIES (CategoryName, IsActive) VALUES (?, ?)",
+    [`Category ${Date.now()}-${catalogCounter}`, options.categoryActive ?? true],
+  );
+  const service = await execute(
+    getPool(),
+    `INSERT INTO SERVICES (CategoryID, ServiceName, Description, BasePrice, PricingType, IsActive)
+     VALUES (?, ?, 'Two hours of coverage', ?, ?, ?)`,
+    [
+      category.insertId,
+      `Service ${catalogCounter}`,
+      options.price ?? "5000.00",
+      options.pricingType ?? "FIXED",
+      options.active ?? true,
+    ],
+  );
+  return { categoryId: category.insertId, serviceId: service.insertId };
+}

@@ -25,7 +25,7 @@ export function formatMoney(value: string | null | undefined): string {
   const negative = whole.startsWith("-");
   const digits = negative ? whole.slice(1) : whole;
   const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${negative ? "-" : ""}PHP ${grouped}.${cents.padEnd(2, "0").slice(0, 2)}`;
+  return `${negative ? "-" : ""}₱${grouped}.${cents.padEnd(2, "0").slice(0, 2)}`;
 }
 
 export function todayInManila(): string {
