@@ -35,7 +35,9 @@ const configSchema = z.object({
   DB_SSL: z.enum(["off", "local", "verify"]).default("off"),
   DB_SSL_CA: z.string().optional(),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
-  EMAIL_DRIVER: z.enum(["console", "ses"]).default("console"),
+  EMAIL_DRIVER: z.enum(["console", "file", "ses"]).default("console"),
+  // Folder for the `file` email driver, relative to `backend/` or absolute.
+  EMAIL_OUTBOX_DIR: z.string().default(""),
   EMAIL_FROM: z.string().min(3).default("Photography Studio <no-reply@example.com>"),
   AWS_REGION: z.string().default("ap-southeast-1"),
   PAYMONGO_SECRET_KEY: z.string().default(""),

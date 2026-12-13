@@ -9,6 +9,7 @@ export function useTestEnvironment(): void {
   process.env.DB_NAME = process.env.DB_TEST_NAME ?? "photo_ims_test";
   process.env.JWT_SECRET ??= "test-only-secret-that-is-at-least-32-characters";
   process.env.EMAIL_DRIVER = "console";
+  process.env.EMAIL_OUTBOX_DIR = join(tmpdir(), "photo-ims-test-outbox");
   process.env.PAYMONGO_SECRET_KEY = "";
   process.env.PAYMONGO_WEBHOOK_SECRET = "whsk_test_secret";
   process.env.STORAGE_DRIVER = "local";
