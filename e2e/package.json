@@ -1,0 +1,17 @@
+{
+  "name": "photo-ims-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:aws": "playwright test --config playwright.aws.config.ts",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^24.19.5",
+    "mysql2": "^3.26.6",
+    "typescript": "~6.0.3"
+  }
+}

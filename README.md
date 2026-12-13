@@ -47,7 +47,7 @@ First-time setup:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\mysql-start.ps1
-   C:\webDev\tools\mysql\bin\mysql -uroot -h127.0.0.1 -e "CREATE USER 'photo_ims'@'localhost' IDENTIFIED BY 'photo_ims_dev'; CREATE USER 'photo_ims'@'127.0.0.1' IDENTIFIED BY 'photo_ims_dev'; GRANT ALL ON photo_ims.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_test.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1';"
+   C:\webDev\tools\mysql\bin\mysql -uroot -h127.0.0.1 -e "CREATE USER 'photo_ims'@'localhost' IDENTIFIED BY 'photo_ims_dev'; CREATE USER 'photo_ims'@'127.0.0.1' IDENTIFIED BY 'photo_ims_dev'; GRANT ALL ON photo_ims.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_test.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e_demo.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1';"
    ```
 
 Every day:
@@ -147,6 +147,37 @@ npm run format:check
 npm run comments    # comment style checker
 ```
 
+## Browser tests
+
+`e2e/` holds Playwright tests that run `docs/MANUAL_CHECKLIST.md` in Firefox: one spec per part, plus a read-only check
+of the deployed site.
+
+```sh
+npx playwright install firefox   # once: the Firefox build Playwright drives
+npm run e2e                      # every part, about 15 minutes
+npm test -w e2e -- tests/part05-payments.spec.ts   # one part
+npm run report -w e2e            # the HTML report of the last run
+npm run test:aws -w e2e          # read-only check of the CloudFront site
+```
+
+`npm run e2e` starts its own two API and Vite pairs and never touches the development database or the servers on
+ports 3000 and 5173:
+
+| Pair | API | Site | Database | Used by |
+|---|---|---|---|---|
+| main | 3210 | 5210 | `photo_ims_e2e`, empty catalog | Parts 0 to 11 |
+| demo | 3211 | 5211 | `photo_ims_e2e_demo`, loaded by `seed:demo` | Part 12, the tour by role |
+
+Each API recreates its database and admin (`admin@example.com`, `AdminPass123`) when it starts. It writes emails
+as files (`EMAIL_DRIVER=file`) so the tests can open verification and reset links, uses the local test checkout
+instead of PayMongo, and keeps uploads under `e2e/.run/`. The MySQL user needs the grants for the two databases
+shown in the setup above. Two checks wait for the one-minute scheduler (deposit expiry and download link expiry),
+so a full run takes a while. `E2E_REUSE=1` keeps using test servers that are already running, which helps while
+writing tests; the demo tour changes its data, so restart the demo API before running it again.
+
+`npm run test:aws -w e2e` reads the site address from `E2E_AWS_URL` or from the Terraform output `site_url`. It
+only reads pages and the health check; the full journey with a PayMongo test card stays in the manual checklist.
+
 ## Deployment
 
 AWS (RDS for MySQL, EC2, S3, CloudFront, SES, SSM Parameter Store) is Terraform in `infra/terraform/`. The runbook,
@@ -174,6 +205,7 @@ bash infra/scripts/deploy-frontend.sh
 |---|---|
 | `backend/` | Express API (`src/`), scripts (`scripts/`), tests (`tests/`) |
 | `frontend/` | React app |
+| `e2e/` | Playwright browser tests (`tests/` per checklist part, `tests-aws/` for the deployed site) |
 | `database/` | `schema.sql`, `seed.sql`, numbered change scripts in `changes/` |
 | `infra/` | Terraform and deploy files for AWS |
 | `docs/` | ERD, project plan, build log, manual checklist |
