@@ -1,4 +1,4 @@
-# Local MySQL 8.4 for machines that have Docker. It matches the portable server described in the README.
+# Local MySQL 8.4 for machines that have Docker. It matches the portable server in `docs/local-development.md`.
 services:
   mysql:
     image: mysql:8.4

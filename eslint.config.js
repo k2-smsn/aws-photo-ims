@@ -12,7 +12,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/coverage/**",
       "infra/**",
-      ".claude/**",
+      ".*/**",
       "e2e/.run/**",
       "e2e/test-results/**",
       "e2e/playwright-report/**",

@@ -1,212 +1,230 @@
 # Photography Service IMS
 
-Information management system for a photography business: service catalog, bookings, quotations, invoices,
-online and cash payments, an employee job pool, deliveries, cancellations, refunds and support.
+An information management system for a photography studio: customers book shoots and pay online, photographers
+claim jobs from a shared pool and deliver the photos, and managers run the studio from one dashboard. It covers
+the whole life of a booking, from the first request to the final download and feedback.
 
-Backend: Node.js 24, Express and TypeScript with raw SQL through `mysql2`. Frontend: React, Vite, React Router
-and Tailwind CSS. Database: MySQL 8.4 (Amazon RDS in production).
+Built with Node.js, Express, React and MySQL, all in TypeScript, and deployed on AWS with Terraform.
 
-The database design is in `docs/ERD_SPEC_v2.md`; the build plan is in `docs/PROJECT_PLAN.md`.
+**Live demo:** https://d3nky9kpw869aj.cloudfront.net (see [Demo accounts](#demo-accounts); the stack may be
+paused to save cost)
 
-## Requirements
+## Contents
 
-- Node.js 24 LTS and npm 11
-- MySQL 8.4, either the portable Windows server below or Docker
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Tests](#tests)
+- [Deployment](#deployment)
+- [Design decisions](#design-decisions)
+- [Project structure](#project-structure)
+- [Known limitations](#known-limitations)
 
-## Local MySQL without Docker (Windows)
+## Features
 
-The portable MySQL 8.4 ZIP lives outside the repository in `C:\webDev\tools\mysql`.
+**Customers**
 
-First-time setup:
+- Register with email verification, log in, reset a forgotten password, edit their profile.
+- Book a catalog service or send a custom request; answer schedule proposals and quotations.
+- Pay the deposit and the balance online through PayMongo Checkout, or arrange a cash payment.
+- Download the finished photos through a short-lived link and acknowledge the delivery.
+- Request a cancellation and a refund, open support tickets, leave feedback, and get in-app notifications.
 
-1. Download the MySQL 8.4 LTS "Windows (x86, 64-bit), ZIP Archive" and extract it so that
-   `C:\webDev\tools\mysql\bin\mysqld.exe` exists.
-2. Create `C:\webDev\tools\mysql\my.ini`:
+**Photographers (employees)**
 
-   ```ini
-   [mysqld]
-   basedir=C:/webDev/tools/mysql
-   datadir=C:/webDev/tools/mysql/data
-   port=3306
-   bind-address=127.0.0.1
-   character-set-server=utf8mb4
-   collation-server=utf8mb4_0900_ai_ci
-   default-time-zone=+00:00
-   lower_case_table_names=2
-   log-error=C:/webDev/tools/mysql/mysqld.err
-   ```
+- See the job pool and claim jobs, with a check that refuses a job that overlaps one they already hold.
+- Move their own jobs forward (in progress, post-processing, ready for delivery) and upload the photos as a ZIP.
+- Accept cash payment tickets and record the receipt; answer support tickets assigned to them.
 
-   `lower_case_table_names=2` keeps the UPPER_CASE table names as written, like RDS on Linux. It can only be set
-   before the data folder is created.
-3. Initialize the data folder (root gets an empty password; the server only listens on 127.0.0.1):
+**Managers**
 
-   ```powershell
-   C:\webDev\tools\mysql\bin\mysqld --defaults-file=C:\webDev\tools\mysql\my.ini --initialize-insecure --console
-   ```
-4. Start the server and create the application user:
+- Manage the service catalog (fixed or starting-at prices).
+- Review bookings: approve, reject, propose another schedule, send versioned quotations.
+- Assign, reassign or remove photographers; review and release deliveries, with an audited override when the
+  invoice is not fully paid.
+- Review cancellations and refunds, handle support tickets, request new employee accounts.
+- Dashboard with revenue, bookings and unpaid balances, CSV exports, feedback and the business audit log.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\mysql-start.ps1
-   C:\webDev\tools\mysql\bin\mysql -uroot -h127.0.0.1 -e "CREATE USER 'photo_ims'@'localhost' IDENTIFIED BY 'photo_ims_dev'; CREATE USER 'photo_ims'@'127.0.0.1' IDENTIFIED BY 'photo_ims_dev'; GRANT ALL ON photo_ims.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_test.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e_demo.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1';"
-   ```
+**Admins**
 
-Every day:
+- Create, activate and deactivate accounts; process employee account requests.
+- Edit the permissions of each role and the system settings (deposit percent, deadlines, link lifetimes, upload
+  size).
+- Read the full audit log, logins included.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\mysql-start.ps1   # start
-powershell -ExecutionPolicy Bypass -File scripts\mysql-stop.ps1    # clean shutdown
+**Behind the scenes**
+
+- Every status change writes a history row; sensitive actions write the audit log.
+- A scheduler expires unpaid deposits, unused checkouts, quotations and schedule proposals every minute.
+- Emails go through Amazon SES (or print to the console in development).
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Backend | Node.js 24, Express 5, TypeScript (strict, ES modules), zod for validation, raw SQL through `mysql2/promise` |
+| Frontend | React 19, React Router, Vite, Tailwind CSS |
+| Database | MySQL 8.4 (Amazon RDS in production), InnoDB, 32 tables |
+| Auth | JWT in an httpOnly cookie, bcrypt password hashes, permission codes per role |
+| Payments | PayMongo Checkout Sessions (test mode) and signed webhooks |
+| Cloud | AWS: CloudFront, S3, EC2, RDS, SES, SSM Parameter Store, Budgets; Terraform |
+| Tests | Vitest and supertest (156 API tests), Playwright in Firefox (62 browser tests) |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    user["Browser<br/>customer, employee, manager, admin"]
+    paymongo["PayMongo<br/>test mode"]
+
+    subgraph aws["AWS, ap-southeast-2"]
+        cf["CloudFront<br/>HTTPS"]
+        fe[("S3: frontend<br/>private, Origin Access Control")]
+        subgraph ec2["EC2, Amazon Linux 2023<br/>port 80 from CloudFront only"]
+            nginx["Nginx"] --> api["Node.js and Express<br/>under PM2"]
+        end
+        rds[("RDS for MySQL 8.4<br/>private, TLS, encrypted")]
+        media[("S3: media<br/>private, presigned URLs")]
+        ses["SES<br/>email"]
+        ssm["SSM Parameter Store<br/>secrets"]
+    end
+
+    user -->|"HTTPS"| cf
+    cf -->|"default /*"| fe
+    cf -->|"/api/*, uncached"| nginx
+    api -->|"3306, from the API only"| rds
+    api -->|"presign upload and download"| media
+    user -.->|"upload and download ZIP<br/>with presigned URL"| media
+    api --> ses
+    api -->|"read on deploy"| ssm
+    api -->|"checkout sessions, refunds"| paymongo
+    paymongo -->|"webhook /api/webhooks/paymongo"| cf
 ```
 
-## Local MySQL with Docker
+- **One origin for the browser.** CloudFront serves the React app from a private S3 bucket and forwards `/api/*`
+  to the API, so the session cookie stays first-party and no CORS is needed for the API.
+- **Nothing on the server is reachable directly.** The EC2 security group accepts HTTP only from CloudFront's
+  origin-facing addresses, there is no SSH (administration goes through Systems Manager), and RDS accepts
+  connections only from the API's security group.
+- **Files never pass through the API.** The browser uploads and downloads delivery ZIPs straight to and from S3
+  with presigned URLs, issued after an ownership check. The database stores only the object key.
+- **Secrets stay out of the code.** The API's environment is written from SSM Parameter Store on each deploy;
+  secrets are SecureString parameters.
+- **Cost guard.** An AWS Budget emails at 80 percent of the forecast and at 100 percent of the actual monthly limit.
+
+More in [docs/architecture.md](docs/architecture.md) (request flows, booking and job states, payments, security)
+and [docs/database.md](docs/database.md) (ERD and data dictionary).
+
+## Demo accounts
+
+The live demo and `npm run seed:demo` hold a sample studio with bookings in every state. Every demo account uses
+the password `DemoPass123`.
+
+| Account | Role | Try |
+|---|---|---|
+| `maria.santos@demo.example.com` | Manager | booking queue, quotations, deliveries, refunds, dashboard |
+| `paolo.reyes@demo.example.com`, `ana.cruz@demo.example.com` | Photographer | job pool, my jobs, upload a delivery |
+| `ella.garcia@demo.example.com` | Customer | bookings, invoices, downloads, support |
+
+Payments run in PayMongo test mode, so no real money moves: use a
+[PayMongo test card](https://developers.paymongo.com/docs/testing) such as `4343 4343 4343 4345`. Email on the
+live demo goes through the SES sandbox, which delivers only to verified addresses, so new sign-ups cannot receive
+their verification email; use the demo accounts instead.
+
+## Getting started
+
+Requirements: Node.js 24 and npm 11, and MySQL 8.4 (`docker compose up -d` starts one; a Windows setup without
+Docker is in [docs/local-development.md](docs/local-development.md)).
 
 ```sh
-docker compose up -d
-```
-
-## Setup
-
-```sh
-npm install                      # installs both apps (npm workspaces)
+npm install                                  # backend, frontend and e2e (npm workspaces)
 cp backend/.env.example backend/.env
-npm run db:reset -w backend      # recreates photo_ims and photo_ims_test from schema.sql and seed.sql
-```
-
-With MySQL 8.4 the first login of a user needs TLS. `DB_SSL=local` encrypts the connection to the local
-server's own self-signed certificate. On RDS the setting is `verify` with `DB_SSL_CA` pointing to the RDS CA
-bundle.
-
-## Run
-
-```sh
-npm run dev -w backend     # API on http://localhost:3000
-npm run dev -w frontend    # site on http://localhost:5173, forwards /api to the backend
-```
-
-## Accounts and demo data
-
-```sh
+npm run db:reset -w backend                  # create photo_ims and photo_ims_test from schema.sql and seed.sql
 npm run seed:admin -w backend -- --email admin@example.com --password '<a strong password>'
-npm run seed:demo -w backend     # sample studio; run on a fresh database after db:reset
+npm run seed:demo -w backend                 # optional: the demo studio above
+npm run dev -w backend                       # API on http://localhost:3000
+npm run dev -w frontend                      # site on http://localhost:5173, forwards /api to the API
 ```
 
-`seed:demo` creates a manager, two photographers and six customers (all on `@demo.example.com`, password
-`DemoPass123`), a catalog, and bookings in every status: pending review, schedule proposed, quotation sent,
-awaiting deposit with a cash ticket, expired, rejected, a job in the pool, claimed, in progress, in
-post-processing, ready for delivery, three completed deals with feedback spread over the last three months, and a
-cancellation with its refund. It goes through the real API with the local test checkout, so it needs
-`PAYMONGO_SECRET_KEY` empty.
+Locally nothing needs an AWS or PayMongo account: emails print in the API terminal, files are stored under
+`backend/storage/`, and with `PAYMONGO_SECRET_KEY` empty, "Pay" opens a local test checkout that goes through the
+same webhook handler as PayMongo. Every environment variable is listed in `backend/.env.example` and explained in
+[docs/local-development.md](docs/local-development.md).
 
-| Account | Role | Can |
-|---|---|---|
-| `maria.santos@demo.example.com` | Manager | review bookings, quote, release deliveries, refunds, dashboard, audit log |
-| `paolo.reyes@demo.example.com`, `ana.cruz@demo.example.com` | Employee | job pool, own jobs, deliveries |
-| `ella.garcia@demo.example.com` and five more | Customer | book, pay, download, cancel, support, feedback |
-| the `seed:admin` account | Admin | accounts, roles, settings, full audit log |
-
-Staff accounts made in the app get a set-password link by email; locally emails print in the API terminal.
-
-## Environment variables
-
-`backend/.env.example` lists every variable. The ones that matter most:
-
-| Variable | Local | AWS |
-|---|---|---|
-| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | local MySQL | RDS, from SSM |
-| `DB_SSL`, `DB_SSL_CA` | `local` | `verify` with the RDS CA bundle |
-| `JWT_SECRET` | any 32+ characters | random, from SSM |
-| `APP_URL` | `http://localhost:5173` | the CloudFront URL |
-| `EMAIL_DRIVER`, `EMAIL_FROM` | `console` | `ses` with the verified sender |
-| `STORAGE_DRIVER`, `S3_BUCKET` | `local` (files in `backend/storage`) | `s3` with the media bucket |
-| `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` | empty for the test checkout | PayMongo test keys, from SSM |
-| `PAYMONGO_REFUNDS_ENABLED` | `false` (refunds simulated) | `false` |
-| `TRUST_PROXY_HOPS` | `1` (Vite proxy) | `2` (CloudFront and Nginx) |
-
-Business settings (deposit percent, deadlines, link lifetimes, upload size) are in `SYSTEM_CONFIGURATIONS` and
-change on the admin's Settings page.
-
-## Payments locally
-
-With `PAYMONGO_SECRET_KEY` empty in `backend/.env`, "Pay" opens a local test checkout page instead of PayMongo, and
-its "Pay" button goes through the same webhook handler. To use PayMongo test mode, set `PAYMONGO_SECRET_KEY` (an
-`sk_test_` key) and `PAYMONGO_WEBHOOK_SECRET` from the PayMongo dashboard. PayMongo cannot reach `localhost`, so after
-paying, send the signed event yourself:
+## Tests
 
 ```sh
-npm run simulate:webhook -w backend -- --payment <PaymentID>
+npm test                 # 156 API tests: Vitest and supertest against the photo_ims_test database
+npm run e2e              # 62 browser tests: Playwright in Firefox, about 12 minutes
+npm run test:aws -w e2e  # read-only smoke test of the deployed site
+npm run typecheck        # tsc in backend, frontend and e2e
+npm run lint             # ESLint
+npm run format:check     # Prettier
 ```
 
-Expiry checks (unpaid deposits, unused checkouts, quotations, schedule proposals) run every minute inside the API.
-
-## Checks
-
-```sh
-npm test            # backend tests (Vitest and supertest against photo_ims_test)
-npm run typecheck   # tsc in both apps
-npm run lint        # ESLint
-npm run format:check
-npm run comments    # comment style checker
-```
-
-## Browser tests
-
-`e2e/` holds Playwright tests that run `docs/MANUAL_CHECKLIST.md` in Firefox: one spec per part, plus a read-only check
-of the deployed site.
-
-```sh
-npx playwright install firefox   # once: the Firefox build Playwright drives
-npm run e2e                      # every part, about 15 minutes
-npm test -w e2e -- tests/part05-payments.spec.ts   # one part
-npm run report -w e2e            # the HTML report of the last run
-npm run test:aws -w e2e          # read-only check of the CloudFront site
-```
-
-`npm run e2e` starts its own two API and Vite pairs and never touches the development database or the servers on
-ports 3000 and 5173:
-
-| Pair | API | Site | Database | Used by |
-|---|---|---|---|---|
-| main | 3210 | 5210 | `photo_ims_e2e`, empty catalog | Parts 0 to 11 |
-| demo | 3211 | 5211 | `photo_ims_e2e_demo`, loaded by `seed:demo` | Part 12, the tour by role |
-
-Each API recreates its database and admin (`admin@example.com`, `AdminPass123`) when it starts. It writes emails
-as files (`EMAIL_DRIVER=file`) so the tests can open verification and reset links, uses the local test checkout
-instead of PayMongo, and keeps uploads under `e2e/.run/`. The MySQL user needs the grants for the two databases
-shown in the setup above. Two checks wait for the one-minute scheduler (deposit expiry and download link expiry),
-so a full run takes a while. `E2E_REUSE=1` keeps using test servers that are already running, which helps while
-writing tests; the demo tour changes its data, so restart the demo API before running it again.
-
-`npm run test:aws -w e2e` reads the site address from `E2E_AWS_URL` or from the Terraform output `site_url`. It
-only reads pages and the health check; the full journey with a PayMongo test card stays in the manual checklist.
+The API tests cover each business rule with its happy path, a refused permission, a wrong owner and an invalid
+state. The browser tests start their own API and Vite servers on separate ports and databases, so they never touch
+development data. Details in [docs/testing.md](docs/testing.md).
 
 ## Deployment
 
-AWS (RDS for MySQL, EC2, S3, CloudFront, SES, SSM Parameter Store) is Terraform in `infra/terraform/`. The runbook,
-with the manual steps and teardown, is `infra/AWS_SETUP.md`:
+All AWS resources are Terraform in `infra/terraform/`. Deploys run through Systems Manager, without SSH:
 
 ```sh
-terraform -chdir=infra/terraform apply      # AWS_PROFILE=photo-ims-cli
-bash infra/scripts/deploy-backend.sh
-bash infra/scripts/deploy-frontend.sh
+terraform -chdir=infra/terraform apply
+bash infra/scripts/deploy-backend.sh     # pull, build, write .env from SSM, reload under PM2
+bash infra/scripts/deploy-frontend.sh    # build, upload to S3, invalidate CloudFront
+```
+
+The runbook, with the one-time steps, the cost and the teardown, is [docs/deployment.md](docs/deployment.md).
+
+## Design decisions
+
+- **One-to-many relationships only.** Every relationship is a foreign key on the child table, and one-to-one uses
+  a UNIQUE foreign key. There is no many-to-many relationship anywhere in the schema.
+- **Raw, parameterized SQL.** No ORM: queries go through `mysql2/promise` with placeholders, so the SQL that runs
+  is the SQL in the code. Multi-table writes run in one transaction, and rows two people can change at once are
+  locked with `SELECT ... FOR UPDATE` in a fixed order (invoice first) so concurrent writers cannot deadlock.
+- **Only the webhook marks a payment as paid.** The success page only polls. The webhook checks the
+  `Paymongo-Signature` HMAC on the raw body, confirms the checkout session with PayMongo's API, and is
+  idempotent, so a retried or replayed event cannot pay an invoice twice.
+- **Rules live in the database where they can.** CHECK constraints for every status, UNIQUE keys for "one accepted
+  quotation per booking" and "one invoice per transaction", and computed columns for subtotals and balances.
+- **History instead of deletes.** Records are deactivated or change status, never deleted. Every status change
+  writes a history table in the same transaction, and sensitive actions write the audit log.
+- **Permissions, not role names.** Routes check permission codes stored per role, so an admin can change what a
+  role may do without a deploy. Customer routes also check that the record belongs to the caller.
+- **Money is never a float.** Amounts are `DECIMAL(10,2)` in MySQL and strings or integer centavos in TypeScript.
+- **Settings are data.** Deposit percent, deadlines and link lifetimes live in `SYSTEM_CONFIGURATIONS`.
+- **Drivers for local work.** Email (`console` or `ses`), storage (`local` or `s3`) and PayMongo (fake or real)
+  switch by environment variable, so the full flow runs on a laptop.
+
+## Project structure
+
+```
+backend/      Express API
+  src/
+    modules/  one folder per area (bookings, payments, jobs, deliveries, ...): routes and services
+    lib/      audit log, email and storage drivers, PayMongo client, money, settings
+    middleware/  authentication, permissions, validation, rate limits, errors
+    jobs/     the minute scheduler for expiries
+  scripts/    database reset, admin and demo seeding, webhook simulator
+  tests/      Vitest and supertest
+frontend/     React app (pages by role, shared components, API client)
+e2e/          Playwright browser tests and the AWS smoke test
+database/     schema.sql and seed.sql
+infra/        Terraform, EC2 bootstrap and deploy scripts
+docs/         architecture, database, deployment, testing, local development
+scripts/      start and stop scripts for a portable MySQL server on Windows
 ```
 
 ## Known limitations
 
-- CloudFront to EC2 traffic is plain HTTP inside AWS; production would add a domain with TLS on the origin or a
+- CloudFront reaches EC2 over plain HTTP inside AWS. Production would add a domain with TLS on the origin or a
   load balancer.
-- One EC2 instance and single-AZ RDS, so no automatic failover. It scales by adding a load balancer, more
-  instances and Multi-AZ RDS without database changes.
-- PayMongo refunds are simulated in test mode.
-- SES in the sandbox delivers only to verified addresses.
-- One role per account.
-
-## Repository layout
-
-| Folder | Contents |
-|---|---|
-| `backend/` | Express API (`src/`), scripts (`scripts/`), tests (`tests/`) |
-| `frontend/` | React app |
-| `e2e/` | Playwright browser tests (`tests/` per checklist part, `tests-aws/` for the deployed site) |
-| `database/` | `schema.sql`, `seed.sql`, numbered change scripts in `changes/` |
-| `infra/` | Terraform and deploy files for AWS |
-| `docs/` | ERD, project plan, build log, manual checklist |
-| `scripts/` | start and stop scripts for the portable MySQL server |
+- One EC2 instance and a single-AZ RDS instance, so there is no automatic failover. The design scales by adding a
+  load balancer, more instances and Multi-AZ RDS, without database changes.
+- PayMongo refunds are simulated on the demo (`PAYMONGO_REFUNDS_ENABLED=false`); the real refund call is wired.
+- SES is in the sandbox, so it delivers only to verified addresses.
+- One role per account; several roles per account would need a role assignment table.
