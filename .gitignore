@@ -14,3 +14,6 @@ infra/terraform/*.tfvars
 infra/terraform/.terraform.lock.hcl.bak
 .DS_Store
 .claude/settings.local.json
+.claude/
+CLAUDE.md
+HANDOFF.md
