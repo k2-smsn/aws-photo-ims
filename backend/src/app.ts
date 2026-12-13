@@ -36,7 +36,7 @@ export function createApp(): Express {
 
 function addBaseMiddleware(app: Express): void {
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
+  app.set("trust proxy", getConfig().TRUST_PROXY_HOPS);
   app.use(helmet());
   if (getConfig().NODE_ENV !== "test") app.use(requestLogger);
 }

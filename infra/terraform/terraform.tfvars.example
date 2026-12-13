@@ -1,0 +1,4 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+budget_email     = "owner@example.com"
+ses_sender_email = "studio@example.com"
+git_repo_ssh_url = "git@github.com:owner/photo-ims.git"

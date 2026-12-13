@@ -23,6 +23,9 @@ const configSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
   APP_URL: z.url().default("http://localhost:5173"),
+  // Proxies in front of the API whose X-Forwarded-For entries are trusted for the client address: the Vite proxy
+  // locally, CloudFront and Nginx on AWS.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().positive().default(3306),
   DB_USER: z.string().min(1),

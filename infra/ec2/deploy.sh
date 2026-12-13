@@ -1,0 +1,59 @@
+#!/bin/bash
+# DEPLOY THE API ON THE INSTANCE
+# Runs as root through Systems Manager. It fetches the deploy key and the repository address from Parameter Store,
+# clones or updates the code, writes `backend/.env` from the parameters under `/photo-ims/env/`, builds, loads the
+# schema into an empty database, and reloads the API under PM2.
+set -euo pipefail
+
+PROJECT=photo-ims
+APP_DIR=/opt/photo-ims/app
+REGION=$(TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60") \
+  && curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/region)
+export AWS_DEFAULT_REGION=$REGION
+
+as_app() { sudo -u photoims -H env PATH="/usr/local/bin:/usr/bin:/bin" "$@"; }
+
+REPO=$(aws ssm get-parameter --name "/$PROJECT/deploy/git-repo" --query Parameter.Value --output text)
+if [ "$REPO" = "not-set" ]; then
+  echo "Set git_repo_ssh_url in terraform.tfvars and apply first" >&2
+  exit 1
+fi
+
+install -d -m 700 -o photoims -g photoims /home/photoims/.ssh
+aws ssm get-parameter --name "/$PROJECT/deploy/ssh-private-key" --with-decryption --query Parameter.Value --output text \
+  > /home/photoims/.ssh/deploy_key
+chmod 600 /home/photoims/.ssh/deploy_key
+chown photoims:photoims /home/photoims/.ssh/deploy_key
+ssh-keyscan -t ed25519 github.com > /home/photoims/.ssh/known_hosts 2>/dev/null
+chown photoims:photoims /home/photoims/.ssh/known_hosts
+export GIT_SSH_COMMAND="ssh -i /home/photoims/.ssh/deploy_key -o IdentitiesOnly=yes"
+
+if [ -d "$APP_DIR/.git" ]; then
+  as_app env GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git -C "$APP_DIR" pull --ff-only
+else
+  as_app env GIT_SSH_COMMAND="$GIT_SSH_COMMAND" git clone "$REPO" "$APP_DIR"
+fi
+
+ENV_FILE=$APP_DIR/backend/.env
+aws ssm get-parameters-by-path --path "/$PROJECT/env/" --with-decryption --recursive \
+  --query "Parameters[].[Name,Value]" --output text \
+  | while IFS=$'\t' read -r name value; do printf '%s="%s"\n' "$(basename "$name")" "$value"; done > "$ENV_FILE.new"
+if grep -q '="CHANGE_ME"' "$ENV_FILE.new"; then
+  rm "$ENV_FILE.new"
+  echo "Set the PayMongo parameters in Parameter Store before deploying" >&2
+  exit 1
+fi
+install -m 600 -o photoims -g photoims "$ENV_FILE.new" "$ENV_FILE"
+rm "$ENV_FILE.new"
+
+cd "$APP_DIR"
+as_app npm ci --workspace backend --include-workspace-root
+as_app npm run build --workspace backend
+cd backend
+as_app npm run db:init || echo "Database already has its tables"
+if as_app pm2 describe photo-ims-api >/dev/null 2>&1; then
+  as_app pm2 reload photo-ims-api --update-env
+else
+  as_app pm2 start dist/src/server.js --name photo-ims-api
+fi
+as_app pm2 save
