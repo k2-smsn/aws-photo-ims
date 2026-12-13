@@ -9,6 +9,7 @@ import { parseBody, parseParams, parseQuery } from "../../middleware/validate.ts
 import { STAFF_BOOKING_PERMISSIONS } from "./access.ts";
 import { createBooking, respondToQuotation, respondToSchedule, withdrawBooking } from "./customer-service.ts";
 import { getBookingDetail } from "./detail.ts";
+import { EVENT_TYPES } from "./event-types.ts";
 import { createQuotation, sendQuotation } from "./quotation-service.ts";
 import { listBookings } from "./repo.ts";
 import { approveBooking, proposeSchedule, rejectBooking } from "./review-service.ts";
@@ -27,7 +28,7 @@ const bookingSchema = z
       .nullish()
       .transform((value) => value ?? null),
     customRequestDescription: optionalText(5000),
-    eventType: requiredText(100),
+    eventType: z.enum(EVENT_TYPES),
     eventDate: eventDateSchema,
     preferredStartTime: timeOfDaySchema,
     preferredEndTime: timeOfDaySchema,

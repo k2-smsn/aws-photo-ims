@@ -4,6 +4,7 @@ import { api } from "../../api/client.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
 import { Button, Card, ErrorAlert, Field, Input, PageTitle, Select, TextArea } from "../../components/ui.tsx";
 import type { Service } from "../../lib/catalog-types.ts";
+import { EVENT_TYPES } from "../../lib/event-types.ts";
 import { todayInManila } from "../../lib/format.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
@@ -103,12 +104,12 @@ export function BookingFormPage() {
             </div>
           )}
           <Field label="Type of event">
-            <Input
-              required
-              placeholder="Wedding, birthday, product shoot"
-              value={form.eventType}
-              onChange={(e) => update("eventType", e.target.value)}
-            />
+            <Select required value={form.eventType} onChange={(e) => update("eventType", e.target.value)}>
+              <option value="">Choose an occasion...</option>
+              {EVENT_TYPES.map((eventType) => (
+                <option key={eventType}>{eventType}</option>
+              ))}
+            </Select>
           </Field>
           <Field label="Event date">
             <Input

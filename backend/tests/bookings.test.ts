@@ -71,6 +71,20 @@ describe("creating bookings", () => {
     expect(missing.status).toBe(400);
   });
 
+  it("accepts only an occasion from the event type list", async () => {
+    const customer = await createAndLogin("CUSTOMER");
+    const { serviceId } = await createService();
+
+    const listed = await customer.agent
+      .post("/api/bookings")
+      .send(bookingBody(serviceId, { eventType: "Debut" }));
+    const unlisted = await customer.agent
+      .post("/api/bookings")
+      .send(bookingBody(serviceId, { eventType: "Pool party" }));
+
+    expect([listed.status, unlisted.status]).toEqual([201, 400]);
+  });
+
   it("refuses today, past dates, reversed times and unavailable services", async () => {
     const customer = await createAndLogin("CUSTOMER");
     const { serviceId } = await createService();
