@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createBrowserRouter } from "react-router";
 import { RequireAuth } from "./auth/RequireAuth.tsx";
 import { Layout } from "./components/Layout.tsx";
+import { PAGE_ACCESS, type GuardedPath } from "./lib/page-access.ts";
 import { ProfilePage } from "./pages/account/ProfilePage.tsx";
 import { AccountsPage } from "./pages/admin/AccountsPage.tsx";
 import { EmployeeRequestsPage } from "./pages/admin/EmployeeRequestsPage.tsx";
@@ -43,14 +44,9 @@ import { TransactionsPage } from "./pages/staff/TransactionsPage.tsx";
 import { RequestEmployeePage } from "./pages/staff/RequestEmployeePage.tsx";
 import { StaffHomePage } from "./pages/staff/StaffHomePage.tsx";
 
-const SUPPORT_USERS = ["support.create.own", "support.handle.assigned", "support.manage"];
-const JOB_VIEWERS = ["job.view.pool", "job.update.own", "job.intervene", "transaction.manage"];
-const STAFF_TRANSACTIONS = ["transaction.manage", "invoice.manage"];
-const STAFF_BOOKINGS = ["booking.review", "quotation.manage", "transaction.manage"];
-
-// Every page renders inside the shared layout. Guarded pages name the permissions that open them.
-function guard(anyOf: string[] | undefined, page: ReactNode) {
-  return <RequireAuth anyOf={anyOf}>{page}</RequireAuth>;
+// Every page renders inside the shared layout. Guarded pages take their permissions from `lib/page-access.ts`.
+function guarded(path: GuardedPath, page: ReactNode) {
+  return { path, element: <RequireAuth anyOf={PAGE_ACCESS[path]}>{page}</RequireAuth> };
 }
 
 export const router = createBrowserRouter([
@@ -65,43 +61,37 @@ export const router = createBrowserRouter([
       { path: "/reset-password", element: <ResetPasswordPage /> },
       { path: "/services", element: <CatalogPage /> },
       { path: "/services/:id", element: <ServiceDetailPage /> },
-      { path: "/profile", element: guard(undefined, <ProfilePage />) },
-      { path: "/account", element: guard(["booking.view.own"], <MyBookingsPage />) },
-      { path: "/bookings/new", element: guard(["booking.create.own"], <BookingFormPage />) },
-      { path: "/bookings/:id", element: guard(["booking.view.own"], <BookingDetailPage />) },
-      { path: "/invoices/:id", element: guard(["booking.view.own"], <InvoicePage />) },
-      { path: "/payments/result", element: guard(["payment.create.own"], <PaymentResultPage />) },
-      { path: "/payments/fake-checkout", element: guard(["payment.create.own"], <FakeCheckoutPage />) },
-      { path: "/staff/jobs", element: guard(["job.view.pool"], <JobPoolPage />) },
-      { path: "/staff/jobs/mine", element: guard(["job.claim", "job.update.own"], <MyJobsPage />) },
-      { path: "/staff/jobs/:id", element: guard(JOB_VIEWERS, <JobDetailPage />) },
-      { path: "/support", element: guard(["support.create.own"], <MySupportPage />) },
-      { path: "/support/:id", element: guard(SUPPORT_USERS, <SupportTicketPage />) },
-      {
-        path: "/staff/support",
-        element: guard(["support.manage", "support.handle.assigned"], <StaffSupportPage />),
-      },
-      { path: "/staff/dashboard", element: guard(["report.view"], <DashboardPage />) },
-      { path: "/staff/feedback", element: guard(["report.view", "support.manage"], <FeedbackPage />) },
-      { path: "/staff/audit", element: guard(["audit.view.business", "audit.view.all"], <AuditLogPage />) },
-      { path: "/staff/cancellations", element: guard(["cancellation.review"], <CancellationsPage />) },
-      { path: "/staff/refunds", element: guard(["refund.review"], <RefundsPage />) },
-      { path: "/staff/deliveries", element: guard(["delivery.review"], <DeliveryQueuePage />) },
-      { path: "/staff/payment-tickets", element: guard(["payticket.handle"], <PaymentTicketsPage />) },
-      { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
-      { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },
-      { path: "/staff/bookings/:id", element: guard(STAFF_BOOKINGS, <StaffBookingDetailPage />) },
-      { path: "/staff/transactions", element: guard(STAFF_TRANSACTIONS, <TransactionsPage />) },
-      { path: "/staff/transactions/:id", element: guard(STAFF_TRANSACTIONS, <TransactionDetailPage />) },
-      { path: "/staff/catalog", element: guard(["service.manage"], <CatalogManagePage />) },
-      { path: "/staff/employee-requests", element: guard(["employee.request"], <RequestEmployeePage />) },
-      { path: "/admin/accounts", element: guard(["account.manage"], <AccountsPage />) },
-      {
-        path: "/admin/employee-requests",
-        element: guard(["employee.request.process"], <EmployeeRequestsPage />),
-      },
-      { path: "/admin/roles", element: guard(["role.manage"], <RolesPage />) },
-      { path: "/admin/settings", element: guard(["config.manage"], <SettingsPage />) },
+      guarded("/profile", <ProfilePage />),
+      guarded("/account", <MyBookingsPage />),
+      guarded("/bookings/new", <BookingFormPage />),
+      guarded("/bookings/:id", <BookingDetailPage />),
+      guarded("/invoices/:id", <InvoicePage />),
+      guarded("/payments/result", <PaymentResultPage />),
+      guarded("/payments/fake-checkout", <FakeCheckoutPage />),
+      guarded("/staff/jobs", <JobPoolPage />),
+      guarded("/staff/jobs/mine", <MyJobsPage />),
+      guarded("/staff/jobs/:id", <JobDetailPage />),
+      guarded("/support", <MySupportPage />),
+      guarded("/support/:id", <SupportTicketPage />),
+      guarded("/staff/support", <StaffSupportPage />),
+      guarded("/staff/dashboard", <DashboardPage />),
+      guarded("/staff/feedback", <FeedbackPage />),
+      guarded("/staff/audit", <AuditLogPage />),
+      guarded("/staff/cancellations", <CancellationsPage />),
+      guarded("/staff/refunds", <RefundsPage />),
+      guarded("/staff/deliveries", <DeliveryQueuePage />),
+      guarded("/staff/payment-tickets", <PaymentTicketsPage />),
+      guarded("/staff", <StaffHomePage />),
+      guarded("/staff/bookings", <BookingQueuePage />),
+      guarded("/staff/bookings/:id", <StaffBookingDetailPage />),
+      guarded("/staff/transactions", <TransactionsPage />),
+      guarded("/staff/transactions/:id", <TransactionDetailPage />),
+      guarded("/staff/catalog", <CatalogManagePage />),
+      guarded("/staff/employee-requests", <RequestEmployeePage />),
+      guarded("/admin/accounts", <AccountsPage />),
+      guarded("/admin/employee-requests", <EmployeeRequestsPage />),
+      guarded("/admin/roles", <RolesPage />),
+      guarded("/admin/settings", <SettingsPage />),
       { path: "*", element: <NotFoundPage /> },
     ],
   },

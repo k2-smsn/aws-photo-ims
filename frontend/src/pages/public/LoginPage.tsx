@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
-import { homePathFor } from "../../lib/home-path.ts";
+import { pathAfterLogin } from "../../lib/after-login.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
 export function LoginPage() {
@@ -17,7 +17,7 @@ export function LoginPage() {
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const me = await run(() => logIn(email, password));
-    if (me) navigate(params.get("next") ?? homePathFor(me), { replace: true });
+    if (me) navigate(pathAfterLogin(me, params.get("next")), { replace: true });
   }
 
   const unverified = error instanceof ApiError && error.code === "EMAIL_NOT_VERIFIED";

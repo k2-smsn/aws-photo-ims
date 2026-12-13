@@ -80,8 +80,10 @@ function AccountMenu() {
       <button
         className="rounded-full border border-snow-300 px-3.5 py-1.5 font-medium text-snow-700 transition hover:border-snow-400 hover:bg-white"
         onClick={async () => {
-          await logOut();
+          // Leave the page first: a guarded page that sees the session end would send the browser to the login
+          // page with itself as the place to come back to.
           navigate("/");
+          await logOut();
         }}
       >
         Log out
