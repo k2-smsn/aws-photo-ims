@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+database
+docs
+*.md
+package-lock.json
+.claude
