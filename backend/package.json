@@ -12,6 +12,7 @@
     "db:reset": "tsx scripts/db-reset.ts",
     "db:init": "tsx scripts/db-init.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
     "simulate:webhook": "tsx scripts/simulate-webhook.ts"
   },
   "dependencies": {

@@ -82,6 +82,48 @@ npm run dev -w backend     # API on http://localhost:3000
 npm run dev -w frontend    # site on http://localhost:5173, forwards /api to the backend
 ```
 
+## Accounts and demo data
+
+```sh
+npm run seed:admin -w backend -- --email admin@example.com --password '<a strong password>'
+npm run seed:demo -w backend     # sample studio; run on a fresh database after db:reset
+```
+
+`seed:demo` creates a manager, two photographers and six customers (all on `@demo.example.com`, password
+`DemoPass123`), a catalog, and bookings in every status: pending review, schedule proposed, quotation sent,
+awaiting deposit with a cash ticket, expired, rejected, a job in the pool, claimed, in progress, in
+post-processing, ready for delivery, three completed deals with feedback spread over the last three months, and a
+cancellation with its refund. It goes through the real API with the local test checkout, so it needs
+`PAYMONGO_SECRET_KEY` empty.
+
+| Account | Role | Can |
+|---|---|---|
+| `maria.santos@demo.example.com` | Manager | review bookings, quote, release deliveries, refunds, dashboard, audit log |
+| `paolo.reyes@demo.example.com`, `ana.cruz@demo.example.com` | Employee | job pool, own jobs, deliveries |
+| `ella.garcia@demo.example.com` and five more | Customer | book, pay, download, cancel, support, feedback |
+| the `seed:admin` account | Admin | accounts, roles, settings, full audit log |
+
+Staff accounts made in the app get a set-password link by email; locally emails print in the API terminal.
+
+## Environment variables
+
+`backend/.env.example` lists every variable. The ones that matter most:
+
+| Variable | Local | AWS |
+|---|---|---|
+| `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | local MySQL | RDS, from SSM |
+| `DB_SSL`, `DB_SSL_CA` | `local` | `verify` with the RDS CA bundle |
+| `JWT_SECRET` | any 32+ characters | random, from SSM |
+| `APP_URL` | `http://localhost:5173` | the CloudFront URL |
+| `EMAIL_DRIVER`, `EMAIL_FROM` | `console` | `ses` with the verified sender |
+| `STORAGE_DRIVER`, `S3_BUCKET` | `local` (files in `backend/storage`) | `s3` with the media bucket |
+| `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` | empty for the test checkout | PayMongo test keys, from SSM |
+| `PAYMONGO_REFUNDS_ENABLED` | `false` (refunds simulated) | `false` |
+| `TRUST_PROXY_HOPS` | `1` (Vite proxy) | `2` (CloudFront and Nginx) |
+
+Business settings (deposit percent, deadlines, link lifetimes, upload size) are in `SYSTEM_CONFIGURATIONS` and
+change on the admin's Settings page.
+
 ## Payments locally
 
 With `PAYMONGO_SECRET_KEY` empty in `backend/.env`, "Pay" opens a local test checkout page instead of PayMongo, and
@@ -104,6 +146,27 @@ npm run lint        # ESLint
 npm run format:check
 npm run comments    # comment style checker
 ```
+
+## Deployment
+
+AWS (RDS for MySQL, EC2, S3, CloudFront, SES, SSM Parameter Store) is Terraform in `infra/terraform/`. The runbook,
+with the manual steps and teardown, is `infra/AWS_SETUP.md`:
+
+```sh
+terraform -chdir=infra/terraform apply      # AWS_PROFILE=photo-ims-cli
+bash infra/scripts/deploy-backend.sh
+bash infra/scripts/deploy-frontend.sh
+```
+
+## Known limitations
+
+- CloudFront to EC2 traffic is plain HTTP inside AWS; production would add a domain with TLS on the origin or a
+  load balancer.
+- One EC2 instance and single-AZ RDS, so no automatic failover. It scales by adding a load balancer, more
+  instances and Multi-AZ RDS without database changes.
+- PayMongo refunds are simulated in test mode.
+- SES in the sandbox delivers only to verified addresses.
+- One role per account.
 
 ## Repository layout
 
