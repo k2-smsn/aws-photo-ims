@@ -1,6 +1,6 @@
 # DATABASE
-# RDS for MySQL 8.4, private, encrypted, with seven days of backups. The parameter group requires TLS and keeps
-# the server in UTC, which the app also sets on every connection.
+# RDS for MySQL 8.4, private and encrypted, keeping automated backups for db_backup_retention_days. The parameter
+# group requires TLS and keeps the server in UTC, which the app also sets on every connection.
 
 resource "random_password" "db" {
   length  = 32
@@ -43,7 +43,7 @@ resource "aws_db_instance" "main" {
   vpc_security_group_ids     = [aws_security_group.db.id]
   publicly_accessible        = false
   multi_az                   = false
-  backup_retention_period    = 7
+  backup_retention_period    = var.db_backup_retention_days
   deletion_protection        = var.rds_deletion_protection
   skip_final_snapshot        = false
   final_snapshot_identifier  = "${var.project}-db-final"

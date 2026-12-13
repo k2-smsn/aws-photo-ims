@@ -48,6 +48,12 @@ variable "ec2_instance_type" {
   default     = "t3.small"
 }
 
+variable "db_backup_retention_days" {
+  description = "Days of RDS automated backups. AWS free plan accounts allow at most 1; raise to 7 on a paid plan."
+  type        = number
+  default     = 1
+}
+
 variable "rds_deletion_protection" {
   description = "Keeps RDS from being deleted. Set to false and apply before `terraform destroy`."
   type        = bool
