@@ -59,6 +59,12 @@ export function TransactionDetailPage() {
                 >
                   Booking #{transaction.BookingID}
                 </Link>
+                <Link
+                  to={`/staff/jobs/${transaction.TransactionID}`}
+                  className="ml-3 text-sm text-blue-700 underline"
+                >
+                  Job page
+                </Link>
               </div>
               <StatusBadge status={transaction.TransactionStatus} />
             </div>

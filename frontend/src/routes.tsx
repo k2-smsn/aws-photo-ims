@@ -12,6 +12,9 @@ import { BookingFormPage } from "./pages/customer/BookingFormPage.tsx";
 import { InvoicePage } from "./pages/customer/InvoicePage.tsx";
 import { FakeCheckoutPage } from "./pages/payments/FakeCheckoutPage.tsx";
 import { PaymentResultPage } from "./pages/payments/PaymentResultPage.tsx";
+import { JobDetailPage } from "./pages/staff/JobDetailPage.tsx";
+import { JobPoolPage } from "./pages/staff/JobPoolPage.tsx";
+import { MyJobsPage } from "./pages/staff/MyJobsPage.tsx";
 import { PaymentTicketsPage } from "./pages/staff/PaymentTicketsPage.tsx";
 import { MyBookingsPage } from "./pages/customer/MyBookingsPage.tsx";
 import { CatalogPage } from "./pages/public/CatalogPage.tsx";
@@ -31,6 +34,7 @@ import { TransactionsPage } from "./pages/staff/TransactionsPage.tsx";
 import { RequestEmployeePage } from "./pages/staff/RequestEmployeePage.tsx";
 import { StaffHomePage } from "./pages/staff/StaffHomePage.tsx";
 
+const JOB_VIEWERS = ["job.view.pool", "job.update.own", "job.intervene", "transaction.manage"];
 const STAFF_TRANSACTIONS = ["transaction.manage", "invoice.manage"];
 const STAFF_BOOKINGS = ["booking.review", "quotation.manage", "transaction.manage"];
 
@@ -58,6 +62,9 @@ export const router = createBrowserRouter([
       { path: "/invoices/:id", element: guard(["booking.view.own"], <InvoicePage />) },
       { path: "/payments/result", element: guard(["payment.create.own"], <PaymentResultPage />) },
       { path: "/payments/fake-checkout", element: guard(["payment.create.own"], <FakeCheckoutPage />) },
+      { path: "/staff/jobs", element: guard(["job.view.pool"], <JobPoolPage />) },
+      { path: "/staff/jobs/mine", element: guard(["job.claim", "job.update.own"], <MyJobsPage />) },
+      { path: "/staff/jobs/:id", element: guard(JOB_VIEWERS, <JobDetailPage />) },
       { path: "/staff/payment-tickets", element: guard(["payticket.handle"], <PaymentTicketsPage />) },
       { path: "/staff", element: guard(["booking.review", "job.view.pool"], <StaffHomePage />) },
       { path: "/staff/bookings", element: guard(STAFF_BOOKINGS, <BookingQueuePage />) },

@@ -9,6 +9,7 @@ import { bookingsRouter } from "./modules/bookings/routes.ts";
 import { manageCatalogRouter, publicCatalogRouter } from "./modules/catalog/routes.ts";
 import { employeeRequestsRouter } from "./modules/employee-requests/routes.ts";
 import { healthRouter } from "./modules/health/routes.ts";
+import { jobsRouter } from "./modules/jobs/routes.ts";
 import { invoicePaymentsRouter, paymentsRouter, paymentTicketsRouter } from "./modules/payments/routes.ts";
 import { webhooksRouter } from "./modules/payments/webhook-routes.ts";
 import { invoicesRouter, transactionsRouter } from "./modules/transactions/routes.ts";
@@ -49,6 +50,7 @@ function addRoutes(app: Express): void {
   app.use("/api/invoices", invoicePaymentsRouter);
   app.use("/api/payments", paymentsRouter);
   app.use("/api/payment-tickets", paymentTicketsRouter);
+  app.use("/api/jobs", jobsRouter);
 }
 
 function addErrorHandling(app: Express): void {
