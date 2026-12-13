@@ -68,7 +68,7 @@ export function DashboardPage() {
               note={`${data.rating.count} ratings`}
             />
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 *:min-w-0 lg:grid-cols-2">
             <Card className="space-y-3">
               <h2 className="text-lg font-semibold">Net revenue by month</h2>
               <RevenueBars months={data.revenueByMonth} />
@@ -111,7 +111,7 @@ export function DashboardPage() {
               </Card>
             </div>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-6 *:min-w-0 lg:grid-cols-2">
             <Card>
               <h2 className="mb-3 text-lg font-semibold">Upcoming shoots (14 days)</h2>
               <Table headers={["Date", "Job", "Photographer", "Status"]}>
