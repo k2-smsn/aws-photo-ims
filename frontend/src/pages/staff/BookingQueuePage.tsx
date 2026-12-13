@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import {
@@ -40,14 +41,14 @@ export function BookingQueuePage() {
   return (
     <div className="space-y-6">
       <PageTitle>Bookings</PageTitle>
-      <form
+      <Form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           setQuery({ status, search });
         }}
       >
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select name="status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {BOOKING_STATUSES.map((name) => (
             <option key={name} value={name}>
@@ -56,6 +57,7 @@ export function BookingQueuePage() {
           ))}
         </Select>
         <Input
+          name="search"
           placeholder="Customer, event or service"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -63,9 +65,9 @@ export function BookingQueuePage() {
         <Button type="submit" variant="secondary">
           Filter
         </Button>
-      </form>
+      </Form>
       <ErrorAlert error={bookings.error} />
-      <Table headers={["Booking", "Customer", "Event date", "Requested", "Status", ""]}>
+      <Table headers={["Booking", "Customer", "Event date", "Requested", "Status", ""]} empty={null}>
         {bookings.data?.map((booking) => (
           <tr key={booking.BookingID}>
             <Td>

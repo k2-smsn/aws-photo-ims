@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Form } from "./form.tsx";
+import { useDialog } from "./dialog-context.ts";
 import { api } from "../api/client.ts";
 import { useAuth } from "../auth/useAuth.ts";
 import { deliveryLabel, type Delivery, type UploadTicket } from "../lib/delivery-types.ts";
@@ -46,6 +48,7 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
   const [link, setLink] = useState("");
   const [progress, setProgress] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
   const action = useSubmit();
 
   async function submit(event: React.FormEvent) {
@@ -59,13 +62,14 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
     if (ok) {
       setDone(true);
       setFile(null);
+      setFileInputKey((key) => key + 1);
       setLink("");
       await onSubmitted();
     }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-md bg-snow-50 p-4">
+    <Form error={action.error} onSubmit={submit} className="space-y-3 rounded-md bg-snow-50 p-4">
       <p className="text-sm text-snow-600">
         Submit one .zip file, or one link such as a shared Google Drive folder.
       </p>
@@ -74,6 +78,7 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label=".zip file">
           <Input
+            key={fileInputKey}
             type="file"
             accept=".zip,application/zip"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -81,6 +86,7 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
         </Field>
         <Field label="Or a link">
           <Input
+            name="deliveryUrl"
             type="url"
             placeholder="https://"
             value={link}
@@ -91,9 +97,9 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
       </div>
       {progress !== null && <p className="text-sm">Uploading... {progress}%</p>}
       <Button type="submit" disabled={action.pending || (!file && !link)}>
-        Submit delivery
+        {action.pending ? "Submitting..." : "Submit delivery"}
       </Button>
-    </form>
+    </Form>
   );
 }
 
@@ -110,14 +116,21 @@ function DeliveryItem({ delivery, onChange }: { delivery: Delivery; onChange: ()
   const { can } = useAuth();
   const invoicePaid = delivery.InvoiceStatus === "PAID";
   const action = useSubmit();
+  const dialog = useDialog();
   const reviewable = can("delivery.review") && delivery.DeliveryStatus === "SUBMITTED";
 
   async function release() {
     let body: object = {};
     if (!invoicePaid) {
-      const reason = window.prompt(
-        "The invoice is not fully paid. Reason for releasing anyway (payment override)?",
-      );
+      const reason = await dialog.prompt({
+        title: "Release before full payment",
+        label: "Reason for releasing anyway (payment override)",
+        hint: "The invoice is not fully paid. The override and its reason go to the audit log.",
+        multiline: true,
+        required: true,
+        confirmLabel: "Release with override",
+        danger: true,
+      });
       if (!reason) return;
       body = { override: true, reason };
     }
@@ -126,7 +139,13 @@ function DeliveryItem({ delivery, onChange }: { delivery: Delivery; onChange: ()
   }
 
   async function revise() {
-    const reason = window.prompt("What should the employee change?");
+    const reason = await dialog.prompt({
+      title: "Ask for a revision",
+      label: "What should the employee change?",
+      multiline: true,
+      required: true,
+      confirmLabel: "Send to employee",
+    });
     if (
       reason &&
       (await action.run(() => api.post(`/deliveries/${delivery.DeliveryID}/revision`, { reason })))

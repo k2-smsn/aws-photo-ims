@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
@@ -16,6 +18,7 @@ export function StaffBookingDetailPage() {
   const { can } = useAuth();
   const detail = useAsync(() => api.get<BookingDetail>(`/bookings/${id}`), [id]);
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function act(path: string, body: unknown, done: string): Promise<boolean> {
@@ -57,8 +60,16 @@ export function StaffBookingDetailPage() {
                 )}
                 <Button
                   variant="danger"
-                  onClick={() => {
-                    const reason = window.prompt("Reason for rejecting this booking?");
+                  onClick={async () => {
+                    const reason = await dialog.prompt({
+                      title: "Reject this booking",
+                      label: "Reason for rejecting this booking",
+                      hint: "The customer sees this reason.",
+                      multiline: true,
+                      required: true,
+                      confirmLabel: "Reject booking",
+                      danger: true,
+                    });
                     if (reason)
                       void act(`/bookings/${booking.BookingID}/reject`, { reason }, "Booking rejected.");
                   }}
@@ -68,6 +79,7 @@ export function StaffBookingDetailPage() {
               </div>
               {status === "PENDING_REVIEW" && (
                 <ProposeScheduleForm
+                  error={action.error}
                   onPropose={(body) =>
                     act(`/bookings/${booking.BookingID}/propose-schedule`, body, "Schedule proposed.")
                   }
@@ -77,6 +89,7 @@ export function StaffBookingDetailPage() {
           )}
           {can("quotation.manage") && (
             <QuotationPanel
+              error={action.error}
               status={status}
               quotations={quotations}
               onCreate={(items) =>
@@ -93,7 +106,13 @@ export function StaffBookingDetailPage() {
   );
 }
 
-function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Promise<boolean> }) {
+function ProposeScheduleForm({
+  error,
+  onPropose,
+}: {
+  error: unknown;
+  onPropose: (body: unknown) => Promise<boolean>;
+}) {
   const [form, setForm] = useState({ eventDate: "", startTime: "", endTime: "" });
 
   async function onSubmit(event: FormEvent) {
@@ -102,9 +121,14 @@ function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Prom
   }
 
   return (
-    <form className="flex flex-wrap items-end gap-3 border-t border-snow-100 pt-3" onSubmit={onSubmit}>
+    <Form
+      error={error}
+      className="flex flex-wrap items-end gap-3 border-t border-snow-100 pt-3"
+      onSubmit={onSubmit}
+    >
       <Field label="Propose date">
         <Input
+          name="eventDate"
           type="date"
           required
           min={todayInManila()}
@@ -114,6 +138,7 @@ function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Prom
       </Field>
       <Field label="Start">
         <Input
+          name="startTime"
           type="time"
           required
           value={form.startTime}
@@ -122,6 +147,7 @@ function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Prom
       </Field>
       <Field label="End">
         <Input
+          name="endTime"
           type="time"
           required
           value={form.endTime}
@@ -131,7 +157,7 @@ function ProposeScheduleForm({ onPropose }: { onPropose: (body: unknown) => Prom
       <Button type="submit" variant="secondary">
         Propose schedule
       </Button>
-    </form>
+    </Form>
   );
 }
 
@@ -144,11 +170,13 @@ interface ItemDraft {
 const EMPTY_ITEM: ItemDraft = { description: "", quantity: "1", unitPrice: "" };
 
 function QuotationPanel({
+  error,
   status,
   quotations,
   onCreate,
   onSend,
 }: {
+  error: unknown;
   status: string;
   quotations: BookingDetail["quotations"];
   onCreate: (items: unknown[]) => Promise<boolean>;
@@ -179,13 +207,14 @@ function QuotationPanel({
         </QuotationView>
       ))}
       {canQuote && (
-        <form className="space-y-3 border-t border-snow-100 pt-3" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-3 border-t border-snow-100 pt-3" onSubmit={onSubmit}>
           <p className="text-sm font-medium">New version</p>
           {items.map((item, index) => (
             <div key={index} className="grid grid-cols-12 gap-2">
               <div className="col-span-6">
                 <Input
                   required
+                  aria-label={`Item ${index + 1} description`}
                   placeholder="Description"
                   value={item.description}
                   onChange={(e) => updateItem(index, "description", e.target.value)}
@@ -194,6 +223,7 @@ function QuotationPanel({
               <div className="col-span-2">
                 <Input
                   required
+                  aria-label={`Item ${index + 1} quantity`}
                   type="number"
                   min={1}
                   value={item.quantity}
@@ -203,7 +233,10 @@ function QuotationPanel({
               <div className="col-span-3">
                 <Input
                   required
+                  aria-label={`Item ${index + 1} unit price`}
                   inputMode="decimal"
+                  pattern="\d+(\.\d{1,2})?"
+                  title="An amount such as 1500 or 1500.00"
                   placeholder="Unit price"
                   value={item.unitPrice}
                   onChange={(e) => updateItem(index, "unitPrice", e.target.value)}
@@ -225,7 +258,7 @@ function QuotationPanel({
             </Button>
             <Button type="submit">Save draft</Button>
           </div>
-        </form>
+        </Form>
       )}
     </Card>
   );

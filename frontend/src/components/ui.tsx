@@ -1,11 +1,13 @@
-import type {
-  ButtonHTMLAttributes,
-  InputHTMLAttributes,
-  ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
+import {
+  useState,
+  type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 import { ApiError } from "../api/client.ts";
+import { useFormProblems } from "./form-problems.ts";
 
 // SHARED FORM AND LAYOUT PIECES
 // Every page builds on these, so the theme in `frontend/src/index.css` reaches the whole app from here.
@@ -56,21 +58,49 @@ export function Button({
   return <button className={buttonClass(variant, className)} {...props} />;
 }
 
+// A labelled control. Inside a `Form`, the field's problem shows under it in place of the hint.
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  const [labelElement, setLabelElement] = useState<HTMLLabelElement | null>(null);
+  const problem = useFormProblems().find((candidate) => labelElement?.contains(candidate.element));
   return (
-    <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-snow-700">{label}</span>
+    <label ref={setLabelElement} className="block space-y-1.5">
+      <span data-field-label className="text-sm font-medium text-snow-700">
+        {label}
+      </span>
       {children}
-      {hint && <span className="block text-xs text-snow-500">{hint}</span>}
+      {problem ? (
+        <span className="block text-xs font-medium text-red-700">{problem.message}</span>
+      ) : (
+        hint && <span className="block text-xs text-snow-500">{hint}</span>
+      )}
     </label>
   );
 }
 
 const CONTROL =
-  "w-full rounded-xl border border-snow-300 bg-white/95 px-3.5 py-2.5 text-sm text-snow-900 shadow-xs transition placeholder:text-snow-400 focus:border-glacier-400 focus:outline-none focus:ring-4 focus:ring-glacier-100";
+  "w-full rounded-xl border border-snow-300 bg-white/95 px-3.5 py-2.5 text-sm text-snow-900 shadow-xs transition placeholder:text-snow-400 focus:border-glacier-400 focus:outline-none focus:ring-4 focus:ring-glacier-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-100";
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={CONTROL} {...props} />;
+}
+
+// A password box with a button that shows or hides what was typed.
+export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="relative block">
+      <input className={`${CONTROL} pr-16`} type={visible ? "text" : "password"} {...props} />
+      <button
+        type="button"
+        className="absolute inset-y-0 right-0 rounded-r-xl px-3 text-xs font-semibold text-glacier-700 hover:text-glacier-900 focus-visible:outline-2 focus-visible:outline-glacier-500"
+        aria-pressed={visible}
+        onClick={() => setVisible((current) => !current)}
+      >
+        {visible ? "Hide" : "Show"}
+        <span className="sr-only"> password</span>
+      </button>
+    </span>
+  );
 }
 
 export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -89,21 +119,33 @@ const ALERT_STYLES = {
 
 export function Alert({
   kind = "error",
+  role,
   children,
 }: {
   kind?: "error" | "success" | "info";
+  role?: "alert" | "status";
   children: ReactNode;
 }) {
-  return <div className={`rounded-xl border px-4 py-3 text-sm ${ALERT_STYLES[kind]}`}>{children}</div>;
+  return (
+    <div role={role} className={`rounded-xl border px-4 py-3 text-sm ${ALERT_STYLES[kind]}`}>
+      {children}
+    </div>
+  );
 }
 
-// Shows an API error with its field messages, or nothing when there is no error.
+// Shows an API error with its field messages, or nothing when there is no error. Inside a `Form`, messages
+// already shown under their field are left out here.
 export function ErrorAlert({ error }: { error: unknown }) {
+  const shownAtField = new Set(useFormProblems().map((problem) => problem.path));
   if (!error) return null;
-  if (!(error instanceof ApiError)) return <Alert>Something went wrong. Please try again.</Alert>;
-  const details = Array.isArray(error.details) ? (error.details as { path: string; message: string }[]) : [];
+  if (!(error instanceof ApiError))
+    return <Alert role="alert">Something went wrong. Please try again.</Alert>;
+  const allDetails = Array.isArray(error.details)
+    ? (error.details as { path: string; message: string }[])
+    : [];
+  const details = allDetails.filter((detail) => !shownAtField.has(detail.path));
   return (
-    <Alert>
+    <Alert role="alert">
       <p>{error.message}</p>
       {details.length > 0 && (
         <ul className="mt-1 list-disc pl-5">
@@ -176,7 +218,18 @@ function matchesAny(status: string, words: string[]): boolean {
   return words.some((word) => status.includes(word));
 }
 
-export function Table({ headers, children }: { headers: string[]; children: ReactNode }) {
+// A table of rows. When the rows have loaded and there are none, it says so in place of an empty body; `empty`
+// changes the text, and null leaves it out for a page that explains the empty list itself.
+export function Table({
+  headers,
+  children,
+  empty = "Nothing to show yet.",
+}: {
+  headers: string[];
+  children: ReactNode;
+  empty?: ReactNode;
+}) {
+  const loadedEmpty = Array.isArray(children) && children.length === 0;
   return (
     <div className="overflow-x-auto rounded-2xl border border-white/80 bg-white/90 shadow-soft ring-1 ring-snow-200/70">
       <table className="min-w-full divide-y divide-snow-200 text-sm">
@@ -192,12 +245,33 @@ export function Table({ headers, children }: { headers: string[]; children: Reac
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-snow-100">{children}</tbody>
+        <tbody className="divide-y divide-snow-100">
+          {children}
+          {loadedEmpty && empty !== null && (
+            <tr>
+              <td colSpan={headers.length} className="px-4 py-6 text-center text-sm text-snow-500">
+                {empty}
+              </td>
+            </tr>
+          )}
+        </tbody>
       </table>
     </div>
   );
 }
 
-export function Td({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <td className={`px-4 py-3 align-top ${className}`}>{children}</td>;
+export function Td({
+  children,
+  className = "",
+  colSpan,
+}: {
+  children?: ReactNode;
+  className?: string;
+  colSpan?: number;
+}) {
+  return (
+    <td colSpan={colSpan} className={`px-4 py-3 align-top ${className}`}>
+      {children}
+    </td>
+  );
 }

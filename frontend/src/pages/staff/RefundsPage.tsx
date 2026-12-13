@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import {
@@ -26,6 +27,7 @@ export function RefundsPage() {
     [status],
   );
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function post(ticket: RefundTicket, verb: string, body: object, done: string) {
@@ -35,10 +37,15 @@ export function RefundsPage() {
     }
   }
 
-  function review(ticket: RefundTicket, verb: "approve" | "reject") {
-    const reviewReason = window.prompt(
-      verb === "approve" ? "Note for the customer:" : "Reason for declining:",
-    );
+  async function review(ticket: RefundTicket, verb: "approve" | "reject") {
+    const reviewReason = await dialog.prompt({
+      title: verb === "approve" ? "Approve the refund" : "Decline the refund",
+      label: verb === "approve" ? "Note for the customer" : "Reason for declining",
+      multiline: true,
+      required: true,
+      confirmLabel: verb === "approve" ? "Approve refund" : "Decline refund",
+      danger: verb === "reject",
+    });
     if (reviewReason)
       void post(
         ticket,
@@ -48,9 +55,14 @@ export function RefundsPage() {
       );
   }
 
-  function process(ticket: RefundTicket) {
+  async function process(ticket: RefundTicket) {
     if (ticket.PaymentMethod === "CASH") {
-      const receiptNumber = window.prompt("Receipt number of the cash hand-over:");
+      const receiptNumber = await dialog.prompt({
+        title: "Record the cash refund",
+        label: "Receipt number of the cash hand-over",
+        required: true,
+        confirmLabel: "Record refund",
+      });
       if (receiptNumber)
         void post(
           ticket,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog, type Dialogs } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
 import {
   Alert,
@@ -26,10 +27,11 @@ export function PaymentTicketsPage() {
     [status],
   );
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function act(ticketId: number, verb: "accept" | "resolve" | "reject") {
-    const body = askFor(verb);
+    const body = await askFor(dialog, verb);
     if (body === null) return;
     if (await action.run(() => api.post(`/payment-tickets/${ticketId}/${verb}`, body))) {
       setMessage(
@@ -101,9 +103,25 @@ export function PaymentTicketsPage() {
 }
 
 // Gives the request body for the action, or null when the person cancelled the prompt.
-function askFor(verb: "accept" | "resolve" | "reject"): object | null {
+async function askFor(dialog: Dialogs, verb: "accept" | "resolve" | "reject"): Promise<object | null> {
   if (verb === "accept") return {};
-  const answer = window.prompt(verb === "resolve" ? "Official receipt number:" : "Reason for rejecting:");
+  const answer = await dialog.prompt(
+    verb === "resolve"
+      ? {
+          title: "Record the cash payment",
+          label: "Official receipt number",
+          required: true,
+          confirmLabel: "Resolve",
+        }
+      : {
+          title: "Reject the ticket",
+          label: "Reason for rejecting",
+          multiline: true,
+          required: true,
+          confirmLabel: "Reject ticket",
+          danger: true,
+        },
+  );
   if (!answer) return null;
   return verb === "resolve" ? { receiptNumber: answer } : { reason: answer };
 }

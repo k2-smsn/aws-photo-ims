@@ -232,6 +232,52 @@ test.describe("Accounts and access", () => {
     await logInWithForm(page, account.email, "WrongPassword1");
     await expect(page.getByText("Too many attempts. Please wait a few minutes and try again.")).toBeVisible();
   });
+
+  test("a form with missing fields names them, focuses the first, and a password can be shown", async ({
+    open,
+  }) => {
+    const page = await open();
+    await page.goto("/register");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("alert")).toContainText(
+      "Please check these fields: Full name, Email, Password.",
+    );
+    await expect(page.getByLabel("Full name")).toBeFocused();
+    await expect(page.getByLabel("Full name")).toHaveAttribute("aria-invalid", "true");
+
+    await page.getByLabel("Full name").fill("Ella Garcia");
+    await expect(page.getByLabel("Full name")).not.toHaveAttribute("aria-invalid");
+    const password = page.getByLabel("Password");
+    await password.fill("short");
+    await expect(password).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+
+    await page.getByLabel("Email").fill(uniqueEmail("short"));
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("alert")).toContainText("Please check this field: Password.");
+    await expect(password).toBeFocused();
+  });
+
+  test("the admin gives a manager an employee profile from the accounts list", async ({ open }) => {
+    const manager = await createManager({ name: "Lea Bautista" });
+    const admin = await open(ADMIN);
+    await findAccount(admin, manager.email);
+    await row(admin, manager.email).getByRole("button", { name: "Add employee profile" }).click();
+    const save = admin.getByRole("button", { name: "Save profile" });
+    await save.click();
+    await expect(admin.getByLabel("Full name")).toHaveAttribute("aria-invalid", "true");
+    await admin.getByLabel("Full name").fill("Lea Bautista");
+    await admin.getByLabel("Job title (optional)").fill("Second Shooter");
+    await save.click();
+    await expect(admin.getByText(`Employee profile for ${manager.email}`)).toHaveCount(0);
+    await expect(row(admin, manager.email)).toContainText("Employee profile active");
+    await expect(row(admin, manager.email).getByRole("button", { name: "Add employee profile" })).toHaveCount(
+      0,
+    );
+  });
 });
 
 async function logInWithForm(page: Page, email: string, password: string): Promise<void> {

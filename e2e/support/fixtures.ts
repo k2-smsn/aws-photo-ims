@@ -1,11 +1,4 @@
-import {
-  test as base,
-  expect,
-  type BrowserContext,
-  type Dialog,
-  type Locator,
-  type Page,
-} from "@playwright/test";
+import { test as base, expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { Api, sessionCookie, sessionState } from "./api.ts";
 import { TARGETS, webUrl, type Account, type Target, type TargetName } from "./env.ts";
 
@@ -43,17 +36,35 @@ export const test = base.extend<TestOptions & Fixtures>({
 
 export { expect };
 
-// Answers the next browser dialogs in order: a text accepts a prompt with it, `true` accepts a confirm, and `null`
-// cancels. The handler removes itself after the last answer.
+// Answers the next in-app dialogs in order, as they open: a text fills the prompt's field and confirms, `true`
+// confirms, and `null` cancels. Answers wait in one queue per page, so a later call never takes a dialog an
+// earlier call is still waiting for. A step that waits for the result of the dialog fails on its own if the
+// dialog never opens.
+const dialogQueues = new WeakMap<Page, Promise<void>>();
+
 export function answerDialogs(page: Page, ...answers: (string | true | null)[]): void {
-  const queue = [...answers];
-  const handler = async (dialog: Dialog) => {
-    const answer = queue.shift();
-    if (queue.length === 0) page.off("dialog", handler);
-    if (answer === null) await dialog.dismiss();
-    else await dialog.accept(answer === true || answer === undefined ? undefined : answer);
-  };
-  page.on("dialog", handler);
+  const previous = dialogQueues.get(page) ?? Promise.resolve();
+  const next = previous.then(async () => {
+    for (const answer of answers) await answerDialog(page, answer);
+  });
+  dialogQueues.set(
+    page,
+    next.catch(() => undefined),
+  );
+}
+
+async function answerDialog(page: Page, answer: string | true | null): Promise<void> {
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  const opened = await dialog.elementHandle();
+  if (answer === null) {
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+  } else {
+    if (typeof answer === "string") await dialog.getByRole("textbox").fill(answer);
+    await dialog.locator('button[type="submit"]').click();
+  }
+  // The next dialog may open at once in a new element, so this waits for this one to go, not for no dialog.
+  await opened?.waitForElementState("hidden");
 }
 
 // The table row that contains the text, for clicking a button in that row. The scope may be the page or a card.

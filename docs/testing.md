@@ -6,7 +6,7 @@ smoke test of the deployed site.
 | Layer | Tool | Command | Count | Runs against |
 |---|---|---|---|---|
 | API | Vitest and supertest | `npm test` | 156 | `photo_ims_test` |
-| Browser | Playwright, Firefox | `npm run e2e` | 62 | `photo_ims_e2e` and `photo_ims_e2e_demo` |
+| Browser | Playwright, Firefox | `npm run e2e` | 64 | `photo_ims_e2e` and `photo_ims_e2e_demo` |
 | Deployed site | Playwright, Firefox | `npm run test:aws -w e2e` | 5 | the CloudFront URL, read only |
 
 Static checks: `npm run typecheck` (tsc in the three workspaces), `npm run lint` (ESLint) and

@@ -1,8 +1,18 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { api } from "../../api/client.ts";
 import type { Me } from "../../auth/types.ts";
 import { useAuth } from "../../auth/useAuth.ts";
-import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorAlert,
+  Field,
+  Input,
+  PasswordInput,
+  PageTitle,
+} from "../../components/ui.tsx";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
 export function ProfilePage() {
@@ -59,11 +69,13 @@ function CustomerProfileForm({ me }: { me: Me }) {
   return (
     <Card>
       <h2 className="mb-4 text-lg font-semibold">Contact details</h2>
-      <form className="space-y-4" onSubmit={onSubmit}>
+      <Form error={error} className="space-y-4" onSubmit={onSubmit}>
         {saved && <Alert kind="success">Saved.</Alert>}
         <ErrorAlert error={error} />
         <Field label="Full name">
           <Input
+            name="fullName"
+            autoComplete="name"
             required
             value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -71,17 +83,25 @@ function CustomerProfileForm({ me }: { me: Me }) {
         </Field>
         <Field label="Phone number">
           <Input
+            name="phoneNumber"
+            type="tel"
+            autoComplete="tel"
             value={form.phoneNumber}
             onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
           />
         </Field>
         <Field label="Address">
-          <Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          <Input
+            name="address"
+            autoComplete="street-address"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
         </Field>
         <Button type="submit" disabled={pending}>
           Save
         </Button>
-      </form>
+      </Form>
     </Card>
   );
 }
@@ -103,12 +123,12 @@ function ChangePasswordForm() {
   return (
     <Card>
       <h2 className="mb-4 text-lg font-semibold">Change password</h2>
-      <form className="space-y-4" onSubmit={onSubmit}>
+      <Form error={error} className="space-y-4" onSubmit={onSubmit}>
         {saved && <Alert kind="success">Password changed.</Alert>}
         <ErrorAlert error={error} />
         <Field label="Current password">
-          <Input
-            type="password"
+          <PasswordInput
+            name="currentPassword"
             required
             autoComplete="current-password"
             value={form.currentPassword}
@@ -116,8 +136,8 @@ function ChangePasswordForm() {
           />
         </Field>
         <Field label="New password" hint="At least 8 characters">
-          <Input
-            type="password"
+          <PasswordInput
+            name="newPassword"
             required
             minLength={8}
             autoComplete="new-password"
@@ -128,7 +148,7 @@ function ChangePasswordForm() {
         <Button type="submit" disabled={pending}>
           Change password
         </Button>
-      </form>
+      </Form>
     </Card>
   );
 }

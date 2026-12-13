@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { api } from "../../api/client.ts";
 import { Button, ErrorAlert, Field, Input, PageTitle, Table, Td } from "../../components/ui.tsx";
 import { formatDateTime } from "../../lib/format.ts";
@@ -43,7 +44,7 @@ export function AuditLogPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Audit log</PageTitle>
-      <form
+      <Form
         className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6"
         onSubmit={(event) => {
           event.preventDefault();
@@ -60,10 +61,20 @@ export function AuditLogPage() {
           <Input value={form.email} onChange={set("email")} />
         </Field>
         <Field label="From">
-          <Input type="date" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} />
+          <Input
+            name="from"
+            type="date"
+            value={form.from}
+            onChange={(e) => setForm({ ...form, from: e.target.value })}
+          />
         </Field>
         <Field label="To">
-          <Input type="date" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} />
+          <Input
+            name="to"
+            type="date"
+            value={form.to}
+            onChange={(e) => setForm({ ...form, to: e.target.value })}
+          />
         </Field>
         <div className="flex items-end">
           <Button type="submit" variant="secondary">
@@ -75,7 +86,7 @@ export function AuditLogPage() {
             <option key={name} value={name} />
           ))}
         </datalist>
-      </form>
+      </Form>
       <ErrorAlert error={audit.error} />
       {audit.data && <p className="text-sm text-snow-500">{audit.data.total} records</p>}
       <Table headers={["When", "Who", "Record", "Action", "Details"]}>

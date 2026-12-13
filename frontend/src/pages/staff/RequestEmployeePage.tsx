@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
+import { useDialog } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
 import {
   Alert,
@@ -26,6 +28,7 @@ export function RequestEmployeePage() {
   const mine = useAsync(() => api.get<EmployeeRequestRow[]>("/employee-requests/mine"));
   const submit = useSubmit();
   const cancel = useSubmit();
+  const dialog = useDialog();
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -38,7 +41,13 @@ export function RequestEmployeePage() {
   }
 
   async function onCancel(requestId: number) {
-    if (!window.confirm("Cancel this request?")) return;
+    const confirmed = await dialog.confirm({
+      title: "Cancel this request?",
+      message: "The admin will no longer see it.",
+      confirmLabel: "Cancel request",
+      danger: true,
+    });
+    if (!confirmed) return;
     await cancel.run(() => api.post(`/employee-requests/${requestId}/cancel`));
     await mine.reload();
   }
@@ -47,13 +56,14 @@ export function RequestEmployeePage() {
     <div className="space-y-6">
       <PageTitle>Request an employee account</PageTitle>
       <Card>
-        <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
+        <Form error={submit.error} className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
           <div className="space-y-2 sm:col-span-2">
             {sent && <Alert kind="success">Request sent to the administrator.</Alert>}
             <ErrorAlert error={submit.error} />
           </div>
           <Field label="Full name">
             <Input
+              name="fullName"
               required
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -61,6 +71,7 @@ export function RequestEmployeePage() {
           </Field>
           <Field label="Email">
             <Input
+              name="email"
               type="email"
               required
               value={form.email}
@@ -69,12 +80,14 @@ export function RequestEmployeePage() {
           </Field>
           <Field label="Phone number">
             <Input
+              name="phoneNumber"
               value={form.phoneNumber}
               onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
             />
           </Field>
           <Field label="Note for the administrator">
             <TextArea
+              name="requestNote"
               value={form.requestNote}
               onChange={(e) => setForm({ ...form, requestNote: e.target.value })}
             />
@@ -84,7 +97,7 @@ export function RequestEmployeePage() {
               Send request
             </Button>
           </div>
-        </form>
+        </Form>
       </Card>
       <h2 className="text-lg font-semibold">My requests</h2>
       <ErrorAlert error={cancel.error ?? mine.error} />

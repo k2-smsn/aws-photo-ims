@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
@@ -25,6 +26,7 @@ export function JobDetailPage() {
   const { me, can } = useAuth();
   const detail = useAsync(() => api.get<JobDetail>(`/jobs/${id}`), [id]);
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function run(request: () => Promise<unknown>, done: string) {
@@ -43,8 +45,16 @@ export function JobDetailPage() {
     DELIVERY_STATUSES.includes(job.TransactionStatus) &&
     (mine || can("delivery.review") || can("job.intervene"));
 
-  function release() {
-    const reason = window.prompt("Why are you releasing this job?");
+  async function release() {
+    const reason = await dialog.prompt({
+      title: "Release this job",
+      label: "Why are you releasing this job?",
+      hint: "The job goes back to the pool for another employee.",
+      multiline: true,
+      required: true,
+      confirmLabel: "Release job",
+      danger: true,
+    });
     if (reason)
       void run(() => api.post(`/jobs/${job.TransactionID}/release`, { reason }), "Job released to the pool.");
   }

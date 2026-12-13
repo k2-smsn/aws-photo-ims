@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
@@ -25,8 +26,10 @@ export function SupportTicketPage() {
   const [message, setMessage] = useState("");
   const action = useSubmit();
 
-  async function run(request: () => Promise<unknown>) {
-    if (await action.run(request)) await detail.reload();
+  async function run(request: () => Promise<unknown>): Promise<boolean> {
+    const done = Boolean(await action.run(request));
+    if (done) await detail.reload();
+    return done;
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
@@ -37,8 +40,8 @@ export function SupportTicketPage() {
 
   async function reply(event: React.FormEvent) {
     event.preventDefault();
-    await run(() => api.post(`/support-tickets/${ticket.SupportTicketID}/messages`, { message }));
-    setMessage("");
+    if (await run(() => api.post(`/support-tickets/${ticket.SupportTicketID}/messages`, { message })))
+      setMessage("");
   }
 
   return (
@@ -69,18 +72,20 @@ export function SupportTicketPage() {
             </Card>
           ))}
           {!closed && (
-            <form onSubmit={reply} className="space-y-2">
+            <Form error={action.error} onSubmit={reply} className="space-y-2">
               <TextArea
+                name="message"
                 required
+                aria-label="Your reply"
                 rows={3}
                 maxLength={5000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
               <Button type="submit" disabled={action.pending}>
-                Send reply
+                {action.pending ? "Sending..." : "Send reply"}
               </Button>
-            </form>
+            </Form>
           )}
         </div>
         <Card className="space-y-3 text-sm">
@@ -115,7 +120,7 @@ function AssignBox({
   onAssign,
 }: {
   ticketId: number;
-  onAssign: (request: () => Promise<unknown>) => Promise<void>;
+  onAssign: (request: () => Promise<unknown>) => Promise<unknown>;
 }) {
   const staff = useAsync(() =>
     api.get<{ UserID: number; Email: string; RoleName: string }[]>("/support-tickets/staff"),
@@ -124,7 +129,7 @@ function AssignBox({
   return (
     <div className="space-y-2 border-t border-snow-200 pt-3">
       <Field label="Assign to">
-        <Select value={userId} onChange={(e) => setUserId(e.target.value)}>
+        <Select name="userId" value={userId} onChange={(e) => setUserId(e.target.value)}>
           <option value="">Choose a person</option>
           {staff.data?.map((person) => (
             <option key={person.UserID} value={person.UserID}>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import {
@@ -23,12 +24,18 @@ export function CancellationsPage() {
     [status],
   );
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function decide(request: CancellationRequest, verb: "approve" | "reject") {
-    const reviewReason = window.prompt(
-      verb === "approve" ? "Note for the customer (optional):" : "Reason for declining:",
-    );
+    const reviewReason = await dialog.prompt({
+      title: verb === "approve" ? "Approve the cancellation" : "Decline the cancellation",
+      label: verb === "approve" ? "Note for the customer (optional)" : "Reason for declining",
+      multiline: true,
+      required: verb === "reject",
+      confirmLabel: verb === "approve" ? "Approve and cancel booking" : "Decline request",
+      danger: verb === "approve",
+    });
     if (reviewReason === null || (verb === "reject" && !reviewReason)) return;
     const body = { reviewReason: reviewReason || null };
     if (await action.run(() => api.post(`/cancellations/${request.CancellationRequestID}/${verb}`, body))) {

@@ -1,7 +1,17 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
-import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
+import {
+  Alert,
+  Button,
+  Card,
+  ErrorAlert,
+  Field,
+  Input,
+  PasswordInput,
+  PageTitle,
+} from "../../components/ui.tsx";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
 export function RegisterPage() {
@@ -37,13 +47,20 @@ export function RegisterPage() {
     <div className="mx-auto max-w-md">
       <PageTitle>Create an account</PageTitle>
       <Card>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-4" onSubmit={onSubmit}>
           <ErrorAlert error={error} />
           <Field label="Full name">
-            <Input required value={form.fullName} onChange={(e) => update("fullName", e.target.value)} />
+            <Input
+              name="fullName"
+              autoComplete="name"
+              required
+              value={form.fullName}
+              onChange={(e) => update("fullName", e.target.value)}
+            />
           </Field>
           <Field label="Email">
             <Input
+              name="email"
               type="email"
               required
               autoComplete="email"
@@ -52,8 +69,8 @@ export function RegisterPage() {
             />
           </Field>
           <Field label="Password" hint="At least 8 characters">
-            <Input
-              type="password"
+            <PasswordInput
+              name="password"
               required
               minLength={8}
               autoComplete="new-password"
@@ -62,10 +79,21 @@ export function RegisterPage() {
             />
           </Field>
           <Field label="Phone number (optional)">
-            <Input value={form.phoneNumber} onChange={(e) => update("phoneNumber", e.target.value)} />
+            <Input
+              name="phoneNumber"
+              type="tel"
+              autoComplete="tel"
+              value={form.phoneNumber}
+              onChange={(e) => update("phoneNumber", e.target.value)}
+            />
           </Field>
           <Field label="Address (optional)">
-            <Input value={form.address} onChange={(e) => update("address", e.target.value)} />
+            <Input
+              name="address"
+              autoComplete="street-address"
+              value={form.address}
+              onChange={(e) => update("address", e.target.value)}
+            />
           </Field>
           <Button type="submit" disabled={pending} className="w-full">
             {pending ? "Creating..." : "Create account"}
@@ -76,7 +104,7 @@ export function RegisterPage() {
               Log in
             </Link>
           </p>
-        </form>
+        </Form>
       </Card>
     </div>
   );

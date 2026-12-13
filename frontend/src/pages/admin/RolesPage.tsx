@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
 import { Button, Card, ErrorAlert, PageTitle, Select } from "../../components/ui.tsx";
 import { useAsync } from "../../lib/useAsync.ts";
@@ -17,6 +18,7 @@ interface RolesResponse {
 export function RolesPage() {
   const roles = useAsync(() => api.get<RolesResponse>("/admin/roles"));
   const action = useSubmit();
+  const dialog = useDialog();
   const [selected, setSelected] = useState<Record<number, string>>({});
 
   async function grant(roleId: number) {
@@ -27,7 +29,13 @@ export function RolesPage() {
   }
 
   async function revoke(roleId: number, code: string) {
-    if (!window.confirm(`Remove ${code}?`)) return;
+    const confirmed = await dialog.confirm({
+      title: `Remove ${code}?`,
+      message: "Accounts with this role lose the permission at once.",
+      confirmLabel: "Remove",
+      danger: true,
+    });
+    if (!confirmed) return;
     await action.run(() => api.delete(`/admin/roles/${roleId}/permissions/${encodeURIComponent(code)}`));
     await roles.reload();
   }

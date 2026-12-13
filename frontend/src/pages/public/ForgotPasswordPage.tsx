@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { api } from "../../api/client.ts";
 import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
 import { useSubmit } from "../../lib/useSubmit.ts";
@@ -17,18 +18,25 @@ export function ForgotPasswordPage() {
     <div className="mx-auto max-w-md">
       <PageTitle>Forgot password</PageTitle>
       <Card>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-4" onSubmit={onSubmit}>
           {sent && (
             <Alert kind="success">If the email belongs to an account, a reset link is on its way.</Alert>
           )}
           <ErrorAlert error={error} />
           <Field label="Email">
-            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              name="email"
+              autoComplete="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </Field>
           <Button type="submit" disabled={pending}>
             Send reset link
           </Button>
-        </form>
+        </Form>
       </Card>
     </div>
   );

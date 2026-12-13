@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
-import { Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
+import { Button, Card, ErrorAlert, Field, Input, PasswordInput, PageTitle } from "../../components/ui.tsx";
 import { pathAfterLogin } from "../../lib/after-login.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
@@ -26,7 +27,7 @@ export function LoginPage() {
     <div className="mx-auto max-w-md">
       <PageTitle>Log in</PageTitle>
       <Card>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-4" onSubmit={onSubmit}>
           <ErrorAlert error={error} />
           {unverified && (
             <Link to={`/verify-email?email=${encodeURIComponent(email)}`} className="text-sm link">
@@ -35,6 +36,7 @@ export function LoginPage() {
           )}
           <Field label="Email">
             <Input
+              name="email"
               type="email"
               required
               autoComplete="email"
@@ -43,8 +45,8 @@ export function LoginPage() {
             />
           </Field>
           <Field label="Password">
-            <Input
-              type="password"
+            <PasswordInput
+              name="password"
               required
               autoComplete="current-password"
               value={password}
@@ -62,7 +64,7 @@ export function LoginPage() {
               Create an account
             </Link>
           </div>
-        </form>
+        </Form>
       </Card>
     </div>
   );

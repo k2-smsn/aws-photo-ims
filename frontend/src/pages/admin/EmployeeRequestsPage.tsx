@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
 import { Button, ErrorAlert, PageTitle, Select, StatusBadge, Table, Td } from "../../components/ui.tsx";
 import { formatDateTime } from "../../lib/format.ts";
@@ -25,9 +26,15 @@ export function EmployeeRequestsPage() {
     [status],
   );
   const action = useSubmit();
+  const dialog = useDialog();
 
   async function approve(row: EmployeeRequestRow) {
-    const jobTitle = window.prompt(`Job title for ${row.FullName} (optional)?`);
+    const jobTitle = await dialog.prompt({
+      title: `Approve ${row.FullName}`,
+      label: "Job title (optional)",
+      placeholder: "Photographer",
+      confirmLabel: "Approve and send invite",
+    });
     if (jobTitle === null) return;
     await action.run(() =>
       api.post(`/employee-requests/${row.EmployeeAccountRequestID}/approve`, { jobTitle }),
@@ -36,7 +43,14 @@ export function EmployeeRequestsPage() {
   }
 
   async function reject(row: EmployeeRequestRow) {
-    const adminNote = window.prompt("Reason for rejecting?");
+    const adminNote = await dialog.prompt({
+      title: `Reject ${row.FullName}`,
+      label: "Reason for rejecting",
+      multiline: true,
+      required: true,
+      confirmLabel: "Reject request",
+      danger: true,
+    });
     if (!adminNote) return;
     await action.run(() =>
       api.post(`/employee-requests/${row.EmployeeAccountRequestID}/reject`, { adminNote }),
@@ -59,7 +73,10 @@ export function EmployeeRequestsPage() {
         Employee account requests
       </PageTitle>
       <ErrorAlert error={action.error ?? requests.error} />
-      <Table headers={["Requested", "Name and email", "Requested by", "Note", "Status", "Actions"]}>
+      <Table
+        headers={["Requested", "Name and email", "Requested by", "Note", "Status", "Actions"]}
+        empty={null}
+      >
         {requests.data?.map((row) => (
           <tr key={row.EmployeeAccountRequestID}>
             <Td>{formatDateTime(row.RequestedAt)}</Td>

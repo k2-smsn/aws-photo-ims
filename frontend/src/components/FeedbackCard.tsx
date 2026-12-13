@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "./form.tsx";
 import { api } from "../api/client.ts";
 import { useSubmit } from "../lib/useSubmit.ts";
 import { Button, Card, ErrorAlert, Field, Select, TextArea } from "./ui.tsx";
@@ -35,11 +36,11 @@ export function FeedbackCard({
 
   return (
     <Card>
-      <form onSubmit={send} className="space-y-3">
+      <Form error={action.error} onSubmit={send} className="space-y-3">
         <h2 className="text-lg font-semibold">How did we do?</h2>
         <ErrorAlert error={action.error} />
         <Field label="Rating">
-          <Select value={rating} onChange={(e) => setRating(e.target.value)}>
+          <Select name="rating" value={rating} onChange={(e) => setRating(e.target.value)}>
             {[5, 4, 3, 2, 1].map((value) => (
               <option key={value} value={value}>
                 {value} {value === 1 ? "star" : "stars"}
@@ -48,12 +49,18 @@ export function FeedbackCard({
           </Select>
         </Field>
         <Field label="Comment (optional)">
-          <TextArea rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} />
+          <TextArea
+            name="comment"
+            rows={3}
+            maxLength={2000}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
         </Field>
         <Button type="submit" disabled={action.pending}>
           Send feedback
         </Button>
-      </form>
+      </Form>
     </Card>
   );
 }

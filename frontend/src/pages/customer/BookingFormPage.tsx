@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
@@ -50,7 +51,7 @@ export function BookingFormPage() {
     <div className="mx-auto max-w-2xl">
       <PageTitle>Book a session</PageTitle>
       <Card>
-        <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
+        <Form error={error ?? services.error} className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
           <div className="sm:col-span-2">
             <ErrorAlert error={error ?? services.error} />
           </div>
@@ -75,7 +76,12 @@ export function BookingFormPage() {
           {form.bookingType === "CATALOG" ? (
             <div className="sm:col-span-2">
               <Field label="Service">
-                <Select required value={form.serviceId} onChange={(e) => update("serviceId", e.target.value)}>
+                <Select
+                  name="serviceId"
+                  required
+                  value={form.serviceId}
+                  onChange={(e) => update("serviceId", e.target.value)}
+                >
                   <option value="">Choose a service...</option>
                   {services.data?.map((service) => (
                     <option key={service.ServiceID} value={service.ServiceID}>
@@ -95,6 +101,7 @@ export function BookingFormPage() {
             <div className="sm:col-span-2">
               <Field label="What do you need?">
                 <TextArea
+                  name="customRequestDescription"
                   required
                   rows={4}
                   value={form.customRequestDescription}
@@ -104,7 +111,12 @@ export function BookingFormPage() {
             </div>
           )}
           <Field label="Type of event">
-            <Select required value={form.eventType} onChange={(e) => update("eventType", e.target.value)}>
+            <Select
+              name="eventType"
+              required
+              value={form.eventType}
+              onChange={(e) => update("eventType", e.target.value)}
+            >
               <option value="">Choose an occasion...</option>
               {EVENT_TYPES.map((eventType) => (
                 <option key={eventType}>{eventType}</option>
@@ -113,6 +125,7 @@ export function BookingFormPage() {
           </Field>
           <Field label="Event date">
             <Input
+              name="eventDate"
               type="date"
               required
               min={nextDay(todayInManila())}
@@ -122,6 +135,7 @@ export function BookingFormPage() {
           </Field>
           <Field label="Start time">
             <Input
+              name="preferredStartTime"
               type="time"
               required
               value={form.preferredStartTime}
@@ -130,6 +144,7 @@ export function BookingFormPage() {
           </Field>
           <Field label="End time">
             <Input
+              name="preferredEndTime"
               type="time"
               required
               value={form.preferredEndTime}
@@ -139,6 +154,7 @@ export function BookingFormPage() {
           <div className="sm:col-span-2">
             <Field label="Location">
               <Input
+                name="eventLocation"
                 required
                 value={form.eventLocation}
                 onChange={(e) => update("eventLocation", e.target.value)}
@@ -147,6 +163,7 @@ export function BookingFormPage() {
           </div>
           <Field label="Number of guests (optional)">
             <Input
+              name="participantCount"
               type="number"
               min={1}
               value={form.participantCount}
@@ -156,6 +173,7 @@ export function BookingFormPage() {
           <div className="sm:col-span-2">
             <Field label="Instructions (optional)">
               <TextArea
+                name="customerInstructions"
                 value={form.customerInstructions}
                 onChange={(e) => update("customerInstructions", e.target.value)}
               />
@@ -169,7 +187,7 @@ export function BookingFormPage() {
               Back to services
             </Link>
           </div>
-        </form>
+        </Form>
       </Card>
     </div>
   );

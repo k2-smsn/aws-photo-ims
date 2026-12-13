@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../api/client.ts";
-import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
+import { Alert, Button, Card, ErrorAlert, Field, PasswordInput, PageTitle } from "../../components/ui.tsx";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
 // Used both for a forgotten password and for the first password of a new staff account.
@@ -41,7 +42,7 @@ export function ResetPasswordPage() {
     <div className="mx-auto max-w-md">
       <PageTitle>Choose a password</PageTitle>
       <Card>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-4" onSubmit={onSubmit}>
           {!token && <Alert>This page needs the link from your email.</Alert>}
           {error instanceof Error && error.message === "The passwords do not match" ? (
             <Alert>{error.message}</Alert>
@@ -49,8 +50,8 @@ export function ResetPasswordPage() {
             <ErrorAlert error={error} />
           )}
           <Field label="New password" hint="At least 8 characters">
-            <Input
-              type="password"
+            <PasswordInput
+              name="password"
               required
               minLength={8}
               autoComplete="new-password"
@@ -59,8 +60,8 @@ export function ResetPasswordPage() {
             />
           </Field>
           <Field label="Repeat the password">
-            <Input
-              type="password"
+            <PasswordInput
+              name="confirm"
               required
               autoComplete="new-password"
               value={confirm}
@@ -70,7 +71,7 @@ export function ResetPasswordPage() {
           <Button type="submit" disabled={pending || !token}>
             Save password
           </Button>
-        </form>
+        </Form>
       </Card>
     </div>
   );

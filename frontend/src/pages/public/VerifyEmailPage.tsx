@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
@@ -58,7 +59,7 @@ function ResendLink({ initialEmail }: { initialEmail: string }) {
     <div className="mx-auto max-w-md">
       <PageTitle>Resend verification link</PageTitle>
       <Card>
-        <form className="space-y-4" onSubmit={onSubmit}>
+        <Form error={error} className="space-y-4" onSubmit={onSubmit}>
           {sent && (
             <Alert kind="success">
               If the email belongs to an unverified account, a new link is on its way.
@@ -66,12 +67,19 @@ function ResendLink({ initialEmail }: { initialEmail: string }) {
           )}
           <ErrorAlert error={error} />
           <Field label="Email">
-            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input
+              name="email"
+              autoComplete="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </Field>
           <Button type="submit" disabled={pending}>
             Send link
           </Button>
-        </form>
+        </Form>
       </Card>
     </div>
   );

@@ -98,11 +98,13 @@ test.describe("Cancellations and refunds", () => {
     const staff = await open(manager);
     await staff.goto("/staff/cancellations");
     const request = row(staff, customer.name);
-    answerDialogs(staff, "");
     await request.getByRole("button", { name: "Decline" }).click();
+    const dialog = staff.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Decline request" }).click();
+    await expect(dialog.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
     await expect(request).toContainText("PENDING");
-    answerDialogs(staff, "The shoot is in three days; the deposit terms apply");
-    await request.getByRole("button", { name: "Decline" }).click();
+    await dialog.getByRole("textbox").fill("The shoot is in three days; the deposit terms apply");
+    await dialog.getByRole("button", { name: "Decline request" }).click();
     await expect(staff.getByText(`Request #${requestId} declined.`)).toBeVisible();
 
     const page = await open(customer);

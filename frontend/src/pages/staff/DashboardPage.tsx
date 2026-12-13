@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import { RevenueBars } from "../../components/RevenueBars.tsx";
@@ -28,7 +29,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Dashboard</PageTitle>
-      <form
+      <Form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -36,10 +37,10 @@ export function DashboardPage() {
         }}
       >
         <Field label="From">
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <Input name="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
         <Field label="To">
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <Input name="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
         <Button type="submit" variant="secondary">
           Apply
@@ -50,7 +51,7 @@ export function DashboardPage() {
         <a className="text-sm link" href={`/api/reports/bookings.csv?${query}`}>
           Bookings CSV
         </a>
-      </form>
+      </Form>
       <ErrorAlert error={dashboard.error} />
       {data && (
         <>

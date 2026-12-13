@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { Form } from "../../components/form.tsx";
+import { useDialog } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
 import {
@@ -130,12 +132,13 @@ function ServiceEditor({
       <h2 className="mb-4 text-lg font-semibold">
         {service ? `Edit ${service.ServiceName}` : "New service"}
       </h2>
-      <form className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
+      <Form error={error} className="grid gap-4 sm:grid-cols-2" onSubmit={onSubmit}>
         <div className="sm:col-span-2">
           <ErrorAlert error={error} />
         </div>
         <Field label="Name">
           <Input
+            name="serviceName"
             required
             value={form.serviceName}
             onChange={(e) => setForm({ ...form, serviceName: e.target.value })}
@@ -143,6 +146,7 @@ function ServiceEditor({
         </Field>
         <Field label="Category">
           <Select
+            name="categoryId"
             required
             value={form.categoryId}
             onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
@@ -158,6 +162,7 @@ function ServiceEditor({
         </Field>
         <Field label="Price (PHP)">
           <Input
+            name="basePrice"
             required
             inputMode="decimal"
             value={form.basePrice}
@@ -176,6 +181,7 @@ function ServiceEditor({
         <div className="sm:col-span-2">
           <Field label="Description">
             <TextArea
+              name="description"
               rows={4}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -190,7 +196,7 @@ function ServiceEditor({
             Cancel
           </Button>
         </div>
-      </form>
+      </Form>
     </Card>
   );
 }
@@ -205,6 +211,7 @@ function CategoryManager({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const action = useSubmit();
+  const dialog = useDialog();
 
   async function create(event: FormEvent) {
     event.preventDefault();
@@ -216,7 +223,13 @@ function CategoryManager({
   }
 
   async function rename(category: Category) {
-    const categoryName = window.prompt("New category name", category.CategoryName);
+    const categoryName = await dialog.prompt({
+      title: "Rename category",
+      label: "New category name",
+      defaultValue: category.CategoryName,
+      required: true,
+      confirmLabel: "Rename",
+    });
     if (!categoryName) return;
     await action.run(() =>
       api.put(`/services/categories/${category.CategoryID}`, {
@@ -238,17 +251,17 @@ function CategoryManager({
     <section className="space-y-4">
       <h2 className="text-lg font-semibold">Categories</h2>
       <ErrorAlert error={action.error} />
-      <form className="flex flex-wrap items-end gap-3" onSubmit={create}>
+      <Form error={action.error} className="flex flex-wrap items-end gap-3" onSubmit={create}>
         <Field label="Name">
-          <Input required value={name} onChange={(e) => setName(e.target.value)} />
+          <Input name="categoryName" required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label="Description">
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Input name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         <Button type="submit" variant="secondary">
           Add category
         </Button>
-      </form>
+      </Form>
       <Table headers={["Category", "Description", "Status", ""]}>
         {categories.map((category) => (
           <tr key={category.CategoryID} className={category.IsActive ? "" : "text-snow-400"}>

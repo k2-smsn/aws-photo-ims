@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import {
@@ -38,14 +39,14 @@ export function TransactionsPage() {
   return (
     <div className="space-y-6">
       <PageTitle>Transactions</PageTitle>
-      <form
+      <Form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           setQuery({ status, search });
         }}
       >
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select name="status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option>
           {TRANSACTION_STATUSES.map((name) => (
             <option key={name} value={name}>
@@ -54,6 +55,7 @@ export function TransactionsPage() {
           ))}
         </Select>
         <Input
+          name="search"
           placeholder="Customer, invoice or service"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -61,7 +63,7 @@ export function TransactionsPage() {
         <Button type="submit" variant="secondary">
           Filter
         </Button>
-      </form>
+      </Form>
       <ErrorAlert error={transactions.error} />
       <Table headers={["Job", "Customer", "Event date", "Assigned to", "Status", "Invoice", "Balance", ""]}>
         {transactions.data?.map((row) => (

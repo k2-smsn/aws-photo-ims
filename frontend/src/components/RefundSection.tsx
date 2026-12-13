@@ -1,4 +1,5 @@
 import { api } from "../api/client.ts";
+import { useDialog } from "./dialog-context.ts";
 import { formatDateTime, formatMoney } from "../lib/format.ts";
 import { isTestRefund } from "../lib/refunds.ts";
 import type { InvoiceDetail, RefundTicket } from "../lib/transaction-types.ts";
@@ -14,13 +15,28 @@ export function RefundSection({
   onChange: () => Promise<void>;
 }) {
   const action = useSubmit();
+  const dialog = useDialog();
   const paid = detail.payments.filter((payment) => payment.PaymentStatus === "PAID");
   if (paid.length === 0 && detail.refundTickets.length === 0) return null;
 
   async function ask(paymentId: number) {
-    const amount = window.prompt("Amount to refund (PHP):");
+    const amount = await dialog.prompt({
+      title: "Request a refund",
+      label: "Amount to refund (PHP)",
+      inputMode: "decimal",
+      pattern: "\\d+(\\.\\d{1,2})?",
+      hint: "Up to the amount of this payment, such as 1500.00.",
+      required: true,
+      confirmLabel: "Next",
+    });
     if (!amount) return;
-    const reason = window.prompt("Why do you need this refund?");
+    const reason = await dialog.prompt({
+      title: "Request a refund",
+      label: "Why do you need this refund?",
+      multiline: true,
+      required: true,
+      confirmLabel: "Send request",
+    });
     if (!reason) return;
     const body = { transactionId: detail.transaction.TransactionID, paymentId, amount, reason };
     if (await action.run(() => api.post("/refund-tickets", body))) await onChange();

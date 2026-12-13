@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "../../components/form.tsx";
 import { useNavigate } from "react-router";
 import { api } from "../../api/client.ts";
 import { SupportTable } from "../../components/SupportTable.tsx";
@@ -28,14 +29,24 @@ export function MySupportPage() {
     <div className="space-y-6">
       <PageTitle>Help and support</PageTitle>
       <Card>
-        <form onSubmit={submit} className="space-y-3">
+        <Form error={action.error} onSubmit={submit} className="space-y-3">
           <h2 className="text-lg font-semibold">Ask the studio</h2>
           <ErrorAlert error={action.error} />
           <Field label="Subject">
-            <Input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <Input
+              name="subject"
+              required
+              maxLength={200}
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+            />
           </Field>
           <Field label="About a booking (optional)">
-            <Select value={transactionId} onChange={(e) => setTransactionId(e.target.value)}>
+            <Select
+              name="transactionId"
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+            >
               <option value="">General question</option>
               {transactions.data?.map((row) => (
                 <option key={row.TransactionID} value={row.TransactionID}>
@@ -46,6 +57,7 @@ export function MySupportPage() {
           </Field>
           <Field label="Message">
             <TextArea
+              name="description"
               required
               rows={4}
               maxLength={5000}
@@ -56,7 +68,7 @@ export function MySupportPage() {
           <Button type="submit" disabled={action.pending}>
             Send
           </Button>
-        </form>
+        </Form>
       </Card>
       <ErrorAlert error={tickets.error} />
       <SupportTable tickets={tickets.data} showCustomer={false} />

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { CancellationCard } from "../../components/CancellationCard.tsx";
@@ -19,6 +20,7 @@ export function BookingDetailPage() {
   const { id } = useParams();
   const detail = useAsync(() => api.get<BookingDetail>(`/bookings/${id}`), [id]);
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function act(path: string, body: unknown, done: string) {
@@ -96,8 +98,14 @@ export function BookingDetailPage() {
             </Button>
             <Button
               variant="secondary"
-              onClick={() => {
-                const reason = window.prompt("Why are you rejecting it? (optional)");
+              onClick={async () => {
+                const reason = await dialog.prompt({
+                  title: "Reject this quotation",
+                  label: "Why are you rejecting it? (optional)",
+                  multiline: true,
+                  confirmLabel: "Reject quotation",
+                  danger: true,
+                });
                 if (reason === null) return;
                 void act(
                   `/bookings/${booking.BookingID}/quotations/${openQuotation.QuotationID}/respond`,
@@ -162,9 +170,14 @@ export function BookingDetailPage() {
           {WITHDRAWABLE.includes(booking.BookingStatus) && (
             <Button
               variant="danger"
-              onClick={() => {
-                if (window.confirm("Withdraw this booking?"))
-                  void act(`/bookings/${booking.BookingID}/withdraw`, {}, "Booking withdrawn.");
+              onClick={async () => {
+                const confirmed = await dialog.confirm({
+                  title: "Withdraw this booking?",
+                  message: "The booking is cancelled and cannot be reopened.",
+                  confirmLabel: "Withdraw booking",
+                  danger: true,
+                });
+                if (confirmed) void act(`/bookings/${booking.BookingID}/withdraw`, {}, "Booking withdrawn.");
               }}
             >
               Withdraw booking

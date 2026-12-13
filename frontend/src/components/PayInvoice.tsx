@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Form } from "./form.tsx";
 import { api } from "../api/client.ts";
 import { formatDateTime, formatMoney } from "../lib/format.ts";
 import { fromCentavos, toCentavos } from "../lib/money.ts";
@@ -100,7 +101,7 @@ function CashTicketForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 border-t border-snow-200 pt-4">
+    <Form error={action.error} onSubmit={submit} className="space-y-3 border-t border-snow-200 pt-4">
       <p className="text-sm text-snow-600">
         Paying in cash at the studio? Open a cash payment ticket; staff will accept it and give you a receipt.
       </p>
@@ -109,6 +110,7 @@ function CashTicketForm({
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Amount (PHP)" hint={`Up to ${formatMoney(balance)}`}>
           <Input
+            name="amount"
             inputMode="decimal"
             required
             pattern="\d+(\.\d{1,2})?"
@@ -117,13 +119,19 @@ function CashTicketForm({
           />
         </Field>
         <Field label="Note (optional)">
-          <TextArea rows={1} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+          <TextArea
+            name="note"
+            rows={1}
+            maxLength={1000}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </Field>
       </div>
       <Button type="submit" variant="secondary" disabled={action.pending}>
         Open cash payment ticket
       </Button>
-    </form>
+    </Form>
   );
 }
 

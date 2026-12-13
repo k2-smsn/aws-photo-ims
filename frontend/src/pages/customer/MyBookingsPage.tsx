@@ -25,7 +25,7 @@ export function MyBookingsPage() {
       </PageTitle>
       <h2 className="text-lg font-semibold">My bookings</h2>
       <ErrorAlert error={bookings.error} />
-      <Table headers={["Booking", "Event", "Date and time", "Status", ""]}>
+      <Table headers={["Booking", "Event", "Date and time", "Status", ""]} empty={null}>
         {bookings.data?.map((booking) => (
           <tr key={booking.BookingID}>
             <Td>
@@ -60,7 +60,7 @@ export function MyBookingsPage() {
       )}
       <h2 className="text-lg font-semibold">My invoices</h2>
       <ErrorAlert error={transactions.error} />
-      <Table headers={["Invoice", "Booking", "Status", "Total", "Balance", ""]}>
+      <Table headers={["Invoice", "Booking", "Status", "Total", "Balance", ""]} empty="No invoices yet.">
         {transactions.data?.map((row) => (
           <tr key={row.InvoiceID}>
             <Td>{row.InvoiceNumber}</Td>

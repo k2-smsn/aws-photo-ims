@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDialog } from "../../components/dialog-context.ts";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
@@ -20,10 +21,19 @@ export function TransactionDetailPage() {
     [invoiceId],
   );
   const action = useSubmit();
+  const dialog = useDialog();
   const [message, setMessage] = useState("");
 
   async function voidInvoice() {
-    const reason = window.prompt("Reason for voiding this unpaid invoice? The booking will be cancelled.");
+    const reason = await dialog.prompt({
+      title: "Void this unpaid invoice",
+      label: "Reason for voiding",
+      hint: "The booking will be cancelled.",
+      multiline: true,
+      required: true,
+      confirmLabel: "Void invoice",
+      danger: true,
+    });
     if (!reason || !invoiceId) return;
     if (await action.run(() => api.post(`/invoices/${invoiceId}/void`, { reason }))) {
       setMessage("Invoice voided and booking cancelled.");

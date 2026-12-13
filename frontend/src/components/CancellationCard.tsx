@@ -1,4 +1,5 @@
 import { api } from "../api/client.ts";
+import { useDialog } from "./dialog-context.ts";
 import { formatDateTime } from "../lib/format.ts";
 import type { CancellationRequest } from "../lib/transaction-types.ts";
 import { useAsync } from "../lib/useAsync.ts";
@@ -17,13 +18,20 @@ export function CancellationCard({
 }) {
   const requests = useAsync(() => api.get<CancellationRequest[]>("/cancellations/mine"));
   const action = useSubmit();
+  const dialog = useDialog();
   const mine = requests.data?.filter((request) => request.TransactionID === transactionId) ?? [];
   const pending = mine.some((request) => request.RequestStatus === "PENDING");
   const open = !["COMPLETED", "CANCELLED"].includes(transactionStatus);
   if (!open && mine.length === 0) return null;
 
   async function ask() {
-    const reason = window.prompt("Why do you want to cancel this booking?");
+    const reason = await dialog.prompt({
+      title: "Request a cancellation",
+      label: "Why do you want to cancel this booking?",
+      multiline: true,
+      required: true,
+      confirmLabel: "Send request",
+    });
     if (
       reason &&
       (await action.run(() => api.post(`/transactions/${transactionId}/cancellations`, { reason })))
