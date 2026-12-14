@@ -225,7 +225,8 @@ scripts/      start and stop scripts for a portable MySQL server on Windows
   load balancer.
 - One EC2 instance and a single-AZ RDS instance, so there is no automatic failover. The design scales by adding a
   load balancer, more instances and Multi-AZ RDS, without database changes.
-- PayMongo refunds are simulated on the demo (`PAYMONGO_REFUNDS_ENABLED=false`); the real refund call is wired.
+- PayMongo runs in test mode, so payments and refunds move no real money. Refunds of the demo data's sample
+  online payments fail on PayMongo, which does not know them; a manager can pay those out in cash instead.
 - SES is in the sandbox, so it delivers only to verified addresses.
 - One role per account; several roles per account would need a role assignment table.
 - Registration says when an email already has an account, which keeps sign-up clear but lets someone test whether

@@ -36,6 +36,12 @@ variable "ses_sender_email" {
   type        = string
 }
 
+variable "paymongo_refunds_enabled" {
+  description = "Send refunds of online payments to PayMongo; when false they are recorded as simulated test refunds."
+  type        = bool
+  default     = true
+}
+
 variable "db_instance_class" {
   description = "RDS instance size."
   type        = string

@@ -32,6 +32,8 @@ locals {
     AWS_REGION       = var.region
     STORAGE_DRIVER   = "s3"
     S3_BUCKET        = aws_s3_bucket.media.bucket
+
+    PAYMONGO_REFUNDS_ENABLED = tostring(var.paymongo_refunds_enabled)
   }
 
   secret_env = {

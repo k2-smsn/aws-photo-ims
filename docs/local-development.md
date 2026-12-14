@@ -107,7 +107,7 @@ Staff accounts made in the app get a set-password link by email; locally the ema
 | `EMAIL_DRIVER`, `EMAIL_FROM` | `console` | `ses` with the verified sender |
 | `STORAGE_DRIVER`, `S3_BUCKET` | `local` (files in `backend/storage/`) | `s3` with the media bucket |
 | `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` | empty for the local test checkout | PayMongo test keys, from SSM |
-| `PAYMONGO_REFUNDS_ENABLED` | `false` (refunds simulated) | `false` |
+| `PAYMONGO_REFUNDS_ENABLED` | `false` (refunds simulated) | `true` (PayMongo test mode refunds) |
 | `TRUST_PROXY_HOPS` | `1` (Vite proxy) | `2` (CloudFront and Nginx) |
 
 Business settings (deposit percent, deadlines, link lifetimes, upload size) are rows in `SYSTEM_CONFIGURATIONS`
