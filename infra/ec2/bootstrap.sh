@@ -25,8 +25,10 @@ curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o 
 chmod 644 /etc/photo-ims/rds-ca.pem
 
 # Nginx passes requests to the API on port 3000. Files go straight to S3 through presigned URLs, so bodies stay
-# small here.
+# small here. Nginx leaves its version out of headers and error pages.
 cat > /etc/nginx/conf.d/photo-ims.conf <<'NGINX'
+server_tokens off;
+
 server {
   listen 80 default_server;
   server_name _;

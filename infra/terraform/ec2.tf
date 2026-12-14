@@ -34,8 +34,10 @@ resource "aws_instance" "api" {
     Name = "${var.project}-api"
   }
 
+  # The bootstrap script runs only at first boot, and changing it on a running instance would stop and start it.
+  # Later changes reach the running instance through Run Command instead.
   lifecycle {
-    ignore_changes = [ami]
+    ignore_changes = [ami, user_data]
   }
 }
 
