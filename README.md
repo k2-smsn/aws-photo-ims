@@ -69,7 +69,7 @@ paused to save cost)
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, permission codes per role |
 | Payments | PayMongo Checkout Sessions (test mode) and signed webhooks |
 | Cloud | AWS: CloudFront, S3, EC2, RDS, SES, SSM Parameter Store, Budgets; Terraform |
-| Tests | Vitest and supertest (156 API tests), Playwright in Firefox (64 browser tests) |
+| Tests | Vitest and supertest (163 API tests), Playwright in Firefox (64 browser tests) |
 
 ## Architecture
 
@@ -155,7 +155,7 @@ same webhook handler as PayMongo. Every environment variable is listed in `backe
 ## Tests
 
 ```sh
-npm test                 # 156 API tests: Vitest and supertest against the photo_ims_test database
+npm test                 # 163 API tests: Vitest and supertest against the photo_ims_test database
 npm run e2e              # 64 browser tests: Playwright in Firefox, about 12 minutes
 npm run test:aws -w e2e  # read-only smoke test of the deployed site
 npm run typecheck        # tsc in backend, frontend and e2e
@@ -210,8 +210,8 @@ backend/      Express API
     modules/  one folder per area (bookings, payments, jobs, deliveries, ...): routes and services
     lib/      audit log, email and storage drivers, PayMongo client, money, settings
     middleware/  authentication, permissions, validation, rate limits, errors
-    jobs/     the minute scheduler for expiries
-  scripts/    database reset, admin and demo seeding, webhook simulator
+    jobs/     the minute scheduler for expiries and pending refunds
+  scripts/    database reset and setup, the API's database user, admin and demo seeding, webhook simulator
   tests/      Vitest and supertest
 frontend/     React app (pages by role, shared components, API client)
 e2e/          Playwright browser tests and the AWS smoke test
@@ -233,3 +233,6 @@ scripts/      start and stop scripts for a portable MySQL server on Windows
 - One role per account; several roles per account would need a role assignment table.
 - Registration says when an email already has an account, which keeps sign-up clear but lets someone test whether
   an address is registered (rate limited). Password reset and resend answer the same either way.
+- Login attempts are limited per client address and email, kept in memory on the one server. There is no limit
+  per address alone, which would lock out offices that share one address; several servers would need a shared
+  store such as Redis.

@@ -5,7 +5,7 @@ smoke test of the deployed site.
 
 | Layer | Tool | Command | Count | Runs against |
 |---|---|---|---|---|
-| API | Vitest and supertest | `npm test` | 156 | `photo_ims_test` |
+| API | Vitest and supertest | `npm test` | 163 | `photo_ims_test` |
 | Browser | Playwright, Firefox | `npm run e2e` | 64 | `photo_ims_e2e` and `photo_ims_e2e_demo` |
 | Deployed site | Playwright, Firefox | `npm run test:aws -w e2e` | 5 | the CloudFront URL, read only |
 
@@ -15,7 +15,8 @@ Static checks: `npm run typecheck` (tsc in the three workspaces), `npm run lint`
 ## API tests
 
 `backend/tests/` holds one file per area (accounts, catalog, bookings, transactions, payments, jobs, deliveries,
-refunds, support, reports, the schema rules and the webhook event parser). Rules are tested from up to four sides:
+refunds, support, reports, the schema rules, the webhook event parser, and the database user's rights). Rules are
+tested from up to four sides:
 
 - the happy path,
 - a caller without the permission (403),
