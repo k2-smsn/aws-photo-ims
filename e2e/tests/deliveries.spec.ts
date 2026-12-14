@@ -18,7 +18,7 @@ import {
 } from "../support/studio.ts";
 
 // Submitting a delivery, review, revision, release with and without the payment
-// override, the customer's download and acknowledgement, and the download link lifetime.
+// override, the customer's progress tracker, download and acknowledgement, and the download link lifetime.
 test.describe("Deliveries", () => {
   test("an employee submits a zip, a rar is refused, and a link replaces the zip", async ({ open }) => {
     const manager = await createManager();
@@ -111,9 +111,14 @@ test.describe("Deliveries", () => {
       price: "3500.00",
     });
     const deal = await confirmedDeal(manager, customer, { serviceId, date: nextEventDate() });
+    const customerPage = await open(customer);
+    await customerPage.goto(`/bookings/${deal.bookingId}`);
+    await expect(currentStep(customerPage)).toContainText("Booked");
     await workJob(employee, deal.transactionId, ["IN_PROGRESS", "POST_PROCESSING"]);
     await submitZip(employee, deal.transactionId, "graduation.zip");
     await payOnline(customer, deal.invoiceId, "balance");
+    await customerPage.reload();
+    await expect(currentStep(customerPage)).toContainText("Final quality check");
 
     const page = await open(manager);
     await page.goto(`/staff/jobs/${deal.transactionId}`);
@@ -122,8 +127,9 @@ test.describe("Deliveries", () => {
     await expect(item).toContainText("RELEASED");
     await waitForEmail(customer.email, `Your photos for booking #${deal.bookingId} are ready`);
 
-    const customerPage = await open(customer);
-    await customerPage.goto(`/bookings/${deal.bookingId}`);
+    await customerPage.reload();
+    await expect(currentStep(customerPage)).toHaveCount(0);
+    await expect(card(customerPage, "Progress")).toContainText("Delivered (done)");
     const photos = card(customerPage, "Your photos");
     const download = customerPage.waitForEvent("download");
     await photos.getByRole("button", { name: "Download" }).click();
@@ -169,4 +175,9 @@ async function chooseFile(page: Page, name: string): Promise<void> {
 // The job card header: the job title beside its status badge.
 function jobHeader(page: Page) {
   return page.getByRole("heading", { level: 2 }).first().locator("xpath=..");
+}
+
+// The step of the customer's progress tracker that the job is on now.
+function currentStep(page: Page) {
+  return card(page, "Progress").locator('[aria-current="step"]');
 }

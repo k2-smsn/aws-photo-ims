@@ -6,6 +6,7 @@ import { CancellationCard } from "../../components/CancellationCard.tsx";
 import { FeedbackCard } from "../../components/FeedbackCard.tsx";
 import { CustomerDeliveries } from "../../components/CustomerDeliveries.tsx";
 import { BookingSummary } from "../../components/booking/BookingSummary.tsx";
+import { JobProgress } from "../../components/booking/JobProgress.tsx";
 import { QuotationView } from "../../components/booking/QuotationView.tsx";
 import { StatusTimeline } from "../../components/booking/StatusTimeline.tsx";
 import { Alert, Button, Card, ErrorAlert, PageTitle } from "../../components/ui.tsx";
@@ -121,6 +122,7 @@ export function BookingDetailPage() {
       )}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {transaction && <JobProgress transactionStatus={transaction.TransactionStatus} />}
           <BookingSummary booking={booking} />
           {booking.BookingStatus === "COMPLETED" && <CustomerDeliveries bookingId={booking.BookingID} />}
           {transaction?.TransactionStatus === "COMPLETED" && (
