@@ -2,7 +2,8 @@
 # DEPLOY THE API ON THE INSTANCE
 # Runs as root through Systems Manager. It fetches the deploy key and the repository address from Parameter Store,
 # clones or updates the code, writes `backend/.env` from the parameters under `/photo-ims/env/`, builds, loads the
-# schema into an empty database, and reloads the API under PM2.
+# schema into an empty database, makes sure the API's own database user has its rights, and reloads the API under
+# PM2. The master database login is written to `backend/.env.admin` only while those two steps run.
 set -euo pipefail
 
 PROJECT=photo-ims
@@ -46,11 +47,22 @@ fi
 install -m 600 -o photoims -g photoims "$ENV_FILE.new" "$ENV_FILE"
 rm "$ENV_FILE.new"
 
+ADMIN_FILE=$APP_DIR/backend/.env.admin
+trap 'rm -f "$ADMIN_FILE" "$ADMIN_FILE.new"' EXIT
+install -m 600 /dev/null "$ADMIN_FILE.new"
+aws ssm get-parameters-by-path --path "/$PROJECT/db-admin/" --with-decryption \
+  --query "Parameters[].[Name,Value]" --output text \
+  | while IFS=$'\t' read -r name value; do printf '%s="%s"\n' "$(basename "$name")" "$value"; done > "$ADMIN_FILE.new"
+install -m 600 -o photoims -g photoims "$ADMIN_FILE.new" "$ADMIN_FILE"
+rm "$ADMIN_FILE.new"
+
 cd "$APP_DIR"
 as_app npm ci --workspace backend --include-workspace-root
 as_app npm run build --workspace backend
 cd backend
 as_app npm run db:init || echo "Database already has its tables"
+as_app npm run db:app-user
+rm -f "$ADMIN_FILE"
 if as_app pm2 describe photo-ims-api >/dev/null 2>&1; then
   as_app pm2 reload photo-ims-api --update-env
 else

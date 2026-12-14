@@ -76,7 +76,9 @@ bundle.
 | `photo_ims_test` | `npm test` | `npm run db:reset -w backend` |
 | `photo_ims_e2e`, `photo_ims_e2e_demo` | `npm run e2e` | the browser test servers, on every start |
 
-`db:reset` drops and recreates the first two from `database/schema.sql` and `database/seed.sql`.
+`db:reset` drops and recreates the first two from `database/schema.sql` and `database/seed.sql`. Locally one
+development user has every right on these databases, because the tests drop and recreate them. On AWS the API uses
+a user with fewer rights (`npm run db:app-user`, see `docs/deployment.md`).
 
 ## Accounts and demo data
 

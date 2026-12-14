@@ -3,6 +3,14 @@
 # two PayMongo secrets start as `CHANGE_ME` and are set from the PayMongo dashboard with
 # `aws ssm put-parameter --overwrite`; Terraform then leaves their values alone. The deploy refuses to start the
 # API while either still reads `CHANGE_ME`.
+# The API connects to RDS as its own user with only the rights in `backend/scripts/app-user-grants.ts`. The master
+# login is kept under `/photo-ims/db-admin/`, outside the API's environment; the deploy uses it only to set up the
+# database and that user.
+
+resource "random_password" "db_app" {
+  length  = 32
+  special = false
+}
 
 resource "random_password" "jwt" {
   length  = 48
@@ -23,7 +31,7 @@ locals {
     TRUST_PROXY_HOPS = "2"
     DB_HOST          = aws_db_instance.main.address
     DB_PORT          = tostring(aws_db_instance.main.port)
-    DB_USER          = aws_db_instance.main.username
+    DB_USER          = "photo_ims_app"
     DB_NAME          = aws_db_instance.main.db_name
     DB_SSL           = "verify"
     DB_SSL_CA        = "/etc/photo-ims/rds-ca.pem"
@@ -37,8 +45,13 @@ locals {
   }
 
   secret_env = {
-    DB_PASSWORD = random_password.db.result
+    DB_PASSWORD = random_password.db_app.result
     JWT_SECRET  = random_password.jwt.result
+  }
+
+  db_admin = {
+    DB_ADMIN_USER     = aws_db_instance.main.username
+    DB_ADMIN_PASSWORD = random_password.db.result
   }
 }
 
@@ -52,6 +65,13 @@ resource "aws_ssm_parameter" "plain_env" {
 resource "aws_ssm_parameter" "secret_env" {
   for_each = local.secret_env
   name     = "/${var.project}/env/${each.key}"
+  type     = "SecureString"
+  value    = each.value
+}
+
+resource "aws_ssm_parameter" "db_admin" {
+  for_each = local.db_admin
+  name     = "/${var.project}/db-admin/${each.key}"
   type     = "SecureString"
   value    = each.value
 }

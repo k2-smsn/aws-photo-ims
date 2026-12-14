@@ -193,6 +193,8 @@ The runbook, with the one-time steps, the cost and the teardown, is [docs/deploy
   quotation per booking" and "one invoice per transaction", and computed columns for subtotals and balances.
 - **History instead of deletes.** Records are deactivated or change status, never deleted. Every status change
   writes a history table in the same transaction, and sensitive actions write the audit log.
+- **Least privilege for the database.** On AWS the API connects as a user that cannot delete business records,
+  change tables or manage users; the master login is used only by the deploy.
 - **Permissions, not role names.** Routes check permission codes stored per role, so an admin can change what a
   role may do without a deploy. Customer routes also check that the record belongs to the caller.
 - **Money is never a float.** Amounts are `DECIMAL(10,2)` in MySQL and strings or integer centavos in TypeScript.

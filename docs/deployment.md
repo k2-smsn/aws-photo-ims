@@ -53,7 +53,7 @@ RDS takes about ten minutes and CloudFront about five. Then:
 From the repository root, after pushing `main`:
 
 ```sh
-bash infra/scripts/deploy-backend.sh    # clone or pull on EC2, write .env from SSM, build, load schema, PM2 reload
+bash infra/scripts/deploy-backend.sh    # pull on EC2, write .env from SSM, build, load schema, API user, PM2 reload
 bash infra/scripts/deploy-frontend.sh   # build, upload to S3, invalidate CloudFront
 ```
 
@@ -67,6 +67,18 @@ cd /opt/photo-ims/app/backend && npm run seed:admin -- --email admin@example.com
 ```
 
 Session Manager needs the Session Manager plugin for the AWS CLI on the machine you run it from.
+
+### Database users
+
+The API connects as `photo_ims_app`, which may SELECT, INSERT and UPDATE in `photo_ims` and DELETE only from
+`ROLE_PERMISSIONS` (removing a permission from a role). It cannot drop or alter tables, delete business records or
+the audit log, or manage users, so a flaw in the API cannot be used for any of that. The rights are listed in
+`backend/scripts/app-user-grants.ts`, and a backend test fails if the API deletes from any other table.
+
+The RDS master login lives under `/photo-ims/db-admin/` in SSM, outside the API's environment. Each deploy writes it
+to `backend/.env.admin` only while `npm run db:init` and `npm run db:app-user` run, then removes it.
+`db:app-user` creates the API user if needed, sets its password from SSM, and grants its rights again, so they
+always match the code.
 
 Later deploys print a `db:init` refusal (the database already has its tables); that is expected. After each
 deploy, the read-only smoke test checks the site, the app routes and the health check:
@@ -84,7 +96,7 @@ npm run test:aws -w e2e      # reads the URL from E2E_AWS_URL or the Terraform o
 | S3 | frontend bucket read only by CloudFront (Origin Access Control); media bucket private, CORS for PUT and GET from the site |
 | EC2 | Amazon Linux 2023 `t3.small`, Elastic IP, Nginx to Node on port 3000 under PM2, HTTP only from CloudFront's origin-facing prefix list, no SSH |
 | IAM | instance role: S3 get and put on the media bucket, `ses:SendEmail` only from the sender address, SSM parameters under `/photo-ims/`, Session Manager core |
-| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString), including `PAYMONGO_REFUNDS_ENABLED` from `paymongo_refunds_enabled` (default true, so refunds go to PayMongo test mode); deploy key and repository address under `/photo-ims/deploy/` |
+| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString), including the API's own database login and `PAYMONGO_REFUNDS_ENABLED` from `paymongo_refunds_enabled` (default true, so refunds go to PayMongo test mode); the RDS master login under `/photo-ims/db-admin/`; deploy key and repository address under `/photo-ims/deploy/` |
 | SES | sender identity |
 | CloudFront | default to the frontend bucket with app routes rewritten to `index.html` and a security headers policy (HSTS, nosniff, frame DENY, referrer policy, a CSP that allows only the site and the media bucket); `/api/*` to EC2, uncached, cookies and query strings forwarded |
 

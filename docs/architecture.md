@@ -80,6 +80,8 @@ than one table runs inside `withTransaction()`, and rows two people can change a
 - Logins are limited to ten attempts in 15 minutes per client address and email, and requests that send email
   (reset, resend) to five; successful and failed logins are written to `AUDIT_LOGS`.
 - Verification and reset tokens are random 32-byte values; only their SHA-256 hash is stored.
+- On AWS the API's database user may read, add and change rows but not delete them, except in `ROLE_PERMISSIONS`,
+  and cannot change tables or users. The master login is used only by the deploy (see `docs/deployment.md`).
 
 ## Booking, transaction and job
 
