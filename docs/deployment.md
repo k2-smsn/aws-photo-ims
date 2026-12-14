@@ -83,12 +83,15 @@ npm run test:aws -w e2e      # reads the URL from E2E_AWS_URL or the Terraform o
 | RDS for MySQL 8.4 | `db.t4g.micro`, 20 GB gp3, single-AZ, private, encrypted, TLS required, 1 day of backups (free plan limit, `db_backup_retention_days`), deletion protection |
 | S3 | frontend bucket read only by CloudFront (Origin Access Control); media bucket private, CORS for PUT and GET from the site |
 | EC2 | Amazon Linux 2023 `t3.small`, Elastic IP, Nginx to Node on port 3000 under PM2, HTTP only from CloudFront's origin-facing prefix list, no SSH |
-| IAM | instance role: S3 get and put on the media bucket, `ses:SendEmail`, SSM parameters under `/photo-ims/`, Session Manager core |
-| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString); deploy key and repository address under `/photo-ims/deploy/` |
+| IAM | instance role: S3 get and put on the media bucket, `ses:SendEmail` only from the sender address, SSM parameters under `/photo-ims/`, Session Manager core |
+| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString), including `PAYMONGO_REFUNDS_ENABLED` from `paymongo_refunds_enabled` (default true, so refunds go to PayMongo test mode); deploy key and repository address under `/photo-ims/deploy/` |
 | SES | sender identity |
-| CloudFront | default to the frontend bucket with app routes rewritten to `index.html`; `/api/*` to EC2, uncached, cookies and query strings forwarded |
+| CloudFront | default to the frontend bucket with app routes rewritten to `index.html` and a security headers policy (HSTS, nosniff, frame DENY, referrer policy, a CSP that allows only the site and the media bucket); `/api/*` to EC2, uncached, cookies and query strings forwarded |
 
-The API trusts two proxy hops for the client address (CloudFront, then Nginx), set by `TRUST_PROXY_HOPS`.
+The API trusts two proxy hops for the client address (CloudFront, then Nginx), set by `TRUST_PROXY_HOPS`. Nginx
+hides its version (`server_tokens off`). The bootstrap script runs only at first boot, and Terraform ignores later
+changes to it, because changing it would stop and start the instance; apply such changes to the running instance
+with Run Command.
 
 ## Cost and teardown
 
