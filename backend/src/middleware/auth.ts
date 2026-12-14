@@ -5,8 +5,8 @@ import { readSession } from "../lib/session.ts";
 import { loadAuthContext, type AuthContext } from "./auth-context.ts";
 
 // AUTHENTICATION AND PERMISSIONS
-// `requireAuth` loads the account on every request, so a deactivated account or a removed permission takes
-// effect at once. `requirePermission` checks permission codes from ROLE_PERMISSIONS, never role names.
+// `requireAuth` loads the account on every request, so a deactivated account, a removed permission or a new
+// password takes effect at once. `requirePermission` checks permission codes from ROLE_PERMISSIONS, never role names.
 
 export type { AuthContext } from "./auth-context.ts";
 
@@ -17,9 +17,9 @@ declare module "express-serve-static-core" {
 }
 
 export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const userId = await readSession(req);
-  if (userId === null) throw notLoggedIn();
-  const context = await loadAuthContext(getPool(), userId);
+  const session = await readSession(req);
+  if (session === null) throw notLoggedIn();
+  const context = await loadAuthContext(getPool(), session);
   if (!context) throw notLoggedIn();
   req.auth = context;
   next();

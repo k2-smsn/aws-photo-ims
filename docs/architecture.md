@@ -70,6 +70,9 @@ than one table runs inside `withTransaction()`, and rows two people can change a
 - A session is a signed JWT (HS256, 8 hours) in an httpOnly, SameSite=Lax cookie, so page scripts cannot read it
   and other sites cannot send it with their form posts. `IsActive` is checked on every request, so deactivation
   takes effect at once.
+- The token also carries a short keyed hash of the account's password hash. Changing or resetting the password
+  changes it, so every other session of the account ends at once; the device that changed the password gets a
+  fresh session.
 - Routes check **permission codes** from `ROLE_PERMISSIONS`, never role names. An admin can change what a role
   may do on the Roles page without a deploy.
 - Customer routes also check ownership: a record that is not the caller's answers 404, so its existence is not

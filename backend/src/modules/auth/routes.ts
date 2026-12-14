@@ -20,7 +20,8 @@ import {
 
 // AUTH ROUTES
 // Answers to resend and forgot-password requests are the same whether or not the email has an account, so the
-// endpoints cannot be used to find out who is registered.
+// endpoints cannot be used to find out who is registered. A password change starts a fresh session on the device
+// that made it, while every other session of the account ends.
 
 export const authRouter = Router();
 
@@ -77,9 +78,9 @@ authRouter.post("/resend-verification", emailLimiter.middleware, async (req, res
 
 authRouter.post("/login", loginLimiter.middleware, async (req, res) => {
   const { email, password } = parseBody(req, loginSchema);
-  const userId = await logIn(email, password);
-  await startSession(res, userId);
-  const auth = await loadAuthContext(getPool(), userId);
+  const user = await logIn(email, password);
+  const session = await startSession(res, user.userId, user.passwordHash);
+  const auth = await loadAuthContext(getPool(), session);
   res.json(await getMe(getPool(), auth!));
 });
 
@@ -105,7 +106,9 @@ authRouter.post("/reset-password", async (req, res) => {
 
 authRouter.post("/change-password", requireAuth, async (req, res) => {
   const { currentPassword, newPassword } = parseBody(req, changePasswordSchema);
-  await changePassword(getAuth(req).userId, currentPassword, newPassword);
+  const userId = getAuth(req).userId;
+  const passwordHash = await changePassword(userId, currentPassword, newPassword);
+  await startSession(res, userId, passwordHash);
   res.json({ message: "Password changed" });
 });
 

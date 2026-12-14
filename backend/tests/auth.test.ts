@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { SignJWT } from "jose";
+import { getConfig } from "../src/config/env.ts";
 import { getPool } from "../src/db/pool.ts";
 import { execute } from "../src/db/query.ts";
 import {
@@ -254,6 +256,45 @@ describe("password reset", () => {
     expect(wrong.status).toBe(400);
     expect(right.status).toBe(200);
     await expect(loginAs(user, "Changed123")).resolves.toBeDefined();
+  });
+
+  it("ends other sessions on a password change but keeps the device that made it", async () => {
+    const user = await createUser("CUSTOMER");
+    const changer = await loginAs(user);
+    const otherDevice = await loginAs(user);
+
+    const change = await changer
+      .post("/api/auth/change-password")
+      .send({ currentPassword: TEST_PASSWORD, newPassword: "Changed123" });
+
+    expect(change.status).toBe(200);
+    expect((await otherDevice.get("/api/auth/me")).status).toBe(401);
+    expect((await changer.get("/api/auth/me")).status).toBe(200);
+  });
+
+  it("ends every session when the password is reset", async () => {
+    const user = await createUser("CUSTOMER");
+    const agent = await loginAs(user);
+    await api().post("/api/auth/forgot-password").send({ email: user.email });
+    const token = lastTokenSentTo(user.email);
+
+    const reset = await api().post("/api/auth/reset-password").send({ token, password: "BrandNewPass9" });
+
+    expect(reset.status).toBe(200);
+    expect((await agent.get("/api/auth/me")).status).toBe(401);
+  });
+
+  it("refuses a session token without a password stamp", async () => {
+    const user = await createUser("CUSTOMER");
+    const token = await new SignJWT({})
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(String(user.userId))
+      .setExpirationTime("1h")
+      .sign(new TextEncoder().encode(getConfig().JWT_SECRET));
+
+    const me = await api().get("/api/auth/me").set("Cookie", `session=${token}`);
+
+    expect(me.status).toBe(401);
   });
 });
 

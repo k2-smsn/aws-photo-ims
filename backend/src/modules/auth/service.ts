@@ -47,12 +47,17 @@ export async function resendVerification(email: string): Promise<void> {
   await sendVerificationEmail(email, token);
 }
 
-export async function logIn(email: string, password: string): Promise<number> {
+export interface LoggedInUser {
+  userId: number;
+  passwordHash: string;
+}
+
+export async function logIn(email: string, password: string): Promise<LoggedInUser> {
   const found = await findUserByEmail(getPool(), email);
   const user = await checkPassword(found, email, password);
   await checkAccountCanLogIn(user, email);
   await recordSuccessfulLogin(user.UserID);
-  return user.UserID;
+  return { userId: user.UserID, passwordHash: user.PasswordHash };
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -81,7 +86,7 @@ export async function changePassword(
   userId: number,
   currentPassword: string,
   newPassword: string,
-): Promise<void> {
+): Promise<string> {
   const user = await findUserById(getPool(), userId);
   if (!(await verifyPassword(currentPassword, user?.PasswordHash))) {
     throw new AppError(400, "WRONG_PASSWORD", "The current password is not correct");
@@ -99,6 +104,7 @@ export async function changePassword(
       actionType: "PASSWORD_CHANGE",
     });
   });
+  return passwordHash;
 }
 
 async function createCustomerAccount(

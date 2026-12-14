@@ -1,5 +1,6 @@
 import type { Db } from "../db/query.ts";
 import { queryOne, queryRows } from "../db/query.ts";
+import { passwordStamp, type Session } from "../lib/session.ts";
 
 // Everything a request needs to know about the logged-in account. `employeeId` is set only while the employee
 // profile is active, because only an active profile may claim jobs or handle cash.
@@ -13,10 +14,10 @@ export interface AuthContext {
   fullName: string | null;
 }
 
-// Returns null when the account does not exist or is inactive.
-export async function loadAuthContext(db: Db, userId: number): Promise<AuthContext | null> {
-  const account = await findActiveAccount(db, userId);
-  if (!account) return null;
+// Returns null when the account does not exist, is inactive, or has changed its password since the session began.
+export async function loadAuthContext(db: Db, session: Session): Promise<AuthContext | null> {
+  const account = await findActiveAccount(db, session.userId);
+  if (!account || !sessionMatchesPassword(session, account)) return null;
   const permissions = await findPermissions(db, account.RoleID);
   return toContext(account, permissions);
 }
@@ -24,6 +25,7 @@ export async function loadAuthContext(db: Db, userId: number): Promise<AuthConte
 interface AccountRow {
   UserID: number;
   Email: string;
+  PasswordHash: string;
   RoleID: number;
   RoleName: string;
   CustomerID: number | null;
@@ -36,7 +38,7 @@ interface AccountRow {
 async function findActiveAccount(db: Db, userId: number): Promise<AccountRow | undefined> {
   return queryOne<AccountRow>(
     db,
-    `SELECT u.UserID, u.Email, u.RoleID, r.RoleName,
+    `SELECT u.UserID, u.Email, u.PasswordHash, u.RoleID, r.RoleName,
             c.CustomerID, c.FullName AS CustomerName,
             e.EmployeeID, e.FullName AS EmployeeName, e.IsActive AS EmployeeActive
      FROM USER_ACCOUNTS u
@@ -46,6 +48,10 @@ async function findActiveAccount(db: Db, userId: number): Promise<AccountRow | u
      WHERE u.UserID = ? AND u.IsActive = TRUE`,
     [userId],
   );
+}
+
+function sessionMatchesPassword(session: Session, account: AccountRow): boolean {
+  return session.passwordStamp === passwordStamp(account.PasswordHash);
 }
 
 async function findPermissions(db: Db, roleId: number): Promise<Set<string>> {
