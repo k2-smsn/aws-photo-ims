@@ -43,9 +43,19 @@ function buildInit(method: string, body: unknown): RequestInit {
   };
 }
 
+// A proxy in front of the API, such as CloudFront while the API is down, may answer with an HTML page. That
+// counts as no body, so the caller gets a plain "Request failed" error instead of a parse error.
 async function readJson(response: Response): Promise<unknown> {
   const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  return parseOrNull(text);
+}
+
+function parseOrNull(text: string): unknown {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
 }
 
 function toApiError(status: number, payload: unknown): ApiError {
