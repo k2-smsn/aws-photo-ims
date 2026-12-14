@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getConfig } from "../src/config/env.ts";
 import { getPool } from "../src/db/pool.ts";
+import { refreshPendingRefunds } from "../src/jobs/refresh-refunds.ts";
 import {
   countRows,
   auditRows,
@@ -286,5 +288,91 @@ describe("refunds", () => {
       [processed.body.refundId],
     );
     expect(refund).toEqual({ RefundMethod: "CASH", RefundReference: `RF-${refundTicket}` });
+  });
+});
+
+describe("online refunds through PayMongo", () => {
+  const original = { ...getConfig() };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    getConfig().PAYMONGO_REFUNDS_ENABLED = original.PAYMONGO_REFUNDS_ENABLED;
+    getConfig().PAYMONGO_SECRET_KEY = original.PAYMONGO_SECRET_KEY;
+  });
+
+  // Answers every PayMongo call with the given status and body, as fetch would.
+  function paymongoAnswers(status: number, body: unknown) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(body), { status })),
+    );
+  }
+
+  async function approvedOnlineTicket() {
+    const booking = await createApprovedBooking("10000.00");
+    const paymentId = await payOnline(booking.customer.agent, booking.invoiceId, "deposit");
+    const ticketId = (
+      await booking.customer.agent
+        .post("/api/refund-tickets")
+        .send({ transactionId: booking.transactionId, paymentId, amount: "3000.00", reason: "Paid twice" })
+    ).body.ticketId;
+    await booking.manager.agent.post(`/api/refund-tickets/${ticketId}/approve`).send({ reviewReason: "Yes" });
+    getConfig().PAYMONGO_REFUNDS_ENABLED = true;
+    return { manager: booking.manager.agent, ticketId };
+  }
+
+  async function refundOf(ticketId: number) {
+    return queryOne<{ RefundMethod: string; RefundStatus: string; RefundReference: string | null }>(
+      getPool(),
+      "SELECT RefundMethod, RefundStatus, RefundReference FROM REFUNDS WHERE RefundTicketID = ?",
+      [ticketId],
+    );
+  }
+
+  it("marks a refused refund FAILED with PayMongo's reason, then retries and settles it", async () => {
+    const { manager, ticketId } = await approvedOnlineTicket();
+    const process = () => manager.post(`/api/refund-tickets/${ticketId}/process`).send({});
+
+    paymongoAnswers(400, { errors: [{ code: "resource_not_found", detail: "No such payment." }] });
+    const refused = await process();
+    const afterRefusal = await refundOf(ticketId);
+    paymongoAnswers(200, { data: { id: `ref_test_${ticketId}`, attributes: { status: "pending" } } });
+    const retried = await process();
+    const afterRetry = await refundOf(ticketId);
+    getConfig().PAYMONGO_SECRET_KEY = "sk_test_stub";
+    paymongoAnswers(200, { data: { id: `ref_test_${ticketId}`, attributes: { status: "succeeded" } } });
+    await refreshPendingRefunds();
+
+    expect(refused.status).toBe(502);
+    expect(refused.body.error).toMatchObject({
+      code: "PAYMENT_PROVIDER_REFUSED",
+      message: "PayMongo refused the request: No such payment.",
+    });
+    expect(afterRefusal?.RefundStatus).toBe("FAILED");
+    expect(retried.status).toBe(200);
+    expect(afterRetry).toMatchObject({ RefundStatus: "PENDING", RefundReference: `ref_test_${ticketId}` });
+    expect(await refundOf(ticketId)).toMatchObject({ RefundStatus: "SUCCEEDED" });
+  });
+
+  it("pays a failed online refund out in cash with a receipt, and only a failed one", async () => {
+    const { manager, ticketId } = await approvedOnlineTicket();
+    const inCash = (receiptNumber?: string) =>
+      manager.post(`/api/refund-tickets/${ticketId}/process`).send({ inCash: true, receiptNumber });
+
+    const beforeFailure = await inCash(`RC-${ticketId}`);
+    paymongoAnswers(400, { errors: [{ detail: "No such payment." }] });
+    await manager.post(`/api/refund-tickets/${ticketId}/process`).send({});
+    const noReceipt = await inCash();
+    const paid = await inCash(`RC-${ticketId}`);
+
+    expect(beforeFailure.body.error.code).toBe("REFUND_NOT_FAILED");
+    expect(noReceipt.body.error.code).toBe("RECEIPT_REQUIRED");
+    expect(paid.status).toBe(200);
+    expect(await refundOf(ticketId)).toEqual({
+      RefundMethod: "CASH",
+      RefundStatus: "SUCCEEDED",
+      RefundReference: `RC-${ticketId}`,
+    });
+    expect((await auditRows("REFUNDS", "REFUND", paid.body.refundId)).length).toBe(1);
   });
 });

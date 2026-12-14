@@ -13,13 +13,14 @@ import {
   Td,
 } from "../../components/ui.tsx";
 import { formatDateTime, formatMoney } from "../../lib/format.ts";
-import { isTestRefund } from "../../lib/refunds.ts";
+import { isTestRefund, refundProgressNote } from "../../lib/refunds.ts";
 import type { RefundTicket } from "../../lib/transaction-types.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
 // Refund tickets: approve or decline with a reason, then process the approved ones. Cash refunds need the receipt
-// number of the hand-over; online refunds go through PayMongo, or are recorded as test refunds in test mode.
+// number of the hand-over; online refunds go through PayMongo, or are recorded as test refunds in test mode. A
+// failed online refund can be retried, or paid out in cash instead with the receipt number.
 export function RefundsPage() {
   const [status, setStatus] = useState("PENDING");
   const tickets = useAsync(
@@ -75,6 +76,22 @@ export function RefundsPage() {
     void post(ticket, "process", {}, `Refund for ticket #${ticket.RefundTicketID} processed.`);
   }
 
+  async function payOutInCash(ticket: RefundTicket) {
+    const receiptNumber = await dialog.prompt({
+      title: "Refund in cash instead",
+      label: "Receipt number of the cash hand-over",
+      required: true,
+      confirmLabel: "Record cash refund",
+    });
+    if (receiptNumber)
+      void post(
+        ticket,
+        "process",
+        { inCash: true, receiptNumber },
+        `Ticket #${ticket.RefundTicketID} refunded in cash instead.`,
+      );
+  }
+
   return (
     <div className="space-y-6">
       <PageTitle>Refund tickets</PageTitle>
@@ -114,6 +131,7 @@ export function RefundsPage() {
                   {ticket.RefundReference} {isTestRefund(ticket) && "(test mode)"}
                 </span>
               )}
+              <ProgressNote ticket={ticket} />
             </Td>
             <Td className="space-x-2 whitespace-nowrap">
               {ticket.TicketStatus === "PENDING" && (
@@ -132,10 +150,24 @@ export function RefundsPage() {
                     {ticket.RefundStatus === "FAILED" ? "Retry refund" : "Process refund"}
                   </Button>
                 )}
+              {ticket.TicketStatus === "APPROVED" &&
+                ticket.RefundStatus === "FAILED" &&
+                ticket.PaymentMethod === "PAYMONGO" && (
+                  <Button variant="secondary" disabled={action.pending} onClick={() => payOutInCash(ticket)}>
+                    Refund in cash
+                  </Button>
+                )}
             </Td>
           </tr>
         ))}
       </Table>
     </div>
   );
+}
+
+function ProgressNote({ ticket }: { ticket: RefundTicket }) {
+  const note = refundProgressNote(ticket, "staff");
+  if (!note) return null;
+  const tone = ticket.RefundStatus === "FAILED" ? "text-red-700" : "text-snow-500";
+  return <span className={`block max-w-xs text-xs ${tone}`}>{note}</span>;
 }

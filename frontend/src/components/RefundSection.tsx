@@ -1,7 +1,7 @@
 import { api } from "../api/client.ts";
 import { useDialog } from "./dialog-context.ts";
 import { formatDateTime, formatMoney } from "../lib/format.ts";
-import { isTestRefund } from "../lib/refunds.ts";
+import { isTestRefund, refundProgressNote } from "../lib/refunds.ts";
 import type { InvoiceDetail, RefundTicket } from "../lib/transaction-types.ts";
 import { useSubmit } from "../lib/useSubmit.ts";
 import { Button, Card, ErrorAlert, StatusBadge } from "./ui.tsx";
@@ -107,6 +107,9 @@ export function RefundTickets({
                 <span className="ml-2 rounded bg-glow-100 px-1 text-glow-800">test mode</span>
               )}
             </p>
+          )}
+          {refundProgressNote(ticket, "customer") && (
+            <p className="text-snow-600">{refundProgressNote(ticket, "customer")}</p>
           )}
         </li>
       ))}

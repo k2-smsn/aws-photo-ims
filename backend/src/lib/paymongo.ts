@@ -65,10 +65,20 @@ export async function createRefund(
       },
     },
   });
+  return readRefund(body);
+}
+
+function readRefund(body: unknown): ProviderRefund {
   const data = (body as { data?: { id?: string; attributes?: { status?: string } } } | null)?.data;
   if (!data?.id)
     throw new AppError(502, "PAYMENT_PROVIDER_ERROR", "The payment provider sent an unexpected answer");
   return { id: data.id, status: data.attributes?.status ?? "pending" };
+}
+
+// The refund as PayMongo has it now. Refunds start as `pending` and become `succeeded` or `failed` later.
+export async function retrieveRefund(refundId: string): Promise<ProviderRefund> {
+  const body = await callPaymongo("GET", `/v1/refunds/${encodeURIComponent(refundId)}`, undefined);
+  return readRefund(body);
 }
 
 // Accepts the plain HMAC-SHA256 of the raw body, and the older `t=,te=,li=` form signed over `t.body`.
@@ -121,13 +131,31 @@ async function callPaymongo(method: string, path: string, body: unknown): Promis
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     console.error("PayMongo request failed", response.status, JSON.stringify(payload));
-    throw new AppError(
-      502,
-      "PAYMENT_PROVIDER_ERROR",
-      "The payment provider is not available. Please try again.",
-    );
+    throw providerError(response.status, payload);
   }
   return payload;
+}
+
+// A 4xx answer is PayMongo refusing this request, such as a refund of a payment it does not know, so trying again
+// will not help and its reason is passed on. Anything else is an outage worth retrying.
+function providerError(status: number, payload: unknown): AppError {
+  if (status >= 400 && status < 500)
+    return new AppError(
+      502,
+      "PAYMENT_PROVIDER_REFUSED",
+      `PayMongo refused the request: ${refusalDetail(payload)}`,
+    );
+  return new AppError(
+    502,
+    "PAYMENT_PROVIDER_ERROR",
+    "The payment provider is not available. Please try again.",
+  );
+}
+
+function refusalDetail(payload: unknown): string {
+  const errors = (payload as { errors?: { detail?: unknown }[] } | null)?.errors;
+  const detail = errors?.[0]?.detail;
+  return typeof detail === "string" && detail !== "" ? detail : "no reason given";
 }
 
 function readCheckoutSession(body: unknown): CheckoutSession {

@@ -20,7 +20,10 @@ const requestSchema = z.object({
   reason: requiredText(1000),
 });
 const reviewSchema = z.object({ reviewReason: requiredText(1000) });
-const processSchema = z.object({ receiptNumber: z.string().trim().min(1).max(100).nullish() });
+const processSchema = z.object({
+  receiptNumber: z.string().trim().min(1).max(100).nullish(),
+  inCash: z.boolean().default(false),
+});
 const filterSchema = z.object({
   status: z.enum(["PENDING", "APPROVED", "REJECTED", "WITHDRAWN"]).optional(),
 });
@@ -63,10 +66,11 @@ refundTicketsRouter.post("/:id/reject", requirePermission("refund.review"), asyn
 });
 
 refundTicketsRouter.post("/:id/process", requirePermission("refund.review"), async (req, res) => {
-  const { receiptNumber } = parseBody(req, processSchema);
+  const { receiptNumber, inCash } = parseBody(req, processSchema);
   res.json({
     refundId: await processRefund(getAuth(req), parseParams(req, idParamSchema).id, {
       receiptNumber: receiptNumber ?? null,
+      inCash,
     }),
   });
 });

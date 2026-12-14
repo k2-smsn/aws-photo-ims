@@ -2,6 +2,7 @@ import cron from "node-cron";
 import { expireUnusedCheckouts } from "./expire-checkouts.ts";
 import { expireUnpaidDeposits } from "./expire-deposits.ts";
 import { expireOffers } from "./expire-offers.ts";
+import { refreshPendingRefunds } from "./refresh-refunds.ts";
 
 // SCHEDULED JOBS
 // Runs inside the API process every minute, since the app runs as a single server. A run is skipped while the
@@ -16,6 +17,7 @@ export const SCHEDULED_JOBS: ScheduledJob[] = [
   { name: "expire unpaid deposits", run: expireUnpaidDeposits },
   { name: "expire unused checkouts", run: expireUnusedCheckouts },
   { name: "expire offers", run: expireOffers },
+  { name: "refresh pending refunds", run: refreshPendingRefunds },
 ];
 
 export function startScheduler(): () => void {

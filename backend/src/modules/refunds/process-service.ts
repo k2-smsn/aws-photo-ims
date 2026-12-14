@@ -15,10 +15,12 @@ import { lockTicketWithPayment, requireTicketStatus } from "./ticket-service.ts"
 // An approved ticket gets one REFUNDS row; the original PAYMENTS row and the invoice's AmountPaid never change.
 // Cash needs the receipt number of the hand-over. Online payments are refunded through PayMongo only when
 // PAYMONGO_REFUNDS_ENABLED is true; otherwise the refund is recorded as a simulated test refund. A real refund is
-// reserved as PENDING before PayMongo is called, so it cannot be sent twice, and a FAILED one can be tried again.
+// reserved as PENDING before PayMongo is called, so it cannot be sent twice. A FAILED one can be tried again, or the
+// money can be handed over in cash instead, which turns the same REFUNDS row into a cash refund with its receipt.
 
 export interface ProcessRequest {
   receiptNumber: string | null;
+  inCash: boolean;
 }
 
 export async function processRefund(
@@ -54,6 +56,12 @@ async function prepareRefund(
       ticket,
       callProvider: false,
     };
+  if (request.inCash)
+    return {
+      refundId: await recordCashInstead(db, auth, ticket, request.receiptNumber),
+      ticket,
+      callProvider: false,
+    };
   if (!getConfig().PAYMONGO_REFUNDS_ENABLED)
     return { refundId: await recordSimulated(db, auth, ticket), ticket, callProvider: false };
   return { refundId: await reservePending(db, auth, ticket), ticket, callProvider: true };
@@ -70,6 +78,39 @@ async function recordCash(
   const refundId = await insertRefund(db, auth, ticket, "CASH", "SUCCEEDED", receiptNumber);
   await finish(db, auth, ticket, refundId, receiptNumber);
   return refundId;
+}
+
+async function recordCashInstead(
+  db: Db,
+  auth: AuthContext,
+  ticket: RefundTicketRow,
+  receiptNumber: string | null,
+): Promise<number> {
+  if (ticket.RefundID === null || ticket.RefundStatus !== "FAILED")
+    throw new AppError(409, "REFUND_NOT_FAILED", "Only a failed online refund can be paid out in cash");
+  if (!receiptNumber)
+    throw new AppError(400, "RECEIPT_REQUIRED", "Enter the receipt number of the cash hand-over");
+  await switchToCash(db, auth, ticket.RefundID, receiptNumber);
+  await finish(db, auth, ticket, ticket.RefundID, receiptNumber);
+  return ticket.RefundID;
+}
+
+async function switchToCash(
+  db: Db,
+  auth: AuthContext,
+  refundId: number,
+  receiptNumber: string,
+): Promise<void> {
+  try {
+    await execute(
+      db,
+      `UPDATE REFUNDS SET RefundMethod = 'CASH', RefundStatus = 'SUCCEEDED', RefundReference = ?,
+         ProcessedByUserID = ?, ProcessedAt = NOW() WHERE RefundID = ?`,
+      [receiptNumber, auth.userId, refundId],
+    );
+  } catch (error) {
+    throw asDuplicateRefund(error);
+  }
 }
 
 async function recordSimulated(db: Db, auth: AuthContext, ticket: RefundTicketRow): Promise<number> {
@@ -132,9 +173,7 @@ async function insertRefund(
     );
     return result.insertId;
   } catch (error) {
-    if (isDuplicateKeyError(error))
-      throw new AppError(409, "DUPLICATE_REFUND", "This ticket or receipt number already has a refund");
-    throw error;
+    throw asDuplicateRefund(error);
   }
 }
 
@@ -162,4 +201,9 @@ async function finish(
     message: `PHP ${ticket.RequestedAmount} was refunded (reference ${reference}).`,
     type: "REFUND",
   });
+}
+
+function asDuplicateRefund(error: unknown): unknown {
+  if (!isDuplicateKeyError(error)) return error;
+  return new AppError(409, "DUPLICATE_REFUND", "This ticket or receipt number already has a refund");
 }

@@ -147,7 +147,10 @@ Online payments use PayMongo Checkout Sessions in test mode. Cash goes through p
 
 Every writer locks the invoice before its payments, tickets, transaction and booking, so the webhook, checkout,
 cash and expiry jobs cannot deadlock each other. Refunds never change the original payment or `AmountPaid`; they
-are separate `REFUNDS` rows from a reviewed refund ticket, sent to PayMongo or paid in cash.
+are separate `REFUNDS` rows from a reviewed refund ticket, sent to PayMongo or paid in cash. An online refund is
+reserved as `PENDING` before PayMongo is called, so it is never sent twice. If PayMongo refuses it (such as a
+payment it does not know), the row becomes `FAILED` with PayMongo's reason shown to the manager, who can retry it
+or pay the money out in cash with a receipt number instead.
 
 ### Edge cases
 
@@ -167,7 +170,8 @@ are separate `REFUNDS` rows from a reviewed refund ticket, sent to PayMongo or p
 
 A scheduler inside the API runs every minute and expires unpaid deposits (the booking becomes `EXPIRED`, the
 transaction `CANCELLED`, the invoice `VOID`), unused checkout sessions, unanswered quotations and unanswered
-schedule proposals. Each expiry writes the same history rows as a manual change.
+schedule proposals. Each expiry writes the same history rows as a manual change. It also asks PayMongo about
+refunds still `PENDING` and records the ones that have settled as `SUCCEEDED` or `FAILED`.
 
 ## Time, money and settings
 
