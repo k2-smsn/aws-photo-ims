@@ -10,6 +10,8 @@ test.describe("Bookings, schedules, quotations", () => {
   test("a customer books, the manager proposes a date, the customer accepts and the manager approves", async ({
     open,
   }) => {
+    // Two bookings and both roles in one test, which can pass the default minute on a slow run.
+    test.setTimeout(120_000);
     const manager = await createManager();
     const customer = await createCustomer("Ella Garcia");
     const name = `Prenup Session ${Date.now()}`;
