@@ -27,10 +27,17 @@ data "aws_iam_policy_document" "api" {
     resources = ["${aws_s3_bucket.media.arn}/*"]
   }
 
+  # SES checks the sender identity and, while the account is in the sandbox, each recipient identity too. The
+  # condition keeps the role to the one verified sender address.
   statement {
     sid       = "SendEmail"
     actions   = ["ses:SendEmail"]
-    resources = ["*"]
+    resources = ["arn:aws:ses:${var.region}:${data.aws_caller_identity.current.account_id}:identity/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "ses:FromAddress"
+      values   = [var.ses_sender_email]
+    }
   }
 
   statement {
