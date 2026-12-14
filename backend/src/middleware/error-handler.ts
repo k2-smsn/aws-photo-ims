@@ -27,6 +27,7 @@ function toAppError(error: unknown): AppError {
   if (error instanceof ZodError) return fromZodError(error);
   if (isBodyParserError(error))
     return new AppError(400, "INVALID_JSON", "The request body is not valid JSON");
+  if (isTooLarge(error)) return new AppError(413, "PAYLOAD_TOO_LARGE", "The request body is too large");
   return new AppError(500, "INTERNAL_ERROR", "Something went wrong");
 }
 
@@ -37,6 +38,11 @@ function fromZodError(error: ZodError): AppError {
 
 function isBodyParserError(error: unknown): boolean {
   return error instanceof SyntaxError && "body" in error;
+}
+
+// The JSON parser refuses a body over its limit with this type, before any route runs.
+function isTooLarge(error: unknown): boolean {
+  return (error as { type?: unknown } | null)?.type === "entity.too.large";
 }
 
 function logUnexpected(original: unknown, appError: AppError): void {
