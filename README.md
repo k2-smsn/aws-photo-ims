@@ -228,3 +228,5 @@ scripts/      start and stop scripts for a portable MySQL server on Windows
 - PayMongo refunds are simulated on the demo (`PAYMONGO_REFUNDS_ENABLED=false`); the real refund call is wired.
 - SES is in the sandbox, so it delivers only to verified addresses.
 - One role per account; several roles per account would need a role assignment table.
+- Registration says when an email already has an account, which keeps sign-up clear but lets someone test whether
+  an address is registered (rate limited). Password reset and resend answer the same either way.
