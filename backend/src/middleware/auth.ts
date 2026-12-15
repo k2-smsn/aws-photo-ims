@@ -17,13 +17,18 @@ declare module "express-serve-static-core" {
 }
 
 export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const session = await readSession(req);
-  if (session === null) throw notLoggedIn();
-  const context = await loadAuthContext(getPool(), session);
+  const context = await findAuth(req);
   if (!context) throw notLoggedIn();
   req.auth = context;
   next();
 };
+
+// Returns null for a visitor or a session that no longer counts, for routes that answer both.
+export async function findAuth(req: Request): Promise<AuthContext | null> {
+  const session = await readSession(req);
+  if (session === null) return null;
+  return loadAuthContext(getPool(), session);
+}
 
 // Passes when the account holds at least one of the given codes.
 export function requirePermission(...codes: string[]): RequestHandler {

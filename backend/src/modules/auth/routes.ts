@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getPool } from "../../db/pool.ts";
 import { emailSchema, optionalText, passwordSchema, requiredText } from "../../lib/schemas.ts";
 import { endSession, startSession } from "../../lib/session.ts";
-import { getAuth, requireAuth } from "../../middleware/auth.ts";
+import { findAuth, getAuth, requireAuth } from "../../middleware/auth.ts";
 import { loadAuthContext } from "../../middleware/auth-context.ts";
 import { createRateLimiter } from "../../middleware/rate-limit.ts";
 import { parseBody } from "../../middleware/validate.ts";
@@ -91,6 +91,13 @@ authRouter.post("/logout", (_req, res) => {
 
 authRouter.get("/me", requireAuth, async (req, res) => {
   res.json(await getMe(getPool(), getAuth(req)));
+});
+
+// The page asks this on every load. A visitor gets 200 with `me: null` instead of a 401, so the browser
+// console shows no failed request for someone who is simply not logged in.
+authRouter.get("/session", async (req, res) => {
+  const auth = await findAuth(req);
+  res.json({ me: auth ? await getMe(getPool(), auth) : null });
 });
 
 authRouter.post("/forgot-password", emailLimiter.middleware, async (req, res) => {

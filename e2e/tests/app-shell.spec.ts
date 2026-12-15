@@ -11,6 +11,20 @@ test.describe("App shell", () => {
     await expect(page.getByText("System status: online")).toBeVisible();
   });
 
+  // The browser logs every failed request in red in DevTools, so a visitor's page load must not get any.
+  test("a visitor's page load makes no failed API request", async ({ page }) => {
+    const failed: string[] = [];
+    page.on("response", (response) => {
+      if (response.url().includes("/api/") && response.status() >= 400) {
+        failed.push(`${response.status()} ${response.url()}`);
+      }
+    });
+    await page.goto("/");
+    await expect(page.getByText("System status: online")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
+    expect(failed).toEqual([]);
+  });
+
   test("status shows offline when the API does not answer", async ({ page }) => {
     await page.route("**/api/health", (route) => route.abort());
     await page.goto("/");

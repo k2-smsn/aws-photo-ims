@@ -180,6 +180,22 @@ describe("email verification and login", () => {
     expect(response.body.error.code).toBe("ACCOUNT_INACTIVE");
   });
 
+  it("answers the session check with 200 for a visitor and the account when logged in", async () => {
+    const user = await createUser("CUSTOMER");
+    const agent = await loginAs(user);
+
+    const visitor = await api().get("/api/auth/session");
+    const forged = await api().get("/api/auth/session").set("Cookie", "session=not.a.real.token");
+    const loggedIn = await agent.get("/api/auth/session");
+
+    expect(visitor.status).toBe(200);
+    expect(visitor.body).toEqual({ me: null });
+    expect(forged.status).toBe(200);
+    expect(forged.body).toEqual({ me: null });
+    expect(loggedIn.status).toBe(200);
+    expect(loggedIn.body.me.user.email).toBe(user.email);
+  });
+
   it("ends an open session as soon as the account is deactivated", async () => {
     const user = await createUser("CUSTOMER");
     const agent = await loginAs(user);

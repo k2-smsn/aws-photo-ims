@@ -1,10 +1,11 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, ApiError } from "../api/client.ts";
+import { api } from "../api/client.ts";
 import type { Me } from "./types.ts";
 
 // SESSION STATE
-// The session itself lives in an httpOnly cookie the page cannot read, so the app asks `GET /api/auth/me` who is
-// logged in. `me` is null for a visitor and undefined while the first answer is pending.
+// The session itself lives in an httpOnly cookie the page cannot read, so the app asks `GET /api/auth/session` who
+// is logged in. It answers 200 for a visitor too, so a logged-out page load logs no failed request. `me` is null
+// for a visitor and undefined while the first answer is pending.
 
 export interface AuthState {
   me: Me | null | undefined;
@@ -58,10 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 async function fetchMe(): Promise<Me | null> {
-  try {
-    return await api.get<Me>("/auth/me");
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
-    throw error;
-  }
+  const { me } = await api.get<{ me: Me | null }>("/auth/session");
+  return me;
 }
