@@ -20,26 +20,27 @@ browser-test databases.
 
 ## MySQL on Windows without Docker
 
-The portable MySQL 8.4 ZIP runs without an installer. The scripts in `scripts/` expect it in
-`C:\webDev\tools\mysql`, outside the repository.
+The portable MySQL 8.4 ZIP runs without an installer. The scripts in `scripts/` expect it in a
+`tools\mysql` folder next to the repository folder, so `C:\dev\tools\mysql` for a clone in `C:\dev\photo-ims`.
+Pass `-MysqlHome <folder>` to use another place.
 
 First-time setup:
 
 1. Download the MySQL 8.4 LTS "Windows (x86, 64-bit), ZIP Archive" and extract it so that
-   `C:\webDev\tools\mysql\bin\mysqld.exe` exists.
-2. Create `C:\webDev\tools\mysql\my.ini`:
+   `C:\dev\tools\mysql\bin\mysqld.exe` exists.
+2. Create `C:\dev\tools\mysql\my.ini`:
 
    ```ini
    [mysqld]
-   basedir=C:/webDev/tools/mysql
-   datadir=C:/webDev/tools/mysql/data
+   basedir=C:/dev/tools/mysql
+   datadir=C:/dev/tools/mysql/data
    port=3306
    bind-address=127.0.0.1
    character-set-server=utf8mb4
    collation-server=utf8mb4_0900_ai_ci
    default-time-zone=+00:00
    lower_case_table_names=2
-   log-error=C:/webDev/tools/mysql/mysqld.err
+   log-error=C:/dev/tools/mysql/mysqld.err
    ```
 
    `lower_case_table_names=2` keeps the UPPER_CASE table names as written, like RDS on Linux. It can only be set
@@ -47,14 +48,14 @@ First-time setup:
 3. Initialize the data folder (root gets an empty password; the server only listens on 127.0.0.1):
 
    ```powershell
-   C:\webDev\tools\mysql\bin\mysqld --defaults-file=C:\webDev\tools\mysql\my.ini --initialize-insecure --console
+   C:\dev\tools\mysql\bin\mysqld --defaults-file=C:\dev\tools\mysql\my.ini --initialize-insecure --console
    ```
 
 4. Start the server and create the application user:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\mysql-start.ps1
-   C:\webDev\tools\mysql\bin\mysql -uroot -h127.0.0.1 -e "CREATE USER 'photo_ims'@'localhost' IDENTIFIED BY 'photo_ims_dev'; CREATE USER 'photo_ims'@'127.0.0.1' IDENTIFIED BY 'photo_ims_dev'; GRANT ALL ON photo_ims.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_test.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e_demo.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1';"
+   C:\dev\tools\mysql\bin\mysql -uroot -h127.0.0.1 -e "CREATE USER 'photo_ims'@'localhost' IDENTIFIED BY 'photo_ims_dev'; CREATE USER 'photo_ims'@'127.0.0.1' IDENTIFIED BY 'photo_ims_dev'; GRANT ALL ON photo_ims.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_test.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1'; GRANT ALL ON photo_ims_e2e_demo.* TO 'photo_ims'@'localhost', 'photo_ims'@'127.0.0.1';"
    ```
 
 Every day:

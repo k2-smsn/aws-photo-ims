@@ -1,6 +1,7 @@
 # Starts the portable MySQL 8.4 server used for local development.
 # The server runs in the background and listens on 127.0.0.1:3306 only.
-param([string]$MysqlHome = "C:\webDev\tools\mysql")
+# MysqlHome defaults to a tools\mysql folder next to the repository folder.
+param([string]$MysqlHome = (Join-Path $PSScriptRoot "..\..\tools\mysql"))
 
 $mysqld = Join-Path $MysqlHome "bin\mysqld.exe"
 $config = Join-Path $MysqlHome "my.ini"

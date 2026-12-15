@@ -13,10 +13,6 @@ infra/terraform/*.tfvars
 !infra/terraform/*.tfvars.example
 infra/terraform/.terraform.lock.hcl.bak
 .DS_Store
-.claude/settings.local.json
-.claude/
-CLAUDE.md
-HANDOFF.md
 e2e/.run/
 e2e/test-results/
 e2e/playwright-report/
