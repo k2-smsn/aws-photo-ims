@@ -1,8 +1,8 @@
-# Photography Service IMS
+# Someone Photography IMS
 
-An information management system for a photography studio: customers book shoots and pay online, photographers
-claim jobs from a shared pool and deliver the photos, and managers run the studio from one dashboard. It covers
-the whole life of a booking, from the first request to the final download and feedback.
+An information management system for Someone Photography, a photography studio: customers book shoots and pay
+online, photographers claim jobs from a shared pool and deliver the photos, and managers run the studio from one
+dashboard. It covers the whole life of a booking, from the first request to the final download and feedback.
 
 Built with Node.js, Express, React and MySQL, all in TypeScript, and deployed on AWS with Terraform.
 

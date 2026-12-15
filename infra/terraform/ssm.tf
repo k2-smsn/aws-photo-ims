@@ -36,7 +36,7 @@ locals {
     DB_SSL           = "verify"
     DB_SSL_CA        = "/etc/photo-ims/rds-ca.pem"
     EMAIL_DRIVER     = "ses"
-    EMAIL_FROM       = "Photography Studio <${var.ses_sender_email}>"
+    EMAIL_FROM       = "Someone Photography <${var.ses_sender_email}>"
     AWS_REGION       = var.region
     STORAGE_DRIVER   = "s3"
     S3_BUCKET        = aws_s3_bucket.media.bucket

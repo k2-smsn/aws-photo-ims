@@ -4,7 +4,7 @@ import { expect, test } from "../support/fixtures.ts";
 test.describe("App shell", () => {
   test("home page shows the studio and an online system status", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Photography Studio" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Someone Photography" })).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Book a photographer for your next event" }),
     ).toBeVisible();

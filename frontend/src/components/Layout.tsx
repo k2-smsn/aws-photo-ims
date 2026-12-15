@@ -32,7 +32,7 @@ function Brand() {
     <Link to="/" className="flex items-center gap-2.5">
       <MountainMark />
       <span className="font-display text-xl font-semibold tracking-tight text-snow-900">
-        Photography Studio
+        Someone Photography
       </span>
     </Link>
   );
@@ -105,7 +105,7 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-snow-500">
         <span className="flex items-center gap-2">
           <MountainMark className="size-5" />
-          Photography Service Information Management System
+          Someone Photography Information Management System
         </span>
         <span>Times shown in Philippine time</span>
       </div>

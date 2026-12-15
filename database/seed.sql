@@ -65,7 +65,7 @@ INSERT INTO SYSTEM_CONFIGURATIONS (ConfigKey, ConfigValue, Description) VALUES
   ('SCHEDULE_PROPOSAL_EXPIRY_HOURS','48',  'Hours a customer has to answer a proposed schedule'),
   ('DOWNLOAD_LINK_EXPIRY_MINUTES',  '60',  'Lifetime of presigned S3 download links'),
   ('MAX_UPLOAD_SIZE_MB',            '2048','Largest delivery file accepted'),
-  ('BUSINESS_NAME',                 'Photography Studio', 'Shown in emails and invoices'),
+  ('BUSINESS_NAME',                 'Someone Photography', 'Shown in emails and invoices'),
   ('SUPPORT_EMAIL',                 'support@example.com', 'Reply-to address for system emails'),
   ('JOB_RELEASE_CUTOFF_HOURS',      '24',  'Hours before the shoot after which an employee can no longer release a claimed job'),
   ('CHECKOUT_EXPIRY_MINUTES',       '60',  'Minutes after which an unused online checkout payment is marked EXPIRED'),

@@ -38,7 +38,7 @@ const configSchema = z.object({
   EMAIL_DRIVER: z.enum(["console", "file", "ses"]).default("console"),
   // Folder for the `file` email driver, relative to `backend/` or absolute.
   EMAIL_OUTBOX_DIR: z.string().default(""),
-  EMAIL_FROM: z.string().min(3).default("Photography Studio <no-reply@example.com>"),
+  EMAIL_FROM: z.string().min(3).default("Someone Photography <no-reply@example.com>"),
   AWS_REGION: z.string().default("ap-southeast-1"),
   PAYMONGO_SECRET_KEY: z.string().default(""),
   PAYMONGO_WEBHOOK_SECRET: z.string().default(""),
