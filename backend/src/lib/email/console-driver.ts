@@ -14,5 +14,6 @@ export async function sendWithConsole(message: EmailMessage): Promise<void> {
 }
 
 function formatForTerminal(message: EmailMessage): string {
-  return `\nEMAIL to ${message.to}\nSubject: ${message.subject}\n\n${message.text}\n`;
+  const replyTo = message.replyTo ? `Reply-To: ${message.replyTo}\n` : "";
+  return `\nEMAIL to ${message.to}\n${replyTo}Subject: ${message.subject}\n\n${message.text}\n`;
 }

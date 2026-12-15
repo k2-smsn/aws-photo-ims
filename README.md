@@ -69,7 +69,7 @@ paused to save cost)
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, permission codes per role |
 | Payments | PayMongo Checkout Sessions (test mode) and signed webhooks |
 | Cloud | AWS: CloudFront, S3, EC2, RDS, SES, SSM Parameter Store, Budgets; Terraform |
-| Tests | Vitest and supertest (163 API tests), Playwright in Firefox (64 browser tests) |
+| Tests | Vitest and supertest (164 API tests), Playwright in Firefox (64 browser tests) |
 
 ## Architecture
 
@@ -155,7 +155,7 @@ same webhook handler as PayMongo. Every environment variable is listed in `backe
 ## Tests
 
 ```sh
-npm test                 # 163 API tests: Vitest and supertest against the photo_ims_test database
+npm test                 # 164 API tests: Vitest and supertest against the photo_ims_test database
 npm run e2e              # 64 browser tests: Playwright in Firefox, about 12 minutes
 npm run test:aws -w e2e  # read-only smoke test of the deployed site
 npm run typecheck        # tsc in backend, frontend and e2e

@@ -19,6 +19,7 @@ function buildCommand(message: EmailMessage): SendEmailCommand {
   return new SendEmailCommand({
     FromEmailAddress: getConfig().EMAIL_FROM,
     Destination: { ToAddresses: [message.to] },
+    ReplyToAddresses: message.replyTo ? [message.replyTo] : undefined,
     Content: {
       Simple: {
         Subject: { Data: message.subject, Charset: "UTF-8" },

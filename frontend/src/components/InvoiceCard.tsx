@@ -6,12 +6,19 @@ import { Card, StatusBadge } from "./ui.tsx";
 
 // The invoice with its items, totals and payment history, as both customers and staff see it.
 export function InvoiceCard({ detail, children }: { detail: InvoiceDetail; children?: ReactNode }) {
-  const { invoice, items, payments } = detail;
+  const { invoice, items, payments, business } = detail;
   const refunded = refundedTotal(detail.refundTickets);
   return (
     <Card className="space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
+          <p className="font-display text-lg font-semibold text-snow-900">{business.name}</p>
+          <p className="mb-2 text-sm text-snow-500">
+            Questions? Write to{" "}
+            <a href={`mailto:${business.supportEmail}`} className="link">
+              {business.supportEmail}
+            </a>
+          </p>
           <h2 className="text-lg font-semibold">Invoice {invoice.InvoiceNumber}</h2>
           <p className="text-sm text-snow-500">
             Issued {formatDateTime(invoice.IssuedAt)}

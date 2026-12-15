@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getPool } from "../src/db/pool.ts";
 import { execute, queryOne, queryRows } from "../src/db/query.ts";
 import { withTransaction } from "../src/db/transaction.ts";
+import { getSetting } from "../src/lib/settings.ts";
 import { createTransactionWithInvoice } from "../src/modules/transactions/create-transaction.ts";
 import {
   auditRows,
@@ -198,6 +199,10 @@ describe("viewing transactions and invoices", () => {
     expect(invoice.body.invoice.BalanceDue).toBe("8000.00");
     expect(invoice.body.items.length).toBe(1);
     expect(invoice.body.payments).toEqual([]);
+    expect(invoice.body.business).toEqual({
+      name: await getSetting(getPool(), "BUSINESS_NAME"),
+      supportEmail: await getSetting(getPool(), "SUPPORT_EMAIL"),
+    });
     expect(othersInvoice.status).toBe(404);
     expect(othersTransaction.status).toBe(404);
     expect(

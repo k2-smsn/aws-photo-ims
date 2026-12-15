@@ -30,6 +30,11 @@ test.describe("Transactions and invoices", () => {
     await page.getByRole("link", { name: "View invoice" }).click();
     const invoice = invoiceCard(page);
     await expect(invoice.getByRole("row")).toHaveCount(2);
+    await expect(invoice).toContainText("Someone Photography");
+    await expect(invoice.getByRole("link", { name: "support@example.com" })).toHaveAttribute(
+      "href",
+      "mailto:support@example.com",
+    );
     await expect(invoice).toContainText(`due ${shownDate(date)}`);
     await expect(invoiceFigure(page, "Total")).toHaveText("₱10,000.00");
     await expect(invoiceFigure(page, "Deposit required")).toHaveText("₱3,000.00");

@@ -6,6 +6,7 @@ import { createApp } from "../src/app.ts";
 import { getPool } from "../src/db/pool.ts";
 import { execute, queryOne, queryRows } from "../src/db/query.ts";
 import { testOutbox } from "../src/lib/email/console-driver.ts";
+import type { EmailMessage } from "../src/lib/email/types.ts";
 import { hashPassword } from "../src/lib/passwords.ts";
 import { insertCustomer, insertEmployee, insertUser } from "../src/modules/accounts/repo.ts";
 
@@ -90,6 +91,12 @@ export function lastTokenSentTo(email: string): string {
   const token = message?.text.match(/token=([A-Za-z0-9_\-%]+)/)?.[1];
   if (!token) throw new Error(`No emailed token for ${email}`);
   return decodeURIComponent(token);
+}
+
+export function lastEmailSentTo(email: string): EmailMessage {
+  const message = [...testOutbox].reverse().find((item) => item.to === email);
+  if (!message) throw new Error(`No email sent to ${email}`);
+  return message;
 }
 
 export function emailsSentTo(email: string): number {

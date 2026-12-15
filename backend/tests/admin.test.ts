@@ -6,6 +6,7 @@ import {
   auditRows,
   countRows,
   createAndLogin,
+  lastEmailSentTo,
   lastTokenSentTo,
   loginAs,
   uniqueEmail,
@@ -310,6 +311,26 @@ describe("system settings", () => {
     ).toBe("40");
     const audits = await auditRows("SYSTEM_CONFIGURATIONS", "UPDATE");
     expect(audits.some((row) => JSON.stringify(row.NewValues).includes('"40"'))).toBe(true);
+  });
+
+  it("signs emails with the business name and sends replies to the support address", async () => {
+    const admin = await createAndLogin("ADMIN");
+    const customer = await createAndLogin("CUSTOMER");
+    const before = await admin.agent.get("/api/admin/settings");
+    const original = (key: string) =>
+      before.body.find((row: { ConfigKey: string }) => row.ConfigKey === key).ConfigValue;
+
+    await admin.agent.put("/api/admin/settings/BUSINESS_NAME").send({ value: "Lens and Light" });
+    await admin.agent.put("/api/admin/settings/SUPPORT_EMAIL").send({ value: "help@lens.example.com" });
+    await api().post("/api/auth/forgot-password").send({ email: customer.email });
+    await admin.agent.put("/api/admin/settings/BUSINESS_NAME").send({ value: original("BUSINESS_NAME") });
+    await admin.agent.put("/api/admin/settings/SUPPORT_EMAIL").send({ value: original("SUPPORT_EMAIL") });
+
+    const email = lastEmailSentTo(customer.email);
+    expect(email.text).toContain(
+      "\n\nLens and Light\nQuestions? Reply to this email or write to help@lens.example.com.",
+    );
+    expect(email.replyTo).toBe("help@lens.example.com");
   });
 
   it("refuses unknown settings", async () => {

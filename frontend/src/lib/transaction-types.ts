@@ -79,6 +79,12 @@ export interface InvoiceDetail {
   payments: Payment[];
   tickets: PaymentTicket[];
   refundTickets: RefundTicket[];
+  business: BusinessProfile;
+}
+
+export interface BusinessProfile {
+  name: string;
+  supportEmail: string;
 }
 
 export interface PaymentStatus {

@@ -28,6 +28,18 @@ export async function getNumberSetting(db: Db, key: string): Promise<number> {
   return parseNumberSetting(key, await getSetting(db, key));
 }
 
+export interface BusinessProfile {
+  name: string;
+  supportEmail: string;
+}
+
+// The studio's name and support address, shown on invoices and in every email.
+export async function getBusinessProfile(db: Db): Promise<BusinessProfile> {
+  const name = await getSetting(db, "BUSINESS_NAME");
+  const supportEmail = await getSetting(db, "SUPPORT_EMAIL");
+  return { name, supportEmail };
+}
+
 export async function listSettings(db: Db): Promise<SettingRow[]> {
   return queryRows<SettingRow>(
     db,
