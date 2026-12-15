@@ -12,7 +12,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="z-20 sm:sticky sm:top-0 border-b border-white/70 bg-white/75 shadow-[0_1px_0_rgb(28_34_48/0.04)] backdrop-blur-md">
         <nav className="mx-auto max-w-6xl px-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-4 py-5">
             <Brand />
             <AccountMenu />
           </div>
@@ -29,9 +29,9 @@ export function Layout() {
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <MountainMark />
-      <span className="font-display text-xl font-semibold tracking-tight text-snow-900">
+    <Link to="/" className="flex items-center gap-3">
+      <MountainMark className="size-11" />
+      <span className="font-display text-2xl font-semibold tracking-tight text-snow-900 sm:text-3xl">
         Someone Photography
       </span>
     </Link>
