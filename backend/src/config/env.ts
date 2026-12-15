@@ -39,7 +39,7 @@ const configSchema = z.object({
   // Folder for the `file` email driver, relative to `backend/` or absolute.
   EMAIL_OUTBOX_DIR: z.string().default(""),
   EMAIL_FROM: z.string().min(3).default("Someone Photography <no-reply@example.com>"),
-  AWS_REGION: z.string().default("ap-southeast-1"),
+  AWS_REGION: z.string().default("ap-southeast-2"),
   PAYMONGO_SECRET_KEY: z.string().default(""),
   PAYMONGO_WEBHOOK_SECRET: z.string().default(""),
   PAYMONGO_API_BASE: z.url().default("https://api.paymongo.com"),
