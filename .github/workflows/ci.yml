@@ -1,0 +1,70 @@
+# CONTINUOUS INTEGRATION
+# Every push and pull request runs the type checks, lint, the Prettier check and the API tests against a fresh
+# MySQL 8.4. The tests need no AWS account and no secrets: they send email to the console, keep files in a temp
+# folder and leave the PayMongo key empty. The browser tests and deploys stay manual.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch cancels the run it makes out of date.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    # The test setup drops and creates the test database, so it connects as root. The server makes its own
+    # self-signed certificate, which the `local` TLS mode accepts.
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ci_root_password
+      DB_NAME: photo_ims
+      DB_TEST_NAME: photo_ims_test
+      DB_SSL: local
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format
+        run: npm run format:check
+
+      - name: API tests
+        run: npm test

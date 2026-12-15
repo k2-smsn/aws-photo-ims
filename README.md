@@ -1,5 +1,7 @@
 # Someone Photography IMS
 
+[![CI](https://github.com/k2-smsn/aws-photo-ims/actions/workflows/ci.yml/badge.svg)](https://github.com/k2-smsn/aws-photo-ims/actions/workflows/ci.yml)
+
 An information management system for Someone Photography, a photography studio: customers book shoots and pay
 online, photographers claim jobs from a shared pool and deliver the photos, and managers run the studio from one
 dashboard. It covers the whole life of a booking, from the first request to the final download and feedback.
@@ -165,7 +167,9 @@ npm run format:check     # Prettier
 
 The API tests cover each business rule with its happy path, a refused permission, a wrong owner and an invalid
 state. The browser tests start their own API and Vite servers on separate ports and databases, so they never touch
-development data. Details in [docs/testing.md](docs/testing.md).
+development data. GitHub Actions runs the type checks, lint, the Prettier check and the API tests on every push
+and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)); the browser tests run locally. Details in
+[docs/testing.md](docs/testing.md).
 
 ## Deployment
 
