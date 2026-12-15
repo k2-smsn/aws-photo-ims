@@ -168,8 +168,8 @@ npm run format:check     # Prettier
 The API tests cover each business rule with its happy path, a refused permission, a wrong owner and an invalid
 state. The browser tests start their own API and Vite servers on separate ports and databases, so they never touch
 development data. GitHub Actions runs the type checks, lint, the Prettier check and the API tests on every push
-and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)); the browser tests run locally. Details in
-[docs/testing.md](docs/testing.md).
+and pull request ([.github/workflows/ci.yml](.github/workflows/ci.yml)); the browser tests run there when started
+by hand ([.github/workflows/e2e.yml](.github/workflows/e2e.yml)). Details in [docs/testing.md](docs/testing.md).
 
 ## Deployment
 

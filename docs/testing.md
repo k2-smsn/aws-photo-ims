@@ -13,8 +13,10 @@ Static checks: `npm run typecheck` (tsc in the three workspaces), `npm run lint`
 `npm run format:check` (Prettier).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the static checks and the API tests on every push to `main` and
-every pull request, against a MySQL 8.4 service container. The browser tests and the deployed-site smoke test
-stay manual: the first takes about 12 minutes and the second needs the stack to be running.
+every pull request, against a MySQL 8.4 service container. The browser tests run in GitHub Actions only when
+started by hand (Actions, Browser tests, Run workflow; `.github/workflows/e2e.yml`), because a full run takes
+about 15 minutes; the HTML report is kept as an artifact of the run. The deployed-site smoke test runs only from a
+developer machine, because it needs the stack to be running.
 
 ## API tests
 
