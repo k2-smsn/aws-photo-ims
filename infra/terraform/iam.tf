@@ -1,7 +1,7 @@
 # INSTANCE ROLE
-# The API instance may read and write delivery files in the media bucket, send email through SES, and read its own
-# parameters under `/photo-ims/`. The Systems Manager core policy lets Session Manager and Run Command reach it in
-# place of SSH.
+# The API instance may read, write and list delivery files in the media bucket, send email through SES, and read
+# its own parameters under `/photo-ims/`. The Systems Manager core policy lets Session Manager and Run Command reach
+# it in place of SSH.
 
 data "aws_caller_identity" "current" {}
 
@@ -25,6 +25,14 @@ data "aws_iam_policy_document" "api" {
     sid       = "MediaFiles"
     actions   = ["s3:GetObject", "s3:PutObject"]
     resources = ["${aws_s3_bucket.media.arn}/*"]
+  }
+
+  # Without list rights S3 answers a check for a missing file with 403 instead of 404, and the API could not tell
+  # "not uploaded" from a real access error. The role can already read every file, so the names reveal nothing new.
+  statement {
+    sid       = "MediaFileExists"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.media.arn]
   }
 
   # SES checks the sender identity and, while the account is in the sandbox, each recipient identity too. The
