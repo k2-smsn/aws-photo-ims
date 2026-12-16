@@ -71,7 +71,7 @@ paused to save cost)
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, permission codes per role |
 | Payments | PayMongo Checkout Sessions (test mode) and signed webhooks |
 | Cloud | AWS: CloudFront, S3, EC2, RDS, SES, SSM Parameter Store, Budgets; Terraform |
-| Tests | Vitest and supertest (179 API tests), Playwright in Firefox (66 browser tests) |
+| Tests | Vitest and supertest (180 API tests), Playwright in Firefox (66 browser tests) |
 
 ## Architecture
 
@@ -112,7 +112,9 @@ flowchart TB
   without it, including one from another distribution aimed at the server. There is no SSH (administration goes
   through Systems Manager), and RDS accepts connections only from the API's security group.
 - **Files never pass through the API.** The browser uploads and downloads delivery ZIPs straight to and from S3
-  with presigned URLs, issued after an ownership check. The database stores only the object key.
+  with presigned URLs, issued after an ownership check. An upload link only accepts the exact size the API
+  approved, and uploads that are never accepted are removed by an S3 lifecycle rule after two days. The database
+  stores only the object key.
 - **Secrets stay out of the code.** The API's environment is written from SSM Parameter Store on each deploy;
   secrets are SecureString parameters.
 - **Cost guard.** An AWS Budget emails at 80 percent of the forecast and at 100 percent of the actual monthly limit.
@@ -159,7 +161,7 @@ same webhook handler as PayMongo. Every environment variable is listed in `backe
 ## Tests
 
 ```sh
-npm test                 # 179 API tests: Vitest and supertest against the photo_ims_test database
+npm test                 # 180 API tests: Vitest and supertest against the photo_ims_test database
 npm run e2e              # 66 browser tests: Playwright in Firefox, about 12 minutes
 npm run test:aws -w e2e  # read-only smoke test of the deployed site
 npm run typecheck        # tsc in backend, frontend and e2e
