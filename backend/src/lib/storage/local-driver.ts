@@ -27,6 +27,9 @@ export const localDriver: StorageDriver = {
     return `/api/storage/${signToken({ key, op: "get", exp: expiry(expiresSeconds), name: fileName })}`;
   },
 
+  // Local files have no lifecycle rule, so there is nothing to mark.
+  async markAccepted() {},
+
   async objectSize(key) {
     try {
       return (await stat(localPath(key))).size;

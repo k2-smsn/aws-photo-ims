@@ -1,7 +1,8 @@
 import type { Response } from "superagent";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getPool } from "../src/db/pool.ts";
 import { queryOne } from "../src/db/query.ts";
+import { localDriver } from "../src/lib/storage/local-driver.ts";
 import {
   api,
   auditRows,
@@ -14,6 +15,7 @@ import {
 } from "./helpers.ts";
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await setSetting("MAX_UPLOAD_SIZE_MB", "2048");
 });
 
@@ -135,6 +137,24 @@ describe("submitting deliveries", () => {
     expect(beforeUpload.body.error.code).toBe("NOT_UPLOADED");
     expect(exact.status).toBe(200);
     expect(afterUpload.status).toBe(201);
+  });
+
+  it("marks only an accepted upload, so the bucket's cleanup rule removes refused and abandoned ones", async () => {
+    const markAccepted = vi.spyOn(localDriver, "markAccepted");
+    const job = await createJobInPostProcessing();
+    const tooBigKey = await uploadZip(job, Buffer.alloc(2 * 1024 * 1024, 1));
+    await uploadZip(job);
+    const acceptedKey = await uploadZip(job);
+    await setSetting("MAX_UPLOAD_SIZE_MB", "1");
+    const submit = (storageKey: string) =>
+      job.employee.agent.post(`/api/jobs/${job.jobId}/deliveries`).send({ storageKey });
+
+    const refused = await submit(tooBigKey);
+    const accepted = await submit(acceptedKey);
+
+    expect(refused.status).toBe(413);
+    expect(accepted.status).toBe(201);
+    expect(markAccepted.mock.calls).toEqual([[acceptedKey]]);
   });
 
   it("accepts a link, replaces the earlier submission, and refuses other employees", async () => {

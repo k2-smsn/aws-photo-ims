@@ -1,7 +1,7 @@
 # INSTANCE ROLE
-# The API instance may read, write and list delivery files in the media bucket, send email through SES, and read
-# its own parameters under `/photo-ims/`. The Systems Manager core policy lets Session Manager and Run Command reach
-# it in place of SSH.
+# The API instance may read, write, tag and list delivery files in the media bucket, send email through SES, and
+# read its own parameters under `/photo-ims/`. The Systems Manager core policy lets Session Manager and Run
+# Command reach it in place of SSH.
 
 data "aws_caller_identity" "current" {}
 
@@ -23,7 +23,7 @@ resource "aws_iam_role" "api" {
 data "aws_iam_policy_document" "api" {
   statement {
     sid       = "MediaFiles"
-    actions   = ["s3:GetObject", "s3:PutObject"]
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:PutObjectTagging"]
     resources = ["${aws_s3_bucket.media.arn}/*"]
   }
 

@@ -64,6 +64,38 @@ resource "aws_s3_bucket_cors_configuration" "media" {
   }
 }
 
+# UNUSED UPLOADS
+# Every upload link tags its file `upload=pending`, and the API retags it `upload=accepted` when it accepts the
+# delivery. A file still pending two days later was refused, abandoned or never submitted, and S3 removes it. Files
+# without the tag, such as deliveries from before the rule, are never touched. Multipart uploads that never finish
+# are cleared after a day; the app does not make them, but they would otherwise be stored and billed unseen.
+resource "aws_s3_bucket_lifecycle_configuration" "media" {
+  bucket = aws_s3_bucket.media.id
+
+  rule {
+    id     = "expire-unaccepted-uploads"
+    status = "Enabled"
+    filter {
+      tag {
+        key   = "upload"
+        value = "pending"
+      }
+    }
+    expiration {
+      days = 2
+    }
+  }
+
+  rule {
+    id     = "abort-unfinished-multipart-uploads"
+    status = "Enabled"
+    filter {}
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 1
+    }
+  }
+}
+
 data "aws_iam_policy_document" "frontend_from_cloudfront" {
   statement {
     actions   = ["s3:GetObject"]

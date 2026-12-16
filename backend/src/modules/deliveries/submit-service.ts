@@ -53,7 +53,7 @@ export async function submitDelivery(
   transactionId: number,
   target: DeliveryTarget,
 ): Promise<number> {
-  if (target.storageKey !== undefined) await assertUploadedFile(transactionId, target.storageKey);
+  if (target.storageKey !== undefined) await acceptUploadedFile(transactionId, target.storageKey);
   return withTransaction(async (connection) => {
     const job = await lockJob(connection, transactionId);
     assertOwnSubmittableJob(auth, job);
@@ -93,8 +93,10 @@ async function maxUploadBytes(db: Db): Promise<number> {
   return (await getNumberSetting(db, "MAX_UPLOAD_SIZE_MB")) * 1024 * 1024;
 }
 
-// The key must belong to this job and the file must really be in storage, within the size limit.
-async function assertUploadedFile(transactionId: number, storageKey: string): Promise<void> {
+// The key must belong to this job and the file must really be in storage, within the size limit. The file is then
+// marked accepted before the delivery row is written, so a saved delivery never points at a file the bucket would
+// remove; if the write fails after that, the file is only kept longer than needed.
+async function acceptUploadedFile(transactionId: number, storageKey: string): Promise<void> {
   if (!storageKey.startsWith(deliveryKeyPrefix(transactionId)) || storageKey.includes("..")) {
     throw new AppError(400, "BAD_KEY", "This upload does not belong to the job");
   }
@@ -102,6 +104,7 @@ async function assertUploadedFile(transactionId: number, storageKey: string): Pr
   if (size === null) throw new AppError(409, "NOT_UPLOADED", "The file has not finished uploading");
   const maxBytes = await maxUploadBytes(getPool());
   if (size > maxBytes) throw tooLarge(maxBytes);
+  await getStorage().markAccepted(storageKey);
 }
 
 async function markReady(db: Db, auth: AuthContext, job: JobRow): Promise<void> {
