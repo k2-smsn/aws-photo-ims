@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { createCustomer, createManager } from "../support/accounts.ts";
 import { answerDialogs, expect, row, test } from "../support/fixtures.ts";
 import { bookingStatus, card, shownDate, timelineEntries } from "../support/pages.ts";
@@ -134,7 +134,35 @@ test.describe("Bookings, schedules, quotations", () => {
     await stranger.goto(`/bookings/${bookingId}`);
     await expect(stranger.getByText("Booking not found")).toBeVisible();
   });
+
+  test("the account page says it is loading until bookings and invoices arrive, then says there are none", async ({
+    open,
+  }) => {
+    const page = await open(await createCustomer("Bea Villanueva"));
+    const release = await holdRequests(page, ["**/api/bookings/mine", "**/api/transactions/mine"]);
+    await page.goto("/account");
+    await expect(page.getByRole("status").filter({ hasText: "Loading..." })).toHaveCount(2);
+    await expect(page.getByText("No bookings yet.")).toBeHidden();
+
+    release();
+    await expect(page.getByText("No bookings yet.")).toBeVisible();
+    await expect(page.getByText("No invoices yet.")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Loading..." })).toHaveCount(0);
+  });
 });
+
+// Keeps the matching API requests waiting until the returned function is called, so a test can look at the page
+// while its data is still on the way.
+async function holdRequests(page: Page, patterns: string[]): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  const hold = async (route: Route) => {
+    await released;
+    await route.continue();
+  };
+  await Promise.all(patterns.map((pattern) => page.route(pattern, hold)));
+  return release;
+}
 
 async function fillBooking(page: Page, date: string): Promise<void> {
   await page.getByLabel("Type of event").selectOption("Family event");

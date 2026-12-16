@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDialog } from "../../components/dialog-context.ts";
 import { api } from "../../api/client.ts";
-import { Button, Card, ErrorAlert, PageTitle, Select } from "../../components/ui.tsx";
+import { Button, Card, ErrorAlert, Loading, PageTitle, Select } from "../../components/ui.tsx";
 import { useAsync } from "../../lib/useAsync.ts";
 import { useSubmit } from "../../lib/useSubmit.ts";
 
@@ -44,6 +44,7 @@ export function RolesPage() {
     <div className="space-y-6">
       <PageTitle>Roles and permissions</PageTitle>
       <ErrorAlert error={action.error ?? roles.error} />
+      {!roles.data && roles.loading && <Loading />}
       <div className="grid gap-4 md:grid-cols-2">
         {roles.data?.roles.map((role) => {
           const missing = Object.keys(roles.data!.catalog).filter(

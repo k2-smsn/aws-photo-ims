@@ -34,7 +34,7 @@ export function SettingsPage() {
       <PageTitle>System settings</PageTitle>
       {saved && <Alert kind="success">{saved} saved.</Alert>}
       <ErrorAlert error={action.error ?? settings.error} />
-      <Table headers={["Setting", "Value", "Last changed", ""]}>
+      <Table headers={["Setting", "Value", "Last changed", ""]} loading={settings.loading}>
         {settings.data?.map((row) => (
           <tr key={row.ConfigKey}>
             <Td>

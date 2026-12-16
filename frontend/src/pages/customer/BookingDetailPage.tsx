@@ -9,7 +9,7 @@ import { BookingSummary } from "../../components/booking/BookingSummary.tsx";
 import { JobProgress } from "../../components/booking/JobProgress.tsx";
 import { QuotationView } from "../../components/booking/QuotationView.tsx";
 import { StatusTimeline } from "../../components/booking/StatusTimeline.tsx";
-import { Alert, Button, Card, ErrorAlert, PageTitle } from "../../components/ui.tsx";
+import { Alert, Button, Card, ErrorAlert, Loading, PageTitle } from "../../components/ui.tsx";
 import { timeRange, type BookingDetail } from "../../lib/booking-types.ts";
 import { formatDate, formatDateTime, formatMoney } from "../../lib/format.ts";
 import { useAsync } from "../../lib/useAsync.ts";
@@ -33,7 +33,7 @@ export function BookingDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { booking, statusHistory, proposals, quotations, transaction, feedback } = detail.data;
   const pendingProposal = proposals.find((proposal) => proposal.ProposalStatus === "PENDING");
   const openQuotation = quotations.find((quotation) => quotation.QuotationStatus === "SENT");

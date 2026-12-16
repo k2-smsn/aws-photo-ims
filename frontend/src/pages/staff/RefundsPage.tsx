@@ -106,7 +106,10 @@ export function RefundsPage() {
           <option key={name}>{name}</option>
         ))}
       </Select>
-      <Table headers={["Ticket", "Customer", "Payment", "Amount", "Reason", "Status", ""]}>
+      <Table
+        headers={["Ticket", "Customer", "Payment", "Amount", "Reason", "Status", ""]}
+        loading={tickets.loading}
+      >
         {tickets.data?.map((ticket) => (
           <tr key={ticket.RefundTicketID}>
             <Td>

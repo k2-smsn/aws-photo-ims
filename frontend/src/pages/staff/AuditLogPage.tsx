@@ -95,7 +95,7 @@ export function AuditLogPage() {
       </Form>
       <ErrorAlert error={audit.error} />
       {audit.data && <p className="text-sm text-snow-500">{audit.data.total} records</p>}
-      <Table headers={["When", "Who", "Record", "Action", "Details"]}>
+      <Table headers={["When", "Who", "Record", "Action", "Details"]} loading={audit.loading}>
         {audit.data?.rows.map((row) => (
           <tr key={row.LogID}>
             <Td className="whitespace-nowrap">{formatDateTime(row.CreatedAt)}</Td>

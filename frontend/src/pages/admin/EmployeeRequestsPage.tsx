@@ -78,6 +78,7 @@ export function EmployeeRequestsPage() {
       <Table
         headers={["Requested", "Name and email", "Requested by", "Note", "Status", "Actions"]}
         empty={null}
+        loading={requests.loading}
       >
         {requests.data?.map((row) => (
           <tr key={row.EmployeeAccountRequestID}>

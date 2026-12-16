@@ -3,7 +3,7 @@ import { api } from "../../api/client.ts";
 import { InvoiceCard } from "../../components/InvoiceCard.tsx";
 import { PayInvoice } from "../../components/PayInvoice.tsx";
 import { RefundSection } from "../../components/RefundSection.tsx";
-import { Alert, ErrorAlert, PageTitle } from "../../components/ui.tsx";
+import { Alert, ErrorAlert, Loading, PageTitle } from "../../components/ui.tsx";
 import type { InvoiceDetail } from "../../lib/transaction-types.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 
@@ -13,7 +13,7 @@ export function InvoicePage() {
   const detail = useAsync(() => api.get<InvoiceDetail>(`/invoices/${id}`), [id]);
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { invoice, transaction } = detail.data;
 
   return (

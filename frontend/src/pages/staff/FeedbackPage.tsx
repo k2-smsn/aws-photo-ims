@@ -20,7 +20,10 @@ export function FeedbackPage() {
     <div className="space-y-6">
       <PageTitle>Customer feedback</PageTitle>
       <ErrorAlert error={feedback.error} />
-      <Table headers={["Rating", "Comment", "Customer", "Job", "Photographer", "Sent"]}>
+      <Table
+        headers={["Rating", "Comment", "Customer", "Job", "Photographer", "Sent"]}
+        loading={feedback.loading}
+      >
         {feedback.data?.map((row) => (
           <tr key={row.FeedbackID}>
             <Td className="whitespace-nowrap">

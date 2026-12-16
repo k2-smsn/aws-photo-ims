@@ -54,7 +54,10 @@ export function PaymentTicketsPage() {
           </option>
         ))}
       </Select>
-      <Table headers={["Ticket", "Customer", "Invoice", "Amount", "Status", "Note", ""]}>
+      <Table
+        headers={["Ticket", "Customer", "Invoice", "Amount", "Status", "Note", ""]}
+        loading={tickets.loading}
+      >
         {tickets.data?.map((ticket) => (
           <tr key={ticket.PaymentTicketID}>
             <Td>

@@ -113,7 +113,10 @@ export function AccountsPage() {
         </Button>
       </Form>
       <ErrorAlert error={action.error ?? accounts.error} />
-      <Table headers={["Email", "Name", "Role", "Status", "Last login", "Actions"]}>
+      <Table
+        headers={["Email", "Name", "Role", "Status", "Last login", "Actions"]}
+        loading={accounts.loading}
+      >
         {accounts.data?.map((row) => (
           <Fragment key={row.UserID}>
             <tr>

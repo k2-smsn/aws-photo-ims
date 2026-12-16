@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useAuth } from "../../auth/useAuth.ts";
 import { InvoiceCard } from "../../components/InvoiceCard.tsx";
-import { Alert, Button, Card, ErrorAlert, PageTitle, StatusBadge } from "../../components/ui.tsx";
+import { Alert, Button, Card, ErrorAlert, Loading, PageTitle, StatusBadge } from "../../components/ui.tsx";
 import { timeRange } from "../../lib/booking-types.ts";
 import { formatDate, formatDateTime, formatMoney } from "../../lib/format.ts";
 import type { InvoiceDetail, TransactionDetail } from "../../lib/transaction-types.ts";
@@ -43,7 +43,7 @@ export function TransactionDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { transaction, statusHistory } = detail.data;
   const canVoid =
     can("invoice.manage") && transaction.InvoiceStatus === "UNPAID" && transaction.AmountPaid === "0.00";

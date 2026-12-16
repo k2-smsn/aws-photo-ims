@@ -9,6 +9,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  Loading,
   PageTitle,
   StatusBadge,
   Table,
@@ -53,6 +54,7 @@ export function DashboardPage() {
         </a>
       </Form>
       <ErrorAlert error={dashboard.error} />
+      {!data && dashboard.loading && <Loading />}
       {data && (
         <>
           <p className="text-sm text-snow-500">

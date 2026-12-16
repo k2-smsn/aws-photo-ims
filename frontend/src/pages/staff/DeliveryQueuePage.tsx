@@ -28,7 +28,7 @@ export function DeliveryQueuePage() {
           </option>
         ))}
       </Select>
-      <Table headers={["Job", "Event", "Submission", "Invoice", "Status", ""]}>
+      <Table headers={["Job", "Event", "Submission", "Invoice", "Status", ""]} loading={deliveries.loading}>
         {deliveries.data?.map((delivery) => (
           <tr key={delivery.DeliveryID}>
             <Td>

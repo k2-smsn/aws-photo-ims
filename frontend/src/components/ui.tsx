@@ -218,18 +218,31 @@ function matchesAny(status: string, words: string[]): boolean {
   return words.some((word) => status.includes(word));
 }
 
-// A table of rows. When the rows have loaded and there are none, it says so in place of an empty body; `empty`
-// changes the text, and null leaves it out for a page that explains the empty list itself.
+// The line a page or section shows while its first data is on the way, so an empty space is not read as "none".
+export function Loading() {
+  return (
+    <p role="status" className="text-snow-500">
+      Loading...
+    </p>
+  );
+}
+
+// A table of rows. While `loading` and no rows are shown yet, the body says "Loading..." so the bare headers are
+// not read as an empty list; on a reload the old rows stay until the new ones arrive. When the rows have loaded
+// and there are none, it says so in place of an empty body; `empty` changes the text, and null leaves it out for
+// a page that explains the empty list itself.
 export function Table({
   headers,
   children,
   empty = "Nothing to show yet.",
+  loading = false,
 }: {
   headers: string[];
   children: ReactNode;
   empty?: ReactNode;
+  loading?: boolean;
 }) {
-  const loadedEmpty = Array.isArray(children) && children.length === 0;
+  const note = tableNote(children, loading, empty);
   return (
     <div className="overflow-x-auto rounded-2xl border border-white/80 bg-white/90 shadow-soft ring-1 ring-snow-200/70">
       <table className="min-w-full divide-y divide-snow-200 text-sm">
@@ -247,10 +260,14 @@ export function Table({
         </thead>
         <tbody className="divide-y divide-snow-100">
           {children}
-          {loadedEmpty && empty !== null && (
+          {note !== null && (
             <tr>
-              <td colSpan={headers.length} className="px-4 py-6 text-center text-sm text-snow-500">
-                {empty}
+              <td
+                colSpan={headers.length}
+                role={loading ? "status" : undefined}
+                className="px-4 py-6 text-center text-sm text-snow-500"
+              >
+                {note}
               </td>
             </tr>
           )}
@@ -258,6 +275,13 @@ export function Table({
       </table>
     </div>
   );
+}
+
+// Rows that are still undefined have not arrived, or failed to load, which the page shows in its own alert.
+function tableNote(rows: ReactNode, loading: boolean, empty: ReactNode): ReactNode {
+  const loadedEmpty = Array.isArray(rows) && rows.length === 0;
+  if (loading && (rows === undefined || loadedEmpty)) return "Loading...";
+  return loadedEmpty ? empty : null;
 }
 
 export function Td({

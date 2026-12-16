@@ -11,6 +11,7 @@ import {
   ErrorAlert,
   Field,
   Input,
+  Loading,
   PageTitle,
   Select,
   StatusBadge,
@@ -37,7 +38,7 @@ export function JobDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { job, contact, claimHistory, statusHistory } = detail.data;
   const mine = Boolean(me?.employee?.IsActive) && job.EmployeeID === me?.employee?.EmployeeID;
   const next = mine ? NEXT_STEP[job.TransactionStatus] : undefined;

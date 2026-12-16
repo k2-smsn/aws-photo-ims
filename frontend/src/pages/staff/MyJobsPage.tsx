@@ -10,7 +10,7 @@ export function MyJobsPage() {
     <div className="space-y-6">
       <PageTitle>My jobs</PageTitle>
       <ErrorAlert error={jobs.error} />
-      <JobsTable jobs={jobs.data} />
+      <JobsTable jobs={jobs.data} loading={jobs.loading} />
     </div>
   );
 }

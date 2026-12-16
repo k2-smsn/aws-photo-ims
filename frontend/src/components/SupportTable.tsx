@@ -5,15 +5,17 @@ import { StatusBadge, Table, Td } from "./ui.tsx";
 
 export function SupportTable({
   tickets,
+  loading,
   showCustomer,
 }: {
   tickets: SupportTicket[] | undefined;
+  loading: boolean;
   showCustomer: boolean;
 }) {
   if (tickets?.length === 0) return <p className="text-snow-500">No tickets.</p>;
   const headers = ["Ticket", ...(showCustomer ? ["Customer"] : []), "Assigned to", "Status", "Opened"];
   return (
-    <Table headers={headers}>
+    <Table headers={headers} loading={loading}>
       {tickets?.map((ticket) => (
         <tr key={ticket.SupportTicketID}>
           <Td>

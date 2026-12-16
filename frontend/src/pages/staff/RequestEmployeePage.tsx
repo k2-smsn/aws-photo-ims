@@ -106,7 +106,7 @@ export function RequestEmployeePage() {
       </Card>
       <h2 className="text-lg font-semibold">My requests</h2>
       <ErrorAlert error={cancel.error ?? mine.error} />
-      <Table headers={["Requested", "Name and email", "Status", "Admin note", ""]}>
+      <Table headers={["Requested", "Name and email", "Status", "Admin note", ""]} loading={mine.loading}>
         {mine.data?.map((row) => (
           <tr key={row.EmployeeAccountRequestID}>
             <Td>{formatDateTime(row.RequestedAt)}</Td>

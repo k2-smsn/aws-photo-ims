@@ -66,7 +66,10 @@ export function TransactionsPage() {
         </Button>
       </Form>
       <ErrorAlert error={transactions.error} />
-      <Table headers={["Job", "Customer", "Event date", "Assigned to", "Status", "Invoice", "Balance", ""]}>
+      <Table
+        headers={["Job", "Customer", "Event date", "Assigned to", "Status", "Invoice", "Balance", ""]}
+        loading={transactions.loading}
+      >
         {transactions.data?.map((row) => (
           <tr key={row.TransactionID}>
             <Td>

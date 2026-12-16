@@ -6,10 +6,18 @@ import { jobTitle, type Job } from "../lib/job-types.ts";
 import { StatusBadge, Table, Td } from "./ui.tsx";
 
 // Jobs with when and where, used by the pool and by "My jobs". `action` adds a button per row.
-export function JobsTable({ jobs, action }: { jobs: Job[] | undefined; action?: (job: Job) => ReactNode }) {
+export function JobsTable({
+  jobs,
+  loading,
+  action,
+}: {
+  jobs: Job[] | undefined;
+  loading: boolean;
+  action?: (job: Job) => ReactNode;
+}) {
   if (jobs?.length === 0) return <p className="text-snow-500">No jobs here.</p>;
   return (
-    <Table headers={["Job", "Date", "Time", "Location", "Status", ""]}>
+    <Table headers={["Job", "Date", "Time", "Location", "Status", ""]} loading={loading}>
       {jobs?.map((job) => (
         <tr key={job.TransactionID}>
           <Td>

@@ -68,7 +68,7 @@ export function CatalogManagePage() {
           }}
         />
       )}
-      <Table headers={["Service", "Category", "Price", "Status", ""]}>
+      <Table headers={["Service", "Category", "Price", "Status", ""]} loading={services.loading}>
         {services.data?.map((service) => (
           <tr key={service.ServiceID} className={service.IsActive ? "" : "text-snow-400"}>
             <Td>{service.ServiceName}</Td>
@@ -91,7 +91,7 @@ export function CatalogManagePage() {
           </tr>
         ))}
       </Table>
-      <CategoryManager categories={categories.data ?? []} onChanged={reloadAll} />
+      <CategoryManager categories={categories.data} loading={categories.loading} onChanged={reloadAll} />
     </div>
   );
 }
@@ -208,9 +208,11 @@ function ServiceEditor({
 
 function CategoryManager({
   categories,
+  loading,
   onChanged,
 }: {
-  categories: Category[];
+  categories: Category[] | undefined;
+  loading: boolean;
   onChanged: () => Promise<void>;
 }) {
   const [name, setName] = useState("");
@@ -279,8 +281,8 @@ function CategoryManager({
           Add category
         </Button>
       </Form>
-      <Table headers={["Category", "Description", "Status", ""]}>
-        {categories.map((category) => (
+      <Table headers={["Category", "Description", "Status", ""]} loading={loading}>
+        {categories?.map((category) => (
           <tr key={category.CategoryID} className={category.IsActive ? "" : "text-snow-400"}>
             <Td>{category.CategoryName}</Td>
             <Td>{category.Description}</Td>

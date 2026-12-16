@@ -71,7 +71,7 @@ export function MySupportPage() {
         </Form>
       </Card>
       <ErrorAlert error={tickets.error} />
-      <SupportTable tickets={tickets.data} showCustomer={false} />
+      <SupportTable tickets={tickets.data} loading={tickets.loading} showCustomer={false} />
     </div>
   );
 }

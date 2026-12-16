@@ -7,7 +7,7 @@ import { useAuth } from "../../auth/useAuth.ts";
 import { BookingSummary } from "../../components/booking/BookingSummary.tsx";
 import { QuotationView } from "../../components/booking/QuotationView.tsx";
 import { StatusTimeline } from "../../components/booking/StatusTimeline.tsx";
-import { Alert, Button, Card, ErrorAlert, Field, Input, PageTitle } from "../../components/ui.tsx";
+import { Alert, Button, Card, ErrorAlert, Field, Input, Loading, PageTitle } from "../../components/ui.tsx";
 import { timeRange, type BookingDetail, type Proposal } from "../../lib/booking-types.ts";
 import { formatDate, formatMoney, todayInManila } from "../../lib/format.ts";
 import { useAsync } from "../../lib/useAsync.ts";
@@ -32,7 +32,7 @@ export function StaffBookingDetailPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { booking, statusHistory, proposals, quotations } = detail.data;
   const status = booking.BookingStatus;
 

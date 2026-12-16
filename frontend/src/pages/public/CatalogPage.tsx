@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { api } from "../../api/client.ts";
 import { useCanBook } from "../../auth/useCanBook.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
-import { Card, ErrorAlert, PageTitle, Select } from "../../components/ui.tsx";
+import { Card, ErrorAlert, Loading, PageTitle, Select } from "../../components/ui.tsx";
 import type { Category, Service } from "../../lib/catalog-types.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 
@@ -34,6 +34,7 @@ export function CatalogPage() {
         Services
       </PageTitle>
       <ErrorAlert error={services.error ?? categories.error} />
+      {!services.data && services.loading && <Loading />}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {services.data?.map((service) => (
           <ServiceCard key={service.ServiceID} service={service} />

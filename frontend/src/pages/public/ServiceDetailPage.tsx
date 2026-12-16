@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router";
 import { api } from "../../api/client.ts";
 import { useCanBook } from "../../auth/useCanBook.ts";
 import { PriceTag } from "../../components/PriceTag.tsx";
-import { buttonClass, Card, ErrorAlert, PageTitle } from "../../components/ui.tsx";
+import { buttonClass, Card, ErrorAlert, Loading, PageTitle } from "../../components/ui.tsx";
 import type { Service } from "../../lib/catalog-types.ts";
 import { useAsync } from "../../lib/useAsync.ts";
 
@@ -12,7 +12,7 @@ export function ServiceDetailPage() {
   const canBook = useCanBook();
 
   if (service.error) return <ErrorAlert error={service.error} />;
-  if (!service.data) return <p className="text-snow-500">Loading...</p>;
+  if (!service.data) return <Loading />;
   const { data } = service;
 
   return (

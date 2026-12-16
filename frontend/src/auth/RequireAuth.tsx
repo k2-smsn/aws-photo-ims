@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
+import { Loading } from "../components/ui.tsx";
 import { useAuth } from "./useAuth.ts";
 
 // Shows its page only to a logged-in account that holds at least one of the given permissions (an empty list
@@ -9,7 +10,7 @@ export function RequireAuth({ anyOf, children }: { anyOf?: string[]; children: R
   const { me, can } = useAuth();
   const location = useLocation();
 
-  if (me === undefined) return <p className="text-snow-500">Loading...</p>;
+  if (me === undefined) return <Loading />;
   if (me === null) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   if (anyOf && anyOf.length > 0 && !anyOf.some(can))
     return <p className="text-red-700">You do not have access to this page.</p>;

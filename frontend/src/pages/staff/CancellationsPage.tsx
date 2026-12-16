@@ -62,7 +62,7 @@ export function CancellationsPage() {
           <option key={name}>{name}</option>
         ))}
       </Select>
-      <Table headers={["Booking", "Customer", "Reason", "Paid", "Status", ""]}>
+      <Table headers={["Booking", "Customer", "Reason", "Paid", "Status", ""]} loading={requests.loading}>
         {requests.data?.map((request) => (
           <tr key={request.CancellationRequestID}>
             <Td>

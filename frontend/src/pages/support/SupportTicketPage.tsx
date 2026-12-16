@@ -8,6 +8,7 @@ import {
   Card,
   ErrorAlert,
   Field,
+  Loading,
   PageTitle,
   Select,
   StatusBadge,
@@ -33,7 +34,7 @@ export function SupportTicketPage() {
   }
 
   if (detail.error) return <ErrorAlert error={detail.error} />;
-  if (!detail.data) return <p className="text-snow-500">Loading...</p>;
+  if (!detail.data) return <Loading />;
   const { ticket, messages } = detail.data;
   const isCustomer = me?.customer !== null && me?.customer !== undefined;
   const closed = ticket.TicketStatus === "CLOSED";

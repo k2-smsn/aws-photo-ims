@@ -68,7 +68,11 @@ export function BookingQueuePage() {
         </Button>
       </Form>
       <ErrorAlert error={bookings.error} />
-      <Table headers={["Booking", "Customer", "Event date", "Requested", "Status", ""]} empty={null}>
+      <Table
+        headers={["Booking", "Customer", "Event date", "Requested", "Status", ""]}
+        empty={null}
+        loading={bookings.loading}
+      >
         {bookings.data?.map((booking) => (
           <tr key={booking.BookingID}>
             <Td>

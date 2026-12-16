@@ -28,7 +28,7 @@ export function StaffSupportPage() {
         ))}
       </Select>
       <ErrorAlert error={tickets.error} />
-      <SupportTable tickets={tickets.data} showCustomer />
+      <SupportTable tickets={tickets.data} loading={tickets.loading} showCustomer />
     </div>
   );
 }

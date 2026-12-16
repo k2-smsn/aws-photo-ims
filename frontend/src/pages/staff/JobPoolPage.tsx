@@ -31,6 +31,7 @@ export function JobPoolPage() {
       <ErrorAlert error={jobs.error ?? action.error} />
       <JobsTable
         jobs={jobs.data}
+        loading={jobs.loading}
         action={(job) =>
           can("job.claim") && (
             <Button disabled={action.pending} onClick={() => claim(job)}>
