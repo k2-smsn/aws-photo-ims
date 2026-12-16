@@ -4,11 +4,13 @@ import { AppError } from "../lib/app-error.ts";
 
 // JSON ERROR RESPONSES
 // Every error leaves the API as `{ error: { code, message, details } }`. Unexpected errors are logged and
-// reported as a plain 500, so internal details never reach the client.
+// reported as a plain 500, so internal details never reach the client. An error is never stored by CloudFront or
+// the browser, even on a route that marked its answer cacheable before it failed.
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   const appError = toAppError(error);
   logUnexpected(error, appError);
+  res.setHeader("Cache-Control", "no-store");
   res.status(appError.status).json({ error: toBody(appError) });
 };
 

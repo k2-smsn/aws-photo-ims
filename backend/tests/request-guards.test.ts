@@ -109,6 +109,16 @@ describe("answer headers", () => {
     expect(publicList.headers["cache-control"]).toBe("public, max-age=0, s-maxage=60");
     expect(managerList.headers["cache-control"]).toBeUndefined();
   });
+
+  it("never lets CloudFront cache a catalog error", async () => {
+    const missing = await api().get("/api/catalog/services/999999");
+    const invalid = await api().get("/api/catalog/services?categoryId=abc");
+
+    expect(missing.status).toBe(404);
+    expect(missing.headers["cache-control"]).toBe("no-store");
+    expect(invalid.status).toBe(400);
+    expect(invalid.headers["cache-control"]).toBe("no-store");
+  });
 });
 
 describe("form text", () => {

@@ -37,7 +37,8 @@ const categoryFilterSchema = z.object({ categoryId: z.coerce.number().int().posi
 
 // Every visitor sees the same public catalog, so CloudFront keeps a copy for a minute (`s-maxage`) and answers
 // from the edge location nearest the visitor instead of the API server. Browsers check again each time
-// (`max-age=0`), so a manager's edit shows everywhere within a minute.
+// (`max-age=0`), so a manager's edit shows everywhere within a minute. The error handler replaces this header
+// with `no-store`, so a 404 or a failed lookup is never kept at the edge.
 publicCatalogRouter.use((_req, res, next) => {
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
   next();
