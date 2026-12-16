@@ -103,6 +103,7 @@ export function BookingDetailPage() {
                 const reason = await dialog.prompt({
                   title: "Reject this quotation",
                   label: "Why are you rejecting it? (optional)",
+                  maxLength: 500,
                   multiline: true,
                   confirmLabel: "Reject quotation",
                   danger: true,

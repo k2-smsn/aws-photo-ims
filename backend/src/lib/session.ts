@@ -8,8 +8,13 @@ import { getConfig } from "../config/env.ts";
 // no refresh token. SameSite=Lax keeps other sites from sending it with their form posts.
 // The token also carries a password stamp, a short keyed hash of the account's PasswordHash. A new password changes
 // the stamp, so changing or resetting a password ends every session that was started with the old one.
+// Over HTTPS the cookie is named `__Host-session`. Browsers keep a `__Host-` cookie only when it is Secure, has
+// path `/` and names no domain, so no other site or subdomain can plant a session of its own in its place. Local
+// development runs over plain HTTP and uses the name `session`.
 
-export const SESSION_COOKIE = "session";
+export function sessionCookieName(): string {
+  return usesSecureCookie() ? "__Host-session" : "session";
+}
 const SESSION_HOURS = 8;
 const STAMP_LENGTH = 16;
 
@@ -21,17 +26,17 @@ export interface Session {
 export async function startSession(res: Response, userId: number, passwordHash: string): Promise<Session> {
   const session = { userId, passwordStamp: passwordStamp(passwordHash) };
   const token = await signSessionToken(session);
-  res.cookie(SESSION_COOKIE, token, cookieOptions(SESSION_HOURS * 3600 * 1000));
+  res.cookie(sessionCookieName(), token, cookieOptions(SESSION_HOURS * 3600 * 1000));
   return session;
 }
 
 export function endSession(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, cookieOptions(undefined));
+  res.clearCookie(sessionCookieName(), cookieOptions(undefined));
 }
 
 // Returns the session of a valid cookie, or null when the cookie is missing, expired or forged.
 export async function readSession(req: Request): Promise<Session | null> {
-  const token = readCookie(req.headers.cookie, SESSION_COOKIE);
+  const token = readCookie(req.headers.cookie, sessionCookieName());
   if (!token) return null;
   return verifySessionToken(token);
 }
@@ -76,10 +81,14 @@ function cookieOptions(maxAge: number | undefined) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: getConfig().NODE_ENV === "production",
+    secure: usesSecureCookie(),
     path: "/",
     maxAge,
   };
+}
+
+function usesSecureCookie(): boolean {
+  return getConfig().NODE_ENV === "production";
 }
 
 function readCookie(header: string | undefined, name: string): string | null {

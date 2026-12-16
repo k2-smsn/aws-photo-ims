@@ -87,6 +87,7 @@ function SubmitForm({ jobId, onSubmitted }: { jobId: number; onSubmitted: () => 
         <Field label="Or a link">
           <Input
             name="deliveryUrl"
+            maxLength={1000}
             type="url"
             placeholder="https://"
             value={link}
@@ -125,6 +126,7 @@ function DeliveryItem({ delivery, onChange }: { delivery: Delivery; onChange: ()
       const reason = await dialog.prompt({
         title: "Release before full payment",
         label: "Reason for releasing anyway (payment override)",
+        maxLength: 500,
         hint: "The invoice is not fully paid. The override and its reason go to the audit log.",
         multiline: true,
         required: true,
@@ -142,6 +144,7 @@ function DeliveryItem({ delivery, onChange }: { delivery: Delivery; onChange: ()
     const reason = await dialog.prompt({
       title: "Ask for a revision",
       label: "What should the employee change?",
+      maxLength: 500,
       multiline: true,
       required: true,
       confirmLabel: "Send to employee",

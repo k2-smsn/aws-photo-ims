@@ -38,7 +38,7 @@ flowchart TB
 
 | Piece | Role |
 |---|---|
-| CloudFront | HTTPS for the whole site. Default behaviour serves the frontend bucket, and a CloudFront Function rewrites app routes to `index.html`. `/api/*` goes to EC2, uncached, with cookies and query strings forwarded. |
+| CloudFront | HTTPS for the whole site. Default behaviour serves the frontend bucket, and a CloudFront Function rewrites app routes to `index.html`. `/api/*` goes to EC2, uncached, with cookies and query strings forwarded. The public catalog (`/api/catalog/*`) is the exception: the API marks it `s-maxage=60`, so the edge nearest the visitor answers it for up to a minute without cookies. |
 | S3 frontend bucket | The built React app. Private; only CloudFront can read it, through Origin Access Control. |
 | EC2 | Amazon Linux 2023, Nginx in front of Node.js under PM2. The security group accepts port 80 only from CloudFront's origin-facing prefix list. No SSH: deploys and shells go through Systems Manager. |
 | RDS for MySQL 8.4 | Private subnet, encrypted, TLS required, reachable only from the API's security group. |
@@ -58,8 +58,10 @@ the audit log, notifications, the email and storage drivers, the PayMongo client
 numbering and settings. `backend/src/db/` holds the pool and `withTransaction()`, and `backend/src/jobs/` the
 minute scheduler.
 
-A request goes through Helmet, the session check, `requirePermission()`, a zod schema for the body and query,
-then the service. Services use raw parameterized SQL through `mysql2/promise`; every write that touches more
+A request goes through Helmet, a limit of 300 requests a minute per client address, a cross-site check, the
+session check, `requirePermission()`, a zod schema for the body and query, then the service. The cross-site check
+refuses any change (POST, PUT, PATCH, DELETE) that a browser started on another site, read from `Sec-Fetch-Site`
+or, in older browsers, `Origin`; the PayMongo webhook is exempt and is judged by its signature. Services use raw parameterized SQL through `mysql2/promise`; every write that touches more
 than one table runs inside `withTransaction()`, and rows two people can change at once are read with
 `SELECT ... FOR UPDATE`. Errors become JSON with a stable shape in one error handler.
 
@@ -68,7 +70,8 @@ than one table runs inside `withTransaction()`, and rows two people can change a
 - Passwords are hashed with bcrypt. Customers must verify their email before logging in; staff accounts are
   created by an admin and verified when they use their emailed set-password link.
 - A session is a signed JWT (HS256, 8 hours) in an httpOnly, SameSite=Lax cookie, so page scripts cannot read it
-  and other sites cannot send it with their form posts. `IsActive` is checked on every request, so deactivation
+  and other sites cannot send it with their form posts. Over HTTPS the cookie is named `__Host-session`, so the
+  browser keeps it only when it is Secure and set by this exact host, and no subdomain can plant one. `IsActive` is checked on every request, so deactivation
   takes effect at once.
 - The token also carries a short keyed hash of the account's password hash. Changing or resetting the password
   changes it, so every other session of the account ends at once; the device that changed the password gets a
@@ -77,9 +80,12 @@ than one table runs inside `withTransaction()`, and rows two people can change a
   may do on the Roles page without a deploy.
 - Customer routes also check ownership: a record that is not the caller's answers 404, so its existence is not
   revealed. Employees can update only jobs assigned to them.
-- Logins are limited to ten attempts in 15 minutes per client address and email, and requests that send email
-  (reset, resend) to five; successful and failed logins are written to `AUDIT_LOGS`.
+- Logins are limited to ten attempts in 15 minutes per client address and email, requests that send email
+  (reset, resend) to five, and failed email link tokens (verify, reset) to twenty per address; successful and failed logins are written to `AUDIT_LOGS`.
 - Verification and reset tokens are random 32-byte values; only their SHA-256 hash is stored.
+- Every text field is trimmed, limited to its column length and refuses control characters other than tabs and
+  line breaks; phone numbers must be 7 to 15 digits with common separators. The forms carry the same limits, so
+  the browser stops a value before it is sent, but the API checks every value itself.
 - On AWS the API's database user may read, add and change rows but not delete them, except in `ROLE_PERMISSIONS`,
   and cannot change tables or users. The master login is used only by the deploy (see `docs/deployment.md`).
 

@@ -56,6 +56,7 @@ export function TransactionsPage() {
         </Select>
         <Input
           name="search"
+          maxLength={100}
           placeholder="Customer, invoice or service"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

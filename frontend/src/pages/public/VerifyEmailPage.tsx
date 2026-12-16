@@ -69,6 +69,7 @@ function ResendLink({ initialEmail }: { initialEmail: string }) {
           <Field label="Email">
             <Input
               name="email"
+              maxLength={255}
               autoComplete="email"
               type="email"
               required

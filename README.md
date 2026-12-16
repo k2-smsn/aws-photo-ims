@@ -71,7 +71,7 @@ paused to save cost)
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, permission codes per role |
 | Payments | PayMongo Checkout Sessions (test mode) and signed webhooks |
 | Cloud | AWS: CloudFront, S3, EC2, RDS, SES, SSM Parameter Store, Budgets; Terraform |
-| Tests | Vitest and supertest (165 API tests), Playwright in Firefox (65 browser tests) |
+| Tests | Vitest and supertest (179 API tests), Playwright in Firefox (65 browser tests) |
 
 ## Architecture
 
@@ -157,7 +157,7 @@ same webhook handler as PayMongo. Every environment variable is listed in `backe
 ## Tests
 
 ```sh
-npm test                 # 165 API tests: Vitest and supertest against the photo_ims_test database
+npm test                 # 179 API tests: Vitest and supertest against the photo_ims_test database
 npm run e2e              # 65 browser tests: Playwright in Firefox, about 12 minutes
 npm run test:aws -w e2e  # read-only smoke test of the deployed site
 npm run typecheck        # tsc in backend, frontend and e2e
@@ -237,6 +237,8 @@ scripts/      start and stop scripts for a portable MySQL server on Windows
 - One role per account; several roles per account would need a role assignment table.
 - Registration says when an email already has an account, which keeps sign-up clear but lets someone test whether
   an address is registered (rate limited). Password reset and resend answer the same either way.
-- Login attempts are limited per client address and email, kept in memory on the one server. There is no limit
-  per address alone, which would lock out offices that share one address; several servers would need a shared
-  store such as Redis.
+- Rate limits are kept in memory on the one server: login attempts per client address and email, and every API
+  call to 300 a minute per address. There is no tight login limit per address alone, which would lock out offices
+  that share one address; several servers would need a shared store such as Redis.
+- The servers run in Sydney (`ap-southeast-2`). From the Philippines each API call spends about 200 ms on the
+  network and under 10 ms in the API; a nearer region such as Singapore would cut most of that.

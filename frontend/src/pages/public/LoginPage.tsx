@@ -37,6 +37,7 @@ export function LoginPage() {
           <Field label="Email">
             <Input
               name="email"
+              maxLength={255}
               type="email"
               required
               autoComplete="email"
@@ -47,6 +48,7 @@ export function LoginPage() {
           <Field label="Password">
             <PasswordInput
               name="password"
+              maxLength={200}
               required
               autoComplete="current-password"
               value={password}

@@ -3,6 +3,7 @@ import { createApp } from "./app.ts";
 import { getConfig, loadEnvFile } from "./config/env.ts";
 import { closePool } from "./db/pool.ts";
 import { startScheduler } from "./jobs/scheduler.ts";
+import { prepareDummyHash } from "./lib/passwords.ts";
 
 // Starts the HTTP server and the scheduled jobs, and stops both and closes the database pool on shutdown.
 export function startServer(): void {
@@ -11,6 +12,7 @@ export function startServer(): void {
   const server = createApp().listen(config.PORT, () => {
     console.log(`API listening on http://localhost:${config.PORT}`);
   });
+  prepareDummyHash();
   const stopScheduler = startScheduler();
   stopOnSignals(() => {
     stopScheduler();

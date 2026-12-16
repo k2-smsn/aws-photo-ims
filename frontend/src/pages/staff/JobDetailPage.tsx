@@ -49,6 +49,7 @@ export function JobDetailPage() {
     const reason = await dialog.prompt({
       title: "Release this job",
       label: "Why are you releasing this job?",
+      maxLength: 500,
       hint: "The job goes back to the pool for another employee.",
       multiline: true,
       required: true,

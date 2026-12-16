@@ -52,13 +52,19 @@ export function AuditLogPage() {
         }}
       >
         <Field label="Table">
-          <Input list="audit-entities" value={form.entity} onChange={set("entity")} placeholder="BOOKINGS" />
+          <Input
+            list="audit-entities"
+            maxLength={30}
+            value={form.entity}
+            onChange={set("entity")}
+            placeholder="BOOKINGS"
+          />
         </Field>
         <Field label="Action">
-          <Input value={form.action} onChange={set("action")} placeholder="APPROVE" />
+          <Input maxLength={40} value={form.action} onChange={set("action")} placeholder="APPROVE" />
         </Field>
         <Field label="User email">
-          <Input value={form.email} onChange={set("email")} />
+          <Input maxLength={254} value={form.email} onChange={set("email")} />
         </Field>
         <Field label="From">
           <Input

@@ -139,6 +139,7 @@ function ServiceEditor({
         <Field label="Name">
           <Input
             name="serviceName"
+            maxLength={150}
             required
             value={form.serviceName}
             onChange={(e) => setForm({ ...form, serviceName: e.target.value })}
@@ -163,6 +164,9 @@ function ServiceEditor({
         <Field label="Price (PHP)">
           <Input
             name="basePrice"
+            maxLength={12}
+            pattern="\d+(\.\d{1,2})?"
+            title="An amount such as 1500 or 1500.00"
             required
             inputMode="decimal"
             value={form.basePrice}
@@ -182,6 +186,7 @@ function ServiceEditor({
           <Field label="Description">
             <TextArea
               name="description"
+              maxLength={5000}
               rows={4}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -226,6 +231,7 @@ function CategoryManager({
     const categoryName = await dialog.prompt({
       title: "Rename category",
       label: "New category name",
+      maxLength: 100,
       defaultValue: category.CategoryName,
       required: true,
       confirmLabel: "Rename",
@@ -253,10 +259,21 @@ function CategoryManager({
       <ErrorAlert error={action.error} />
       <Form error={action.error} className="flex flex-wrap items-end gap-3" onSubmit={create}>
         <Field label="Name">
-          <Input name="categoryName" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            name="categoryName"
+            required
+            maxLength={100}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </Field>
         <Field label="Description">
-          <Input name="description" value={description} onChange={(e) => setDescription(e.target.value)} />
+          <Input
+            name="description"
+            maxLength={500}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         </Field>
         <Button type="submit" variant="secondary">
           Add category

@@ -321,12 +321,12 @@ describe("customer profile", () => {
 
     const response = await agent
       .put("/api/auth/profile")
-      .send({ fullName: "Maria Cruz", phoneNumber: "0918", address: "" });
+      .send({ fullName: "Maria Cruz", phoneNumber: "09181234567", address: "" });
 
     expect(response.status).toBe(200);
     expect(response.body.customer).toMatchObject({
       FullName: "Maria Cruz",
-      PhoneNumber: "0918",
+      PhoneNumber: "09181234567",
       Address: null,
     });
     expect((await auditRows("CUSTOMERS", "UPDATE", user.customerId!)).length).toBe(1);

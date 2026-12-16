@@ -28,6 +28,7 @@ export function CancellationCard({
     const reason = await dialog.prompt({
       title: "Request a cancellation",
       label: "Why do you want to cancel this booking?",
+      maxLength: 1000,
       multiline: true,
       required: true,
       confirmLabel: "Send request",

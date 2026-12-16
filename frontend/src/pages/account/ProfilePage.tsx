@@ -1,3 +1,4 @@
+import { PHONE_FIELD } from "../../lib/field-rules.ts";
 import { useState, type FormEvent } from "react";
 import { Form } from "../../components/form.tsx";
 import { api } from "../../api/client.ts";
@@ -75,6 +76,7 @@ function CustomerProfileForm({ me }: { me: Me }) {
         <Field label="Full name">
           <Input
             name="fullName"
+            maxLength={150}
             autoComplete="name"
             required
             value={form.fullName}
@@ -84,8 +86,7 @@ function CustomerProfileForm({ me }: { me: Me }) {
         <Field label="Phone number">
           <Input
             name="phoneNumber"
-            type="tel"
-            autoComplete="tel"
+            {...PHONE_FIELD}
             value={form.phoneNumber}
             onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
           />
@@ -93,6 +94,7 @@ function CustomerProfileForm({ me }: { me: Me }) {
         <Field label="Address">
           <Input
             name="address"
+            maxLength={255}
             autoComplete="street-address"
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
@@ -129,6 +131,7 @@ function ChangePasswordForm() {
         <Field label="Current password">
           <PasswordInput
             name="currentPassword"
+            maxLength={200}
             required
             autoComplete="current-password"
             value={form.currentPassword}
@@ -138,6 +141,7 @@ function ChangePasswordForm() {
         <Field label="New password" hint="At least 8 characters">
           <PasswordInput
             name="newPassword"
+            maxLength={72}
             required
             minLength={8}
             autoComplete="new-password"

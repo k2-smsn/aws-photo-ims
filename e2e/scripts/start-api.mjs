@@ -44,6 +44,7 @@ function apiEnvironment(name, target) {
     PORT: String(target.apiPort),
     APP_URL: `http://localhost:${target.webPort}`,
     TRUST_PROXY_HOPS: "1",
+    API_REQUESTS_PER_MINUTE: "100000",
     DB_NAME: target.database,
     DB_TEST_NAME: target.database,
     EMAIL_DRIVER: "file",

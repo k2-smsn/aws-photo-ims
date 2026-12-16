@@ -1,3 +1,4 @@
+import { PHONE_FIELD } from "../../lib/field-rules.ts";
 import { useState, type FormEvent } from "react";
 import { Form } from "../../components/form.tsx";
 import { Link } from "react-router";
@@ -52,6 +53,7 @@ export function RegisterPage() {
           <Field label="Full name">
             <Input
               name="fullName"
+              maxLength={150}
               autoComplete="name"
               required
               value={form.fullName}
@@ -61,6 +63,7 @@ export function RegisterPage() {
           <Field label="Email">
             <Input
               name="email"
+              maxLength={255}
               type="email"
               required
               autoComplete="email"
@@ -71,6 +74,7 @@ export function RegisterPage() {
           <Field label="Password" hint="At least 8 characters">
             <PasswordInput
               name="password"
+              maxLength={72}
               required
               minLength={8}
               autoComplete="new-password"
@@ -81,8 +85,7 @@ export function RegisterPage() {
           <Field label="Phone number (optional)">
             <Input
               name="phoneNumber"
-              type="tel"
-              autoComplete="tel"
+              {...PHONE_FIELD}
               value={form.phoneNumber}
               onChange={(e) => update("phoneNumber", e.target.value)}
             />
@@ -90,6 +93,7 @@ export function RegisterPage() {
           <Field label="Address (optional)">
             <Input
               name="address"
+              maxLength={255}
               autoComplete="street-address"
               value={form.address}
               onChange={(e) => update("address", e.target.value)}

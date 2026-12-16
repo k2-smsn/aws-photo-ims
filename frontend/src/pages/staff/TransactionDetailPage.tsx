@@ -28,6 +28,7 @@ export function TransactionDetailPage() {
     const reason = await dialog.prompt({
       title: "Void this unpaid invoice",
       label: "Reason for voiding",
+      maxLength: 500,
       hint: "The booking will be cancelled.",
       multiline: true,
       required: true,

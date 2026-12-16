@@ -102,6 +102,7 @@ export function BookingFormPage() {
               <Field label="What do you need?">
                 <TextArea
                   name="customRequestDescription"
+                  maxLength={5000}
                   required
                   rows={4}
                   value={form.customRequestDescription}
@@ -155,6 +156,7 @@ export function BookingFormPage() {
             <Field label="Location">
               <Input
                 name="eventLocation"
+                maxLength={255}
                 required
                 value={form.eventLocation}
                 onChange={(e) => update("eventLocation", e.target.value)}
@@ -164,6 +166,7 @@ export function BookingFormPage() {
           <Field label="Number of guests (optional)">
             <Input
               name="participantCount"
+              max={100000}
               type="number"
               min={1}
               value={form.participantCount}
@@ -174,6 +177,7 @@ export function BookingFormPage() {
             <Field label="Instructions (optional)">
               <TextArea
                 name="customerInstructions"
+                maxLength={5000}
                 value={form.customerInstructions}
                 onChange={(e) => update("customerInstructions", e.target.value)}
               />

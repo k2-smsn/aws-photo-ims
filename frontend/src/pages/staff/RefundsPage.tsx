@@ -42,6 +42,7 @@ export function RefundsPage() {
     const reviewReason = await dialog.prompt({
       title: verb === "approve" ? "Approve the refund" : "Decline the refund",
       label: verb === "approve" ? "Note for the customer" : "Reason for declining",
+      maxLength: 1000,
       multiline: true,
       required: true,
       confirmLabel: verb === "approve" ? "Approve refund" : "Decline refund",
@@ -61,6 +62,7 @@ export function RefundsPage() {
       const receiptNumber = await dialog.prompt({
         title: "Record the cash refund",
         label: "Receipt number of the cash hand-over",
+        maxLength: 100,
         required: true,
         confirmLabel: "Record refund",
       });
@@ -80,6 +82,7 @@ export function RefundsPage() {
     const receiptNumber = await dialog.prompt({
       title: "Refund in cash instead",
       label: "Receipt number of the cash hand-over",
+      maxLength: 100,
       required: true,
       confirmLabel: "Record cash refund",
     });

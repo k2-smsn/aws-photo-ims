@@ -46,7 +46,7 @@ describe("employee account requests", () => {
   async function submit(managerAgent: Awaited<ReturnType<typeof createAndLogin>>["agent"], email: string) {
     return managerAgent
       .post("/api/employee-requests")
-      .send({ fullName: "Ben Reyes", email, phoneNumber: "0917", requestNote: "Second shooter" });
+      .send({ fullName: "Ben Reyes", email, phoneNumber: "09171234567", requestNote: "Second shooter" });
   }
 
   it("creates exactly one account and one employee profile on approval, with audit rows", async () => {

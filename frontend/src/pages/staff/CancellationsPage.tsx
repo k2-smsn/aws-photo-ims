@@ -31,6 +31,7 @@ export function CancellationsPage() {
     const reviewReason = await dialog.prompt({
       title: verb === "approve" ? "Approve the cancellation" : "Decline the cancellation",
       label: verb === "approve" ? "Note for the customer (optional)" : "Reason for declining",
+      maxLength: 1000,
       multiline: true,
       required: verb === "reject",
       confirmLabel: verb === "approve" ? "Approve and cancel booking" : "Decline request",

@@ -23,6 +23,7 @@ export function RefundSection({
     const amount = await dialog.prompt({
       title: "Request a refund",
       label: "Amount to refund (PHP)",
+      maxLength: 12,
       inputMode: "decimal",
       pattern: "\\d+(\\.\\d{1,2})?",
       hint: "Up to the amount of this payment, such as 1500.00.",
@@ -33,6 +34,7 @@ export function RefundSection({
     const reason = await dialog.prompt({
       title: "Request a refund",
       label: "Why do you need this refund?",
+      maxLength: 1000,
       multiline: true,
       required: true,
       confirmLabel: "Send request",

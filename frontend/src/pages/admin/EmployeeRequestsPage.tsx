@@ -32,6 +32,7 @@ export function EmployeeRequestsPage() {
     const jobTitle = await dialog.prompt({
       title: `Approve ${row.FullName}`,
       label: "Job title (optional)",
+      maxLength: 80,
       placeholder: "Photographer",
       confirmLabel: "Approve and send invite",
     });
@@ -46,6 +47,7 @@ export function EmployeeRequestsPage() {
     const adminNote = await dialog.prompt({
       title: `Reject ${row.FullName}`,
       label: "Reason for rejecting",
+      maxLength: 500,
       multiline: true,
       required: true,
       confirmLabel: "Reject request",

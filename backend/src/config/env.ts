@@ -26,6 +26,9 @@ const configSchema = z.object({
   // Proxies in front of the API whose X-Forwarded-For entries are trusted for the client address: the Vite proxy
   // locally, CloudFront and Nginx on AWS.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  // API calls one client address may make in a minute. Browser tests raise it, because every test runs from one
+  // address.
+  API_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(300),
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().positive().default(3306),
   DB_USER: z.string().min(1),

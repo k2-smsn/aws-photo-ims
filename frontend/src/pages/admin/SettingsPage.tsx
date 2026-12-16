@@ -43,6 +43,7 @@ export function SettingsPage() {
             </Td>
             <Td>
               <Input
+                maxLength={1000}
                 value={drafts[row.ConfigKey] ?? row.ConfigValue}
                 onChange={(e) => setDrafts({ ...drafts, [row.ConfigKey]: e.target.value })}
               />

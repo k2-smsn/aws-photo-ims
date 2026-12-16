@@ -64,6 +64,7 @@ export function StaffBookingDetailPage() {
                     const reason = await dialog.prompt({
                       title: "Reject this booking",
                       label: "Reason for rejecting this booking",
+                      maxLength: 500,
                       hint: "The customer sees this reason.",
                       multiline: true,
                       required: true,
@@ -215,6 +216,7 @@ function QuotationPanel({
                 <Input
                   required
                   aria-label={`Item ${index + 1} description`}
+                  maxLength={255}
                   placeholder="Description"
                   value={item.description}
                   onChange={(e) => updateItem(index, "description", e.target.value)}
@@ -224,6 +226,7 @@ function QuotationPanel({
                 <Input
                   required
                   aria-label={`Item ${index + 1} quantity`}
+                  max={10000}
                   type="number"
                   min={1}
                   value={item.quantity}
@@ -234,6 +237,7 @@ function QuotationPanel({
                 <Input
                   required
                   aria-label={`Item ${index + 1} unit price`}
+                  maxLength={12}
                   inputMode="decimal"
                   pattern="\d+(\.\d{1,2})?"
                   title="An amount such as 1500 or 1500.00"

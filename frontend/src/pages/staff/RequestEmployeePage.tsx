@@ -1,3 +1,4 @@
+import { PHONE_FIELD } from "../../lib/field-rules.ts";
 import { useState, type FormEvent } from "react";
 import { Form } from "../../components/form.tsx";
 import { useDialog } from "../../components/dialog-context.ts";
@@ -64,6 +65,7 @@ export function RequestEmployeePage() {
           <Field label="Full name">
             <Input
               name="fullName"
+              maxLength={150}
               required
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
@@ -72,6 +74,7 @@ export function RequestEmployeePage() {
           <Field label="Email">
             <Input
               name="email"
+              maxLength={255}
               type="email"
               required
               value={form.email}
@@ -81,6 +84,7 @@ export function RequestEmployeePage() {
           <Field label="Phone number">
             <Input
               name="phoneNumber"
+              {...PHONE_FIELD}
               value={form.phoneNumber}
               onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
             />
@@ -88,6 +92,7 @@ export function RequestEmployeePage() {
           <Field label="Note for the administrator">
             <TextArea
               name="requestNote"
+              maxLength={500}
               value={form.requestNote}
               onChange={(e) => setForm({ ...form, requestNote: e.target.value })}
             />

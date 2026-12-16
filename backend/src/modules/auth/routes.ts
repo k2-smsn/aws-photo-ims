@@ -1,7 +1,13 @@
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { getPool } from "../../db/pool.ts";
-import { emailSchema, optionalText, passwordSchema, requiredText } from "../../lib/schemas.ts";
+import {
+  emailSchema,
+  optionalText,
+  passwordSchema,
+  requiredText,
+  optionalPhoneSchema,
+} from "../../lib/schemas.ts";
 import { endSession, startSession } from "../../lib/session.ts";
 import { findAuth, getAuth, requireAuth } from "../../middleware/auth.ts";
 import { loadAuthContext } from "../../middleware/auth-context.ts";
@@ -39,11 +45,20 @@ export const emailLimiter = createRateLimiter({
   key: (req: Request) => `${req.ip}|${String(req.body?.email ?? "").toLowerCase()}`,
 });
 
+// Links from emails carry long random tokens, so only guessing needs a limit: twenty failed tries per address in
+// fifteen minutes. Working links do not count.
+export const tokenLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  key: (req: Request) => req.ip ?? "unknown",
+  failuresOnly: true,
+});
+
 const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   fullName: requiredText(150),
-  phoneNumber: optionalText(30),
+  phoneNumber: optionalPhoneSchema,
   address: optionalText(255),
 });
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(200) });
@@ -56,7 +71,7 @@ const changePasswordSchema = z.object({
 });
 const profileSchema = z.object({
   fullName: requiredText(150),
-  phoneNumber: optionalText(30),
+  phoneNumber: optionalPhoneSchema,
   address: optionalText(255),
 });
 const SAME_ANSWER = { message: "If the email belongs to an account, a message is on its way." };
@@ -66,7 +81,7 @@ authRouter.post("/register", emailLimiter.middleware, async (req, res) => {
   res.status(201).json({ message: "Account created. Check your email for the verification link." });
 });
 
-authRouter.post("/verify-email", async (req, res) => {
+authRouter.post("/verify-email", tokenLimiter.middleware, async (req, res) => {
   await verifyEmail(parseBody(req, tokenSchema).token);
   res.json({ message: "Email verified. You can now log in." });
 });
@@ -105,7 +120,7 @@ authRouter.post("/forgot-password", emailLimiter.middleware, async (req, res) =>
   res.json(SAME_ANSWER);
 });
 
-authRouter.post("/reset-password", async (req, res) => {
+authRouter.post("/reset-password", tokenLimiter.middleware, async (req, res) => {
   const { token, password } = parseBody(req, resetSchema);
   await resetPassword(token, password);
   res.json({ message: "Password saved. You can now log in." });

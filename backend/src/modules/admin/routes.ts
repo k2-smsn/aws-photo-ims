@@ -2,7 +2,14 @@ import { Router } from "express";
 import { z } from "zod";
 import { getPool } from "../../db/pool.ts";
 import { PERMISSION_CATALOG } from "../../lib/permissions.ts";
-import { dateOnlySchema, emailSchema, idParamSchema, optionalText, requiredText } from "../../lib/schemas.ts";
+import {
+  dateOnlySchema,
+  emailSchema,
+  idParamSchema,
+  optionalText,
+  requiredText,
+  optionalPhoneSchema,
+} from "../../lib/schemas.ts";
 import { listSettings } from "../../lib/settings.ts";
 import { getAuth, requireAuth, requirePermission } from "../../middleware/auth.ts";
 import { parseBody, parseParams, parseQuery } from "../../middleware/validate.ts";
@@ -22,7 +29,7 @@ adminRouter.use(requireAuth);
 
 const employeeProfileSchema = z.object({
   fullName: requiredText(150),
-  phoneNumber: optionalText(30),
+  phoneNumber: optionalPhoneSchema,
   jobTitle: optionalText(80),
   hiredAt: dateOnlySchema.nullish().transform((value) => value ?? null),
 });

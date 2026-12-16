@@ -52,6 +52,7 @@ export function ResetPasswordPage() {
           <Field label="New password" hint="At least 8 characters">
             <PasswordInput
               name="password"
+              maxLength={72}
               required
               minLength={8}
               autoComplete="new-password"
@@ -62,6 +63,7 @@ export function ResetPasswordPage() {
           <Field label="Repeat the password">
             <PasswordInput
               name="confirm"
+              maxLength={72}
               required
               autoComplete="new-password"
               value={confirm}

@@ -47,6 +47,7 @@ export function AccountsPage() {
       ? await dialog.prompt({
           title: `Deactivate ${row.Email}`,
           label: "Reason for deactivating this account",
+          maxLength: 500,
           required: true,
           confirmLabel: "Deactivate",
           danger: true,
@@ -64,6 +65,7 @@ export function AccountsPage() {
       ? await dialog.prompt({
           title: "Deactivate employee profile",
           label: "Reason for deactivating this employee profile",
+          maxLength: 500,
           required: true,
           confirmLabel: "Deactivate",
           danger: true,
@@ -100,6 +102,7 @@ export function AccountsPage() {
         <Field label="Search">
           <Input
             name="search"
+            maxLength={100}
             placeholder="Email or name"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -199,6 +202,7 @@ function EmployeeProfileForm({
       <Field label="Full name">
         <Input
           name="fullName"
+          maxLength={150}
           required
           autoFocus
           autoComplete="off"
@@ -209,6 +213,7 @@ function EmployeeProfileForm({
       <Field label="Job title (optional)">
         <Input
           name="jobTitle"
+          maxLength={80}
           placeholder="Photographer"
           value={jobTitle}
           onChange={(e) => setJobTitle(e.target.value)}
@@ -257,6 +262,7 @@ function CreateManagerForm({ onCreated }: { onCreated: () => Promise<void> }) {
         <Field label="Email">
           <Input
             name="email"
+            maxLength={255}
             type="email"
             required
             value={email}
@@ -272,13 +278,19 @@ function CreateManagerForm({ onCreated }: { onCreated: () => Promise<void> }) {
             <Field label="Full name">
               <Input
                 name="fullName"
+                maxLength={150}
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
             </Field>
             <Field label="Job title">
-              <Input name="jobTitle" value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} />
+              <Input
+                name="jobTitle"
+                maxLength={80}
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+              />
             </Field>
           </>
         )}

@@ -1,7 +1,8 @@
 # CLOUDFRONT
 # One HTTPS address for everything. The default behavior serves the React build from S3, with a function that
 # sends app routes such as `/bookings/12` to `index.html`. `/api/*` goes to the EC2 instance uncached, with
-# cookies, query strings and every header except Host.
+# cookies, query strings and every header except Host. `/api/catalog/*` is the one API path CloudFront may cache,
+# because it is public and the same for everyone.
 
 data "aws_cloudfront_cache_policy" "optimized" {
   name = "Managed-CachingOptimized"
@@ -13,6 +14,31 @@ data "aws_cloudfront_cache_policy" "disabled" {
 
 data "aws_cloudfront_origin_request_policy" "all_except_host" {
   name = "Managed-AllViewerExceptHostHeader"
+}
+
+# PUBLIC API ANSWERS
+# Caches only what the API marks with `s-maxage`, keyed on the query string. Cookies and headers are left out of the
+# key and are not sent, so a cached answer can never belong to one visitor.
+resource "aws_cloudfront_cache_policy" "public_api" {
+  name        = "${var.project}-public-api"
+  min_ttl     = 0
+  default_ttl = 0
+  max_ttl     = 300
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "all"
+    }
+  }
 }
 
 resource "aws_cloudfront_origin_access_control" "frontend" {
@@ -33,7 +59,8 @@ resource "aws_cloudfront_function" "spa_routes" {
 # Helmet sets these on API answers; this policy sets them on the app itself, which S3 serves. The content security
 # policy allows only the site's own scripts, styles, fonts and images. Its connect-src also allows the media bucket,
 # because the browser uploads delivery files there with presigned URLs. PayMongo checkout and file downloads are
-# page navigations, which the policy does not limit.
+# page navigations, which the policy does not limit. Permissions-Policy turns off browser features the app never
+# uses, and Cross-Origin-Opener-Policy keeps a page opened from another site from reaching back into this one.
 resource "aws_cloudfront_response_headers_policy" "security" {
   name = "${var.project}-security-headers"
 
@@ -74,6 +101,19 @@ resource "aws_cloudfront_response_headers_policy" "security" {
       override = true
     }
   }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      override = true
+    }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
+  }
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -97,6 +137,9 @@ resource "aws_cloudfront_distribution" "site" {
       origin_protocol_policy = "http-only"
       origin_ssl_protocols   = ["TLSv1.2"]
       origin_read_timeout    = 60
+      # Keeps the connection to the API server open between requests for a minute instead of five seconds, so a
+      # visitor who pauses does not wait for a new connection across the ocean on the next click.
+      origin_keepalive_timeout = 60
     }
   }
 
@@ -113,6 +156,16 @@ resource "aws_cloudfront_distribution" "site" {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.spa_routes.arn
     }
+  }
+
+  ordered_cache_behavior {
+    path_pattern           = "/api/catalog/*"
+    target_origin_id       = "api"
+    viewer_protocol_policy = "https-only"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+    cache_policy_id        = aws_cloudfront_cache_policy.public_api.id
+    compress               = true
   }
 
   ordered_cache_behavior {

@@ -110,12 +110,14 @@ async function askFor(dialog: Dialogs, verb: "accept" | "resolve" | "reject"): P
       ? {
           title: "Record the cash payment",
           label: "Official receipt number",
+          maxLength: 100,
           required: true,
           confirmLabel: "Resolve",
         }
       : {
           title: "Reject the ticket",
           label: "Reason for rejecting",
+          maxLength: 500,
           multiline: true,
           required: true,
           confirmLabel: "Reject ticket",

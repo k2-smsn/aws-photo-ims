@@ -58,6 +58,7 @@ export function BookingQueuePage() {
         </Select>
         <Input
           name="search"
+          maxLength={100}
           placeholder="Customer, event or service"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

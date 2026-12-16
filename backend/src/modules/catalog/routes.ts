@@ -35,6 +35,14 @@ const serviceSchema = z.object({
 const statusSchema = z.object({ isActive: z.boolean() });
 const categoryFilterSchema = z.object({ categoryId: z.coerce.number().int().positive().optional() });
 
+// Every visitor sees the same public catalog, so CloudFront keeps a copy for a minute (`s-maxage`) and answers
+// from the edge location nearest the visitor instead of the API server. Browsers check again each time
+// (`max-age=0`), so a manager's edit shows everywhere within a minute.
+publicCatalogRouter.use((_req, res, next) => {
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+  next();
+});
+
 publicCatalogRouter.get("/categories", async (_req, res) => {
   res.json(await listCategories(getPool(), true));
 });

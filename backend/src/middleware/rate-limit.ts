@@ -7,8 +7,11 @@ import { AppError } from "../lib/app-error.ts";
 
 export interface RateLimitOptions {
   windowMs: number;
-  max: number;
+  // A number, or a function for a limit read from settings that load after this module.
+  max: number | (() => number);
   key: (req: Request) => string;
+  // Counts only answers that failed, for routes where a success needs no limit but guessing does.
+  failuresOnly?: boolean;
 }
 
 export interface RateLimiter {
@@ -18,12 +21,37 @@ export interface RateLimiter {
 
 export function createRateLimiter(options: RateLimitOptions): RateLimiter {
   const hits = new Map<string, Window>();
-  const middleware: RequestHandler = (req, _res, next) => {
+  const middleware = options.failuresOnly ? countFailures(hits, options) : countEvery(hits, options);
+  return { middleware, reset: () => hits.clear() };
+}
+
+function countEvery(hits: Map<string, Window>, options: RateLimitOptions): RequestHandler {
+  return (req, _res, next) => {
     const count = countHit(hits, options.key(req), options.windowMs);
-    if (count > options.max) throw tooManyRequests();
+    if (count > maxOf(options)) throw tooManyRequests();
     next();
   };
-  return { middleware, reset: () => hits.clear() };
+}
+
+// Refuses a client that has used up its failures in the window. A successful answer leaves the count alone.
+function countFailures(hits: Map<string, Window>, options: RateLimitOptions): RequestHandler {
+  return (req, res, next) => {
+    const key = options.key(req);
+    if (currentCount(hits, key, options.windowMs) >= maxOf(options)) throw tooManyRequests();
+    res.on("finish", () => {
+      if (res.statusCode >= 400) countHit(hits, key, options.windowMs);
+    });
+    next();
+  };
+}
+
+function currentCount(hits: Map<string, Window>, key: string, windowMs: number): number {
+  const current = hits.get(key);
+  return current && Date.now() - current.startedAt < windowMs ? current.count : 0;
+}
+
+function maxOf(options: RateLimitOptions): number {
+  return typeof options.max === "function" ? options.max() : options.max;
 }
 
 interface Window {

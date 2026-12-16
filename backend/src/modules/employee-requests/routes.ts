@@ -1,6 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { dateOnlySchema, emailSchema, idParamSchema, optionalText, requiredText } from "../../lib/schemas.ts";
+import {
+  dateOnlySchema,
+  emailSchema,
+  idParamSchema,
+  optionalText,
+  requiredText,
+  optionalPhoneSchema,
+} from "../../lib/schemas.ts";
 import { getAuth, requireAuth, requirePermission } from "../../middleware/auth.ts";
 import { parseBody, parseParams, parseQuery } from "../../middleware/validate.ts";
 import { approveRequest, cancelRequest, listRequests, rejectRequest, submitRequest } from "./service.ts";
@@ -12,7 +19,7 @@ employeeRequestsRouter.use(requireAuth);
 const submitSchema = z.object({
   fullName: requiredText(150),
   email: emailSchema,
-  phoneNumber: optionalText(30),
+  phoneNumber: optionalPhoneSchema,
   requestNote: optionalText(500),
 });
 const statusQuerySchema = z.object({
