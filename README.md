@@ -107,8 +107,10 @@ flowchart TB
 - **One origin for the browser.** CloudFront serves the React app from a private S3 bucket and forwards `/api/*`
   to the API, so the session cookie stays first-party and no CORS is needed for the API.
 - **Nothing on the server is reachable directly.** The EC2 security group accepts HTTP only from CloudFront's
-  origin-facing addresses, there is no SSH (administration goes through Systems Manager), and RDS accepts
-  connections only from the API's security group.
+  origin-facing addresses. Those addresses are shared by every CloudFront customer, so the site's distribution
+  also adds a secret `X-Origin-Verify` header (kept in Parameter Store, never in git) and Nginx refuses any request
+  without it, including one from another distribution aimed at the server. There is no SSH (administration goes
+  through Systems Manager), and RDS accepts connections only from the API's security group.
 - **Files never pass through the API.** The browser uploads and downloads delivery ZIPs straight to and from S3
   with presigned URLs, issued after an ownership check. The database stores only the object key.
 - **Secrets stay out of the code.** The API's environment is written from SSM Parameter Store on each deploy;
@@ -227,8 +229,11 @@ scripts/      start and stop scripts for a portable MySQL server on Windows
 
 ## Known limitations
 
-- CloudFront reaches EC2 over plain HTTP inside AWS. Production would add a domain with TLS on the origin or a
-  load balancer.
+- CloudFront reaches EC2 over plain HTTP, because the EC2 hostname cannot get a public TLS certificate and the
+  demo has no domain of its own. Only this site's distribution gets through (secret origin header), but the hop
+  itself, including that header, is not encrypted. Production would add a domain with a certificate on the origin
+  (Let's Encrypt on Nginx, or ACM on a load balancer). CloudFront VPC origins were considered and left out: the
+  instance would need a NAT gateway or instance for GitHub, npm and PayMongo, and the hop would still be HTTP.
 - One EC2 instance and a single-AZ RDS instance, so there is no automatic failover. The design scales by adding a
   load balancer, more instances and Multi-AZ RDS, without database changes.
 - PayMongo runs in test mode, so payments and refunds move no real money. Refunds of the demo data's sample

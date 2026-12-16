@@ -1,7 +1,8 @@
 # NETWORK
 # The default VPC is enough for one instance and one database. The API accepts HTTP only from CloudFront's
-# origin-facing addresses, and the database only from the API's security group. There is no SSH; Session Manager
-# gives shell access.
+# origin-facing addresses, and the database only from the API's security group. Those addresses are shared by every
+# CloudFront distribution, so Nginx also checks the origin secret that only this site's distribution sends (see
+# `cloudfront.tf`). There is no SSH; Session Manager gives shell access.
 
 data "aws_vpc" "default" {
   default = true

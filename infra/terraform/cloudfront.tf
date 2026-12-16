@@ -4,6 +4,24 @@
 # cookies, query strings and every header except Host. `/api/catalog/*` is the one API path CloudFront may cache,
 # because it is public and the same for everyone.
 
+# ORIGIN SECRET
+# The security group admits CloudFront's shared addresses, which every CloudFront distribution uses, so the address
+# alone cannot tell this distribution from someone else's that points at the instance. This distribution adds an
+# `X-Origin-Verify` header with a random value to every request it sends to the API, replacing any header of that
+# name a visitor sends, and Nginx refuses requests without it. The value lives in Terraform state and Parameter
+# Store, never in git; `infra/ec2/deploy.sh` writes it into the Nginx config.
+
+resource "random_password" "origin_verify" {
+  length  = 64
+  special = false
+}
+
+resource "aws_ssm_parameter" "origin_verify" {
+  name  = "/${var.project}/origin/verify-header"
+  type  = "SecureString"
+  value = random_password.origin_verify.result
+}
+
 data "aws_cloudfront_cache_policy" "optimized" {
   name = "Managed-CachingOptimized"
 }
@@ -131,6 +149,12 @@ resource "aws_cloudfront_distribution" "site" {
   origin {
     origin_id   = "api"
     domain_name = aws_eip.api.public_dns
+
+    custom_header {
+      name  = "X-Origin-Verify"
+      value = random_password.origin_verify.result
+    }
+
     custom_origin_config {
       http_port              = 80
       https_port             = 443

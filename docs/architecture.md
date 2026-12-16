@@ -40,7 +40,7 @@ flowchart TB
 |---|---|
 | CloudFront | HTTPS for the whole site. Default behaviour serves the frontend bucket, and a CloudFront Function rewrites app routes to `index.html`. `/api/*` goes to EC2, uncached, with cookies and query strings forwarded. The public catalog (`/api/catalog/*`) is the exception: the API marks it `s-maxage=60`, so the edge nearest the visitor answers it for up to a minute without cookies. |
 | S3 frontend bucket | The built React app. Private; only CloudFront can read it, through Origin Access Control. |
-| EC2 | Amazon Linux 2023, Nginx in front of Node.js under PM2. The security group accepts port 80 only from CloudFront's origin-facing prefix list. No SSH: deploys and shells go through Systems Manager. |
+| EC2 | Amazon Linux 2023, Nginx in front of Node.js under PM2. The security group accepts port 80 only from CloudFront's origin-facing prefix list, and Nginx answers 403 unless the request carries this distribution's secret `X-Origin-Verify` header, because those addresses are shared by every CloudFront distribution. No SSH: deploys and shells go through Systems Manager. |
 | RDS for MySQL 8.4 | Private subnet, encrypted, TLS required, reachable only from the API's security group. |
 | S3 media bucket | Delivery ZIPs. Private; the browser uploads and downloads with presigned URLs. CORS allows PUT and GET from the site only. |
 | SES | Verification, password reset, staff invitations and status emails. |

@@ -2,8 +2,9 @@
 # DEPLOY THE API ON THE INSTANCE
 # Runs as root through Systems Manager. It fetches the deploy key and the repository address from Parameter Store,
 # clones or updates the code, writes `backend/.env` from the parameters under `/photo-ims/env/`, builds, loads the
-# schema into an empty database, makes sure the API's own database user has its rights, and reloads the API under
-# PM2. The master database login is written to `backend/.env.admin` only while those two steps run.
+# schema into an empty database, makes sure the API's own database user has its rights, reloads the API under
+# PM2, and writes the Nginx config that admits only this site's CloudFront distribution. The master database login
+# is written to `backend/.env.admin` only while those two steps run.
 set -euo pipefail
 
 PROJECT=photo-ims
@@ -69,3 +70,62 @@ else
   as_app pm2 start dist/src/server.js --name photo-ims-api
 fi
 as_app pm2 save
+
+# NGINX
+# Rewritten on each deploy, because the bootstrap script runs only at first boot. Only requests that carry the
+# distribution's `X-Origin-Verify` value reach the API; any other request, such as one from another CloudFront
+# distribution aimed at this instance, gets 403. The value sits in a file only root can read and is removed before
+# the request reaches the API. If the new config fails `nginx -t`, the previous one is put back and the running
+# Nginx is left as it was.
+ORIGIN_SECRET=$(aws ssm get-parameter --name "/$PROJECT/origin/verify-header" --with-decryption \
+  --query Parameter.Value --output text)
+if ! [[ "$ORIGIN_SECRET" =~ ^[A-Za-z0-9]{32,}$ ]]; then
+  echo "The origin secret in Parameter Store is missing or malformed; run terraform apply first" >&2
+  exit 1
+fi
+
+SITE_CONF=/etc/nginx/conf.d/photo-ims.conf
+ORIGIN_CONF=/etc/nginx/photo-ims-origin.conf
+cp "$SITE_CONF" "$SITE_CONF.previous"
+[ -f "$ORIGIN_CONF" ] && cp -p "$ORIGIN_CONF" "$ORIGIN_CONF.previous"
+
+install -m 600 /dev/null "$ORIGIN_CONF"
+cat > "$ORIGIN_CONF" <<NGINX
+if (\$http_x_origin_verify != "$ORIGIN_SECRET") {
+  return 403;
+}
+NGINX
+cat > "$SITE_CONF" <<'NGINX'
+server_tokens off;
+
+server {
+  listen 80 default_server;
+  server_name _;
+  client_max_body_size 2m;
+  include /etc/nginx/photo-ims-origin.conf;
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Origin-Verify "";
+    proxy_read_timeout 60s;
+  }
+
+  location / {
+    return 404;
+  }
+}
+NGINX
+
+if ! nginx -t; then
+  cp "$SITE_CONF.previous" "$SITE_CONF"
+  if [ -f "$ORIGIN_CONF.previous" ]; then cp -p "$ORIGIN_CONF.previous" "$ORIGIN_CONF"; else rm -f "$ORIGIN_CONF"; fi
+  echo "The new Nginx config failed its test; the previous one is back in place" >&2
+  exit 1
+fi
+systemctl reload nginx
+rm -f "$SITE_CONF.previous" "$ORIGIN_CONF.previous"
+echo "Nginx accepts API requests from this site's CloudFront distribution only"

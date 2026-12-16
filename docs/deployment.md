@@ -94,16 +94,35 @@ npm run test:aws -w e2e      # reads the URL from E2E_AWS_URL or the Terraform o
 | Budget | USD 20 a month; email at 80% forecast and 100% actual |
 | RDS for MySQL 8.4 | `db.t4g.micro`, 20 GB gp3, single-AZ, private, encrypted, TLS required, 1 day of backups (free plan limit, `db_backup_retention_days`), deletion protection |
 | S3 | frontend bucket read only by CloudFront (Origin Access Control); media bucket private, CORS for PUT and GET from the site |
-| EC2 | Amazon Linux 2023 `t3.small`, Elastic IP, Nginx to Node on port 3000 under PM2, HTTP only from CloudFront's origin-facing prefix list, no SSH |
+| EC2 | Amazon Linux 2023 `t3.small`, Elastic IP, Nginx to Node on port 3000 under PM2, HTTP only from CloudFront's origin-facing prefix list, Nginx refuses requests without the origin secret, no SSH |
 | IAM | instance role: S3 get and put on the media bucket, `ses:SendEmail` only from the sender address, SSM parameters under `/photo-ims/`, Session Manager core |
-| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString), including the API's own database login and `PAYMONGO_REFUNDS_ENABLED` from `paymongo_refunds_enabled` (default true, so refunds go to PayMongo test mode); the RDS master login under `/photo-ims/db-admin/`; deploy key and repository address under `/photo-ims/deploy/` |
+| SSM | `/photo-ims/env/*` becomes the API's environment on deploy (secrets as SecureString), including the API's own database login and `PAYMONGO_REFUNDS_ENABLED` from `paymongo_refunds_enabled` (default true, so refunds go to PayMongo test mode); the RDS master login under `/photo-ims/db-admin/`; deploy key and repository address under `/photo-ims/deploy/`; the CloudFront origin secret at `/photo-ims/origin/verify-header` |
 | SES | sender identity |
-| CloudFront | default to the frontend bucket with app routes rewritten to `index.html` and a security headers policy (HSTS, nosniff, frame DENY, referrer policy, a CSP that allows only the site and the media bucket, a Permissions-Policy and Cross-Origin-Opener-Policy); `/api/catalog/*` to EC2 cached for up to a minute without cookies; `/api/*` to EC2, uncached, cookies and query strings forwarded, with a one-minute keep-alive to the origin |
+| CloudFront | default to the frontend bucket with app routes rewritten to `index.html` and a security headers policy (HSTS, nosniff, frame DENY, referrer policy, a CSP that allows only the site and the media bucket, a Permissions-Policy and Cross-Origin-Opener-Policy); `/api/catalog/*` to EC2 cached for up to a minute without cookies; `/api/*` to EC2, uncached, cookies and query strings forwarded, with a one-minute keep-alive to the origin; every request to EC2 carries the `X-Origin-Verify` secret, which replaces any header of that name a visitor sends |
 
 The API trusts two proxy hops for the client address (CloudFront, then Nginx), set by `TRUST_PROXY_HOPS`. Nginx
 hides its version (`server_tokens off`). The bootstrap script runs only at first boot, and Terraform ignores later
 changes to it, because changing it would stop and start the instance; apply such changes to the running instance
 with Run Command.
+
+### Origin secret
+
+CloudFront's origin-facing addresses are shared by every CloudFront distribution, so the security group alone would
+let someone else's distribution reach the API. Terraform generates a random value (`random_password.origin_verify`),
+stores it in Parameter Store and adds it to every request CloudFront sends to EC2 as `X-Origin-Verify`. Each
+deploy rewrites the Nginx config from `infra/ec2/deploy.sh`: requests without the right value get 403, and the
+header is removed before the request reaches Node. A config that fails `nginx -t` is rolled back. The webhook,
+Session Manager and Run Command are unaffected: PayMongo calls through CloudFront, and Systems Manager does not
+use Nginx. The value is still sent over the plain HTTP hop (see Known limitations in the README).
+
+To check it, `curl http://localhost/api/health` on the instance answers 403, and 200 with the header.
+
+To change the value, which causes up to about five minutes of 403s while CloudFront updates:
+
+```sh
+terraform -chdir=infra/terraform apply -replace=random_password.origin_verify
+bash infra/scripts/deploy-backend.sh
+```
 
 ## Cost and teardown
 
