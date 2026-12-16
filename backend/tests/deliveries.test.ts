@@ -109,23 +109,32 @@ describe("submitting deliveries", () => {
     expect(both.status).toBe(400);
   });
 
-  it("stops a local upload that is bigger than its signed limit", async () => {
+  it("takes only the declared size through an upload link, as S3 does with its signed Content-Length", async () => {
     const job = await createJobInPostProcessing();
     await setSetting("MAX_UPLOAD_SIZE_MB", "1");
     const ticket = await job.employee.agent
       .post(`/api/jobs/${job.jobId}/delivery-upload`)
       .send({ fileName: "a.zip", size: 10 });
+    const put = (bytes: number) =>
+      api().put(ticket.body.uploadUrl).set("Content-Type", "application/zip").send(Buffer.alloc(bytes, 1));
+    const submit = () =>
+      job.employee.agent
+        .post(`/api/jobs/${job.jobId}/deliveries`)
+        .send({ storageKey: ticket.body.storageKey });
 
-    const put = await api()
-      .put(ticket.body.uploadUrl)
-      .set("Content-Type", "application/zip")
-      .send(Buffer.alloc(1024 * 1024 + 1));
-    const submit = await job.employee.agent
-      .post(`/api/jobs/${job.jobId}/deliveries`)
-      .send({ storageKey: ticket.body.storageKey });
+    const larger = await put(11);
+    const muchLarger = await put(1024 * 1024 + 1);
+    const smaller = await put(9);
+    const beforeUpload = await submit();
+    const exact = await put(10);
+    const afterUpload = await submit();
 
-    expect(put.status).toBe(413);
-    expect(submit.body.error.code).toBe("NOT_UPLOADED");
+    expect(larger.status).toBe(413);
+    expect(muchLarger.status).toBe(413);
+    expect(smaller.body.error.code).toBe("SIZE_MISMATCH");
+    expect(beforeUpload.body.error.code).toBe("NOT_UPLOADED");
+    expect(exact.status).toBe(200);
+    expect(afterUpload.status).toBe(201);
   });
 
   it("accepts a link, replaces the earlier submission, and refuses other employees", async () => {

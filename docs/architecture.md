@@ -134,8 +134,10 @@ Any state before COMPLETED ─► CANCELLED (approved cancellation request)
 
 A delivery can be released only when the invoice is `PAID`, unless a manager with `delivery.override` releases
 it with an override reason, which is stored on the delivery and written to `AUDIT_LOGS`. One delivery is one ZIP
-in S3 or one external link. The employee uploads the ZIP straight to S3 with a presigned PUT URL; the API then
-checks the stored object's size against `MAX_UPLOAD_SIZE_MB`, because a presigned PUT cannot cap it. The
+in S3 or one external link. The employee declares the file size, which the API checks against
+`MAX_UPLOAD_SIZE_MB`, and uploads the ZIP straight to S3 with a presigned PUT URL. The URL's signature covers that
+size as `Content-Length`, so S3 refuses a body of any other size; the API checks the stored object's size again
+before it accepts the delivery. The
 customer downloads it through a presigned GET URL issued after an ownership check, valid for
 `DOWNLOAD_LINK_EXPIRY_MINUTES`.
 

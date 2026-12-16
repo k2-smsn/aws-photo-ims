@@ -7,20 +7,20 @@ import type { StorageDriver } from "./types.ts";
 
 // LOCAL STORAGE
 // Mimics S3 presigned URLs for development: files live under STORAGE_LOCAL_DIR, and each URL carries a token
-// signed with JWT_SECRET that names the key, the operation, the expiry and, for uploads, the size limit. The
+// signed with JWT_SECRET that names the key, the operation, the expiry and, for uploads, the exact size. The
 // routes in `backend/src/modules/storage/routes.ts` serve those URLs.
 
 export interface StorageToken {
   key: string;
   op: "put" | "get";
   exp: number;
-  max?: number;
+  size?: number;
   name?: string;
 }
 
 export const localDriver: StorageDriver = {
-  async uploadUrl(key, maxBytes, expiresSeconds) {
-    return `/api/storage/${signToken({ key, op: "put", exp: expiry(expiresSeconds), max: maxBytes })}`;
+  async uploadUrl(key, sizeBytes, expiresSeconds) {
+    return `/api/storage/${signToken({ key, op: "put", exp: expiry(expiresSeconds), size: sizeBytes })}`;
   },
 
   async downloadUrl(key, fileName, expiresSeconds) {

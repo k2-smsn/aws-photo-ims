@@ -42,7 +42,7 @@ export async function createUploadTicket(
   if (size > maxBytes) throw tooLarge(maxBytes);
   const storageKey = newDeliveryKey(transactionId, fileName);
   return {
-    uploadUrl: await getStorage().uploadUrl(storageKey, maxBytes, UPLOAD_LINK_SECONDS),
+    uploadUrl: await getStorage().uploadUrl(storageKey, size, UPLOAD_LINK_SECONDS),
     storageKey,
     maxBytes,
   };

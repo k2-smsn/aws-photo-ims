@@ -4,14 +4,21 @@ import { getConfig } from "../../config/env.ts";
 import type { StorageDriver } from "./types.ts";
 
 // S3 STORAGE
-// Presigned PUT URLs cannot cap the size, so the API checks the stored object's size before it accepts a
-// delivery. The bucket's CORS rules must allow PUT from the site's origin.
+// The declared size goes into the presigned PUT as Content-Length, which the URL's signature covers, so S3 refuses
+// a body of any other size (SignatureDoesNotMatch) and an upload link cannot carry a larger file. The API still
+// checks the stored object's size before it accepts a delivery. The bucket's CORS rules must allow PUT from the
+// site's origin.
 
 let client: S3Client | undefined;
 
 export const s3Driver: StorageDriver = {
-  async uploadUrl(key, _maxBytes, expiresSeconds) {
-    const command = new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: "application/zip" });
+  async uploadUrl(key, sizeBytes, expiresSeconds) {
+    const command = new PutObjectCommand({
+      Bucket: bucket(),
+      Key: key,
+      ContentType: "application/zip",
+      ContentLength: sizeBytes,
+    });
     return getSignedUrl(s3(), command, { expiresIn: expiresSeconds });
   },
 
