@@ -108,22 +108,29 @@ async function login(email: string): Promise<Agent> {
 }
 
 // CATALOG
+// Each service is booked for the occasion it is made for, so a wedding booking reads "Wedding" and a product shoot
+// "Product shoot". `bookingBody` looks the occasion up here.
+const eventTypeByService = new Map<number, string>();
+
 async function createCatalog(manager: Agent): Promise<Catalog> {
   const categories = await categoryIds();
   const add = async (
+    eventType: string,
     categoryId: number,
     serviceName: string,
     basePrice: string,
     pricingType: string,
     description: string,
-  ) =>
-    (
-      await expectOk(
-        manager.post("/api/services").send({ categoryId, serviceName, basePrice, pricingType, description }),
-      )
-    ).serviceId as number;
+  ) => {
+    const { serviceId } = await expectOk(
+      manager.post("/api/services").send({ categoryId, serviceName, basePrice, pricingType, description }),
+    );
+    eventTypeByService.set(serviceId as number, eventType);
+    return serviceId as number;
+  };
   return {
     wedding: await add(
+      "Wedding",
       category(categories, "Events"),
       "Wedding Full Day",
       "45000.00",
@@ -131,6 +138,7 @@ async function createCatalog(manager: Agent): Promise<Catalog> {
       "Preparation, ceremony and reception, two photographers",
     ),
     prenup: await add(
+      "Prenup",
       category(categories, "Events"),
       "Prenup Session",
       "15000.00",
@@ -138,6 +146,7 @@ async function createCatalog(manager: Agent): Promise<Catalog> {
       "Three hours at one location, 60 edited photos",
     ),
     debut: await add(
+      "Debut",
       category(categories, "Events"),
       "Debut Coverage",
       "20000.00",
@@ -145,6 +154,7 @@ async function createCatalog(manager: Agent): Promise<Catalog> {
       "Price depends on hours and add-ons",
     ),
     family: await add(
+      "Family event",
       category(categories, "Portraits"),
       "Family Portrait",
       "6500.00",
@@ -152,6 +162,7 @@ async function createCatalog(manager: Agent): Promise<Catalog> {
       "One hour in studio or at home, 25 edited photos",
     ),
     graduation: await add(
+      "Graduation",
       category(categories, "Portraits"),
       "Graduation Portrait",
       "3500.00",
@@ -159,6 +170,7 @@ async function createCatalog(manager: Agent): Promise<Catalog> {
       "Thirty minutes in studio, 10 edited photos",
     ),
     product: await add(
+      "Product shoot",
       category(categories, "Products"),
       "Product Catalog Shoot",
       "12000.00",
@@ -406,7 +418,7 @@ function bookingBody(serviceId: number | null, eventInDays: number, overrides: R
     bookingType: serviceId === null ? "CUSTOM" : "CATALOG",
     serviceId,
     customRequestDescription: null,
-    eventType: "Family event",
+    eventType: serviceId === null ? "Other" : eventTypeOf(serviceId),
     eventDate: futureDate(eventInDays),
     preferredStartTime: "09:00",
     preferredEndTime: "12:00",
@@ -414,6 +426,12 @@ function bookingBody(serviceId: number | null, eventInDays: number, overrides: R
     participantCount: 20,
     ...overrides,
   };
+}
+
+function eventTypeOf(serviceId: number): string {
+  const eventType = eventTypeByService.get(serviceId);
+  if (eventType === undefined) throw new Error(`Service ${serviceId} has no event type in the demo catalog`);
+  return eventType;
 }
 
 function futureDate(days: number): string {
